@@ -41,9 +41,21 @@ jobs:
 # current owner-approved wording (decisions 1 + 8). The CG-VT
 # mutations and their expected outcomes are unchanged from
 # ChatGPT's filing; only the compliant baseline moved with policy.
+# v4.3 baseline modernization (CG-R41-02): the compliant baseline
+# now carries the standard Content-Security-Policy meta, because
+# CSP-01 requires it on every public page. Mutations and expected
+# outcomes of CG-VT01..27 are unchanged; only the baseline moved
+# with policy, as it did for the v4 banner wording.
+CSP_META = ('<meta http-equiv="Content-Security-Policy" content="'
+            "default-src 'self'; script-src 'self'; "
+            "style-src 'self' https://fonts.googleapis.com; "
+            "font-src 'self' https://fonts.gstatic.com; "
+            "img-src 'self'; connect-src 'self'; form-action 'self'; "
+            "base-uri 'self'; object-src 'none'\">")
+
 BASE_INDEX = """<!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Fixture</title></head>
+<head><meta charset="utf-8">""" + CSP_META + """<title>Fixture</title></head>
 <body>
 <div class="preview-banner">DEVELOPMENT PREVIEW — PAYMENTS LIVE (MANUAL FULFILLMENT)</div>
 <div class="server-status">SERVER STATUS NOT VERIFIED</div>
