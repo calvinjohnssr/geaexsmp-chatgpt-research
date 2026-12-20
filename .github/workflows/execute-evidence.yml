@@ -1,0 +1,243 @@
+# GEAEXSMP — Fallback remote execution of the evidence pack (directive section 6).
+#
+# PUBLISHER-SIDE EVIDENCE ONLY. This workflow is authored by Muse and its
+# results are Muse's results, reproduced on a GitHub-hosted runner. They are
+# NOT ChatGPT's independent validation and must never be reported as such.
+#
+# ISOLATION DISCLOSURE: GitHub-hosted runners HAVE network access. This
+# workflow makes no external calls beyond checkout and artifact upload, and
+# installs nothing from any registry (the vendored jsdom tree inside the
+# bundle is the only dependency source). The network smoke harness performs
+# its own in-page interception; that interception — not runner isolation —
+# is what evidences the site's network behaviour. Do not describe any run of
+# this workflow as fully network-isolated.
+#
+# The pack's smoke harnesses carry publisher-machine absolute paths
+# (/tmp/jsdomtest/node_modules/jsdom and .../round4/site-geaex/public/).
+# This workflow recreates those exact paths as SYMLINKS to the extracted
+# bundle and the extracted pack's own site tree. No pack file is modified.
+
+name: execute-evidence (fallback, publisher-side)
+
+on:
+  workflow_dispatch:
+    inputs:
+      evidence_zip:
+        description: "Evidence pack ZIP at repo root"
+        required: true
+        default: "evidence-round4-validator-v3.zip"
+      bundle_zip:
+        description: "Offline jsdom bundle ZIP at repo root"
+        required: true
+        default: "jsdom-offline-bundle.zip"
+      evidence_sha256:
+        description: "Expected SHA-256 of the evidence pack ZIP"
+        required: true
+        default: "4c48b5d05e834d2f62c0df449b9cac0c4bb1aff96c831e3511bfee457fba0359"
+      bundle_sha256:
+        description: "Expected SHA-256 of the bundle ZIP"
+        required: true
+        default: "7b84c8c9c275614ca355a2c3c6f4bdad00f6ac6e1761f65fe4cbd475f5561a97"
+
+permissions:
+  contents: read
+
+jobs:
+  execute:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      EEA: ${{ runner.temp }}/eea
+    steps:
+      - name: Checkout (pinned inputs live at repo root)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up stage bookkeeping
+        run: |
+          mkdir -p "$EEA/logs" "$EEA/stages" "$EEA/work"
+          cat > "$EEA/run_stage.sh" <<'EOS'
+          #!/usr/bin/env bash
+          # run_stage <name> <cmd...> — records exit code, never fails the step.
+          name="$1"; shift
+          log="$EEA/logs/$name.log"
+          echo "+ $*" | tee "$log"
+          "$@" >>"$log" 2>&1
+          code=$?
+          echo "$code" > "$EEA/stages/$name.code"
+          echo "stage $name -> exit $code (log: $log)"
+          tail -n 3 "$log" || true
+          exit 0
+          EOS
+          chmod +x "$EEA/run_stage.sh"
+          echo "EEA=$EEA" >> "$GITHUB_ENV"
+
+      - name: Verify archive hashes (fail on mismatch)
+        run: |
+          verify() {
+            f="$1"; want="$2"
+            got="$(sha256sum "$f" | awk '{print $1}')"
+            size="$(wc -c < "$f")"
+            echo "$f size=$size sha256=$got expected=$want"
+            [ "$got" = "$want" ]
+          }
+          ok=0
+          verify "${{ inputs.evidence_zip }}" "${{ inputs.evidence_sha256 }}" || ok=1
+          verify "${{ inputs.bundle_zip }}" "${{ inputs.bundle_sha256 }}" || ok=1
+          echo "$ok" > "$EEA/stages/verify-hashes.code"
+          if [ "$ok" = "0" ]; then
+            touch "$EEA/VERIFIED"
+            echo "VERIFIED_OK=true" >> "$GITHUB_ENV"
+          else
+            echo "VERIFIED_OK=false" >> "$GITHUB_ENV"
+          fi
+          exit 0
+
+      - name: Extract archives
+        if: env.VERIFIED_OK == 'true'
+        run: |
+          cd "$EEA/work"
+          unzip -q "$GITHUB_WORKSPACE/${{ inputs.evidence_zip }}" -d pack-x
+          unzip -q "$GITHUB_WORKSPACE/${{ inputs.bundle_zip }}" -d bundle-x
+          PACK="$(find pack-x -maxdepth 2 -name 'validate-v48.py' -printf '%h\n' | head -1)"
+          BUNDLE_NM="$(find bundle-x -maxdepth 4 -type d -name node_modules | head -1)"
+          echo "PACK=$PACK" >> "$GITHUB_ENV"
+          echo "BUNDLE_NM=$BUNDLE_NM" >> "$GITHUB_ENV"
+          echo "pack dir: $PACK"
+          echo "bundle node_modules: $BUNDLE_NM"
+          ls "$PACK" | head
+
+      - name: Select Node (>=22 preferred) and recreate harness paths
+        if: env.VERIFIED_OK == 'true'
+        run: |
+          NODE_BIN=""
+          for d in /opt/hostedtoolcache/node/*/x64/bin; do
+            [ -x "$d/node" ] || continue
+            major="$("$d/node" --version | sed 's/^v//; s/\..*//')"
+            if [ "$major" -ge 22 ]; then NODE_BIN="$d"; fi
+          done
+          if [ -n "$NODE_BIN" ]; then echo "$NODE_BIN" >> "$GITHUB_PATH"; fi
+          echo "node: $(command -v node) $(node --version)"
+          echo "python: $(python3 --version)"
+          # NODE_PATH per the bundle contract (vendored tree is the only
+          # dependency source; no registry installs anywhere in this workflow).
+          echo "NODE_PATH=$EEA/work/$BUNDLE_NM" >> "$GITHUB_ENV"
+          # Harness path shims — symlinks only, pack files untouched.
+          mkdir -p /tmp/jsdomtest
+          ln -sfn "$EEA/work/$BUNDLE_NM" /tmp/jsdomtest/node_modules
+          sudo mkdir -p /home/hatch/workspace/geaex-project/round4/site-geaex
+          ln -sfn "$EEA/work/$PACK/site-trees/geaex/public" \
+            /home/hatch/workspace/geaex-project/round4/site-geaex/public
+          node -e "const {JSDOM}=require('/tmp/jsdomtest/node_modules/jsdom'); console.log('jsdom loaded:', require('/tmp/jsdomtest/node_modules/jsdom/package.json').version)"
+
+      - name: Stage — inventory reconciliation
+        if: env.VERIFIED_OK == 'true'
+        run: |
+          cd "$EEA/work/$PACK"
+          "$EEA/run_stage.sh" inventory python3 inventory_check.py "$PWD"
+
+      - name: Stage — validator on Geaex tree
+        if: env.VERIFIED_OK == 'true'
+        run: |
+          cd "$EEA/work/$PACK"
+          "$EEA/run_stage.sh" validator-geaex python3 validate-v48.py site-trees/geaex
+
+      - name: Stage — validator on Shop tree
+        if: env.VERIFIED_OK == 'true'
+        run: |
+          cd "$EEA/work/$PACK"
+          "$EEA/run_stage.sh" validator-shop python3 validate-v48.py site-trees/shop
+
+      - name: Stage — all fixture suites (repro mirror, 7 runners)
+        if: env.VERIFIED_OK == 'true'
+        run: |
+          cd "$EEA/work/$PACK/repro/round4/fixtures"
+          for r in run_fixtures.py run_fixtures_r41.py run_fixtures_r43.py \
+                   run_fixtures_r45.py run_fixtures_fixpack.py \
+                   run_fixtures_r47.py run_fixtures_r48.py; do
+            "$EEA/run_stage.sh" "fixtures-${r%.py}" python3 "$r"
+          done
+
+      - name: Stage — functional smoke (jsdom)
+        if: env.VERIFIED_OK == 'true'
+        run: |
+          cd "$EEA/work/$PACK"
+          "$EEA/run_stage.sh" smoke-functional node smoke-test.js
+
+      - name: Stage — network smoke (jsdom interception)
+        if: env.VERIFIED_OK == 'true'
+        run: |
+          cd "$EEA/work/$PACK"
+          "$EEA/run_stage.sh" smoke-network node smoke-network.js
+
+      - name: Write machine-readable results JSON
+        if: always()
+        run: |
+          python3 - <<'PYEOF'
+          import glob, json, os, re
+          eea = os.environ["EEA"]
+          stages = {}
+          for cf in sorted(glob.glob(os.path.join(eea, "stages", "*.code"))):
+              name = os.path.basename(cf)[:-5]
+              code = int(open(cf).read().strip())
+              log_path = os.path.join(eea, "logs", name + ".log")
+              tail, passes = [], None
+              if os.path.exists(log_path):
+                  lines = open(log_path, errors="replace").read().splitlines()
+                  tail = lines[-3:]
+                  p = sum(1 for ln in lines if ln.startswith("PASS "))
+                  f = sum(1 for ln in lines if ln.startswith("FAIL "))
+                  if p or f:
+                      passes = {"pass_lines": p, "fail_lines": f}
+              stages[name] = {"exit_code": code, "pass_counts": passes, "log_tail": tail}
+          results = {
+              "workflow": "execute-evidence (fallback, publisher-side)",
+              "evidence_class": "PUBLISHER-SIDE — Muse authored and executed; NOT independent validation",
+              "network_isolation": "Runner has network access; no external calls beyond checkout/artifact upload; harness interception evidences site behaviour. NOT fully network-isolated.",
+              "inputs": {
+                  "evidence_zip": "${{ inputs.evidence_zip }}",
+                  "evidence_sha256": "${{ inputs.evidence_sha256 }}",
+                  "bundle_zip": "${{ inputs.bundle_zip }}",
+                  "bundle_sha256": "${{ inputs.bundle_sha256 }}",
+              },
+              "run_id": "${{ github.run_id }}",
+              "run_attempt": "${{ github.run_attempt }}",
+              "sha": "${{ github.sha }}",
+              "stages": stages,
+              "all_stages_passed": bool(stages) and all(
+                  s["exit_code"] == 0 for s in stages.values()),
+          }
+          with open(os.path.join(eea, "results.json"), "w") as fh:
+              json.dump(results, fh, indent=2)
+          print(json.dumps(results, indent=2))
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as fh:
+              fh.write("## execute-evidence results (publisher-side)\n\n```json\n")
+              fh.write(json.dumps(results, indent=2))
+              fh.write("\n```\n")
+          PYEOF
+
+      - name: Upload logs + results (artifact)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: geaexsmp-execute-evidence-results
+          path: |
+            ${{ runner.temp }}/eea/results.json
+            ${{ runner.temp }}/eea/logs/
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Verdict
+        if: always()
+        run: |
+          fail=0
+          for f in "$EEA"/stages/*.code; do
+            [ -e "$f" ] || continue
+            c="$(cat "$f")"
+            echo "$(basename "$f" .code): $c"
+            [ "$c" = "0" ] || fail=1
+          done
+          if [ ! -f "$EEA/VERIFIED" ]; then
+            echo "archive hash verification FAILED — execution stages were skipped"
+            fail=1
+          fi
+          exit $fail
