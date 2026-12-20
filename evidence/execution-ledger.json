@@ -142,14 +142,14 @@
    "failure_reason": null,
    "independent_verification": {
     "by": "ChatGPT",
-    "evidence": "Not yet received/executed on ChatGPT's side as of seeding.",
-    "status": "PENDING"
+    "evidence": "ChatGPT independently verified v3 before supersession (interim reports, Dec 20, 2026): archive identity + inventory 160/160 + metadata consistency, both validators, all seven fixture suites 102/102, functional smoke 126/126. Its network-smoke run terminated on the shipped harness defect CG-R48-01 (corrected in v3.1); sabotage reproduction was still open at supersession.",
+    "status": "PARTIAL"
    },
    "input_hashes": {
     "validate-v48.py_sha256": "77ada83e6180dd976aa0ee712857b21aa5e3c0149f092d1083b9c9aeefceca2e"
    },
-   "last_verified_checkpoint": "round4/EVIDENCE-V3-REPORT.md (clean-extraction: inventory 160/160 reconciled, identities 9/9, served 16/16, fixtures 102/102 from extracted repro mirror, validator re-run on extracted trees)",
-   "next_action": "ChatGPT independent verification of v3 (integrity + execution) once its execution blocker clears (CHATGPT-FULL-EXEC)",
+   "last_verified_checkpoint": "round4/PACK-V31-REPORT.md (superseded by pack v3.1: checkers revised after SABOTAGE2 + CG-R48-01 harness correction; the v3 ZIP was read back in the v3.1 run at 586,263 bytes, SHA-256 4c48b5d0\u2026a0359 \u2014 byte-identical, archive intact). Original v3 verification: round4/EVIDENCE-V3-REPORT.md",
+   "next_action": "None \u2014 preserved as history; the current reproduction target is EVIDENCE-V31",
    "output_hashes": {
     "bytes": 586263,
     "evidence-round4-validator-v3.zip_sha256": "4c48b5d05e834d2f62c0df449b9cac0c4bb1aff96c831e3511bfee457fba0359"
@@ -165,9 +165,9 @@
     "validator": "v4.8"
    },
    "round": "CG-R46",
-   "status": "PASSED",
+   "status": "SUPERSEDED",
    "task_id": "EVIDENCE-V3",
-   "title": "Evidence pack v3 \u2014 current pack (validator v4.8, current fork heads, generated identities, checker-enforced)"
+   "title": "Evidence pack v3 \u2014 superseded by v3.1 for current-reproduction purposes (validator v4.8, current fork heads, generated identities, checker-enforced; archive intact and preserved as history)"
   },
   {
    "approval_status": "APPROVED (accepted by inbox watch; fix within standing build approvals)",
@@ -352,31 +352,34 @@
    "attempt_count": 3,
    "dependencies": [
     "EVIDENCE-V3",
+    "EVIDENCE-V31",
     "JSDOM-BUNDLE",
     "TRANSFER-ROUTEC",
     "ACTIONS-TRANSFER"
    ],
    "environment": "ChatGPT execution environment (Node v22.16.0 confirmed by ChatGPT; jsdom not installed there)",
-   "failure_reason": "The transfer bridge now exists: Actions run 50690331716 completed SUCCESS on Dec 20, 2026 with all three artifacts published (expiring 2027-01-19). The remaining blocker is the materialization step \u2014 ChatGPT has not yet downloaded an artifact into its local Node.js runtime and verified the inner hashes. Earlier routes failed (two direct chat attachments never arrived; connector base64 bytes were retrieved but not materialized). No execution has been attempted on unverified bytes (correctly).",
+   "failure_reason": null,
    "independent_verification": {
     "by": "ChatGPT",
-    "evidence": "This item IS the independent execution; nothing to verify until it runs.",
-    "status": "NOT_STARTED"
+    "evidence": "ChatGPT interim reports (Dec 20, 2026): artifact bridge INDEPENDENTLY VERIFIED AND CLOSED (run 50690331716; both inner archive sizes + SHA-256 match); jsdom manifest 1546/1546 and initialization PASS (jsdom loaded: 31.3.0 on Node v22.16.0, no downloads or modifications); pack inventory 160/160, nine validator identities, served mapping 16/16, README consistency PASS; validators Geaex 33 PASS / Shop 24 PASS + 9 NA, zero failures; all seven fixture suites 102/102 MATCH; functional smoke 126/126 PASS. This item IS the independent execution, so these results are recorded here rather than as a separate verification of it.",
+    "status": "PARTIAL"
    },
    "input_hashes": {
+    "evidence-round4-validator-v3.1.zip_sha256": "f86b7a39fc2f8106c51b4f2605da0a068732d479551828347a6da82b3a604b28",
     "evidence-round4-validator-v3.zip_sha256": "4c48b5d05e834d2f62c0df449b9cac0c4bb1aff96c831e3511bfee457fba0359",
     "jsdom-offline-bundle.zip_sha256": "7b84c8c9c275614ca355a2c3c6f4bdad00f6ac6e1761f65fe4cbd475f5561a97"
    },
-   "last_verified_checkpoint": "round4/TRANSFER-RUN-RESULTS.md (run 50690331716 complete; artifact IDs, outer digests, and expiries recorded; manifest artifact downloaded back by Muse and its JSON verified field-by-field)",
-   "next_action": "Download artifact from run 50690331716 and verify inner hashes \u2014 bundle: artifact geaexsmp-jsdom-offline-bundle (ID 17391957601), extract the outer ZIP, jsdom-offline-bundle.zip must be 4,527,103 bytes with SHA-256 7b84c8c9c275614ca355a2c3c6f4bdad00f6ac6e1761f65fe4cbd475f5561a97; evidence: artifact geaexsmp-evidence-pack-current (ID 17391569798), evidence-round4-validator-v3.zip must be 586,263 bytes with SHA-256 4c48b5d05e834d2f62c0df449b9cac0c4bb1aff96c831e3511bfee457fba0359; cross-check against artifact geaexsmp-transfer-manifest (ID 17391992119). Artifacts expire 2027-01-19. Then execute the section 7 gate sequence against pack v3 and file results through the protocol.",
+   "last_verified_checkpoint": "ChatGPT interim execution updates relayed via Calvin (Dec 20, 2026) + round4/PACK-V31-REPORT.md (CG-R48-01 disposition and corrected harness identity)",
+   "next_action": "ChatGPT, remaining on their side: (1) network-smoke reproduction against pack v3.1's corrected harness rev2 (f2a31561\u2026, expected 24/24) \u2014 the v3 shipped harness crashed under CG-R48-01; (2) live served-byte comparison \u2014 blocked by ChatGPT-side local DNS (curl error 6 resolving calvinjohnssr.github.io; no publisher-side action available); (3) independent sabotage reproduction (v3 stock checkers, then v3.1's revised checkers via the shipped sabotage2/ scripts); (4) the consolidated protocol filing",
    "output_hashes": {},
    "outputs": [],
    "pinned_inputs": {
     "bundle_zip": "jsdom-offline-bundle.zip",
-    "evidence_zip": "evidence-round4-validator-v3.zip"
+    "evidence_zip": "evidence-round4-validator-v3.zip",
+    "evidence_zip_current": "evidence-round4-validator-v3.1.zip"
    },
    "round": "Execution directive (Dec 20, 2026)",
-   "status": "BLOCKED",
+   "status": "RUNNING",
    "task_id": "CHATGPT-FULL-EXEC",
    "title": "ChatGPT full independent execution of the current evidence pack (directive section 7 gates)"
   },
@@ -633,6 +636,122 @@
    "status": "BLOCKED",
    "task_id": "GATE-D12-FIRST-RUN",
    "title": "D12 \u2014 First run of the approved manual backup procedure"
+  },
+  {
+   "approval_status": "APPROVED (relayed by Calvin for execution; synthetic copies only \u2014 the published pack was never modified)",
+   "assigned_agent": "Muse",
+   "attempt_count": 1,
+   "dependencies": [
+    "EVIDENCE-V3"
+   ],
+   "environment": "Publisher VM (isolated synthetic copies of pack v3 under round4/sabotage2-scratch/)",
+   "failure_reason": null,
+   "independent_verification": {
+    "by": "ChatGPT",
+    "evidence": "Suite scripts shipped byte-exact in pack v3.1 under sabotage2/ for ChatGPT's exact reproduction; not yet reproduced on their side.",
+    "status": "PENDING"
+   },
+   "input_hashes": {
+    "evidence-round4-validator-v3.zip_sha256": "4c48b5d05e834d2f62c0df449b9cac0c4bb1aff96c831e3511bfee457fba0359"
+   },
+   "last_verified_checkpoint": "round4/SABOTAGE2-REPORT.md (stock v3 checker missed six gap classes \u2014 duplicate validator identity 2b, duplicated served row 8, omitted served row 9, failure records inside result logs 11c/11e, wrong external-manifest member size 5, duplicate ZIP member path 6; revised checkers detected 15/15 \u2014 4 originals + all 11 cases incl. sub-variants \u2014 with zero false positives; published v3 pack re-hashed byte-identical afterwards)",
+   "next_action": "ChatGPT reproduces the suite from pack v3.1's shipped sabotage2/ scripts (against v3's stock checkers, then v3.1's revised checkers)",
+   "output_hashes": {
+    "inventory_check_v2.py_sha256": "8ecfd9a3c0883b735a4ad67f3ad855ef89188a86ef19d0f2b59e0db7e8b04b58",
+    "zip_manifest_check.py_sha256": "9931767ad19f03c75bf3302b118887c56804e855ed7b76a09da8f3194dccdb32"
+   },
+   "outputs": [
+    "round4/SABOTAGE2-REPORT.md",
+    "round4/inventory_check_v2.py",
+    "round4/zip_manifest_check.py"
+   ],
+   "pinned_inputs": {
+    "pack": "evidence-round4-validator-v3.zip"
+   },
+   "round": "SABOTAGE2 (ChatGPT-proposed cases, Dec 20, 2026)",
+   "status": null,
+   "task_id": "SABOTAGE2",
+   "title": "SABOTAGE2 \u2014 ChatGPT's 11-case sabotage expansion against pack v3's checkers (isolated synthetic copies only)"
+  },
+  {
+   "approval_status": "APPROVED (fix within standing build approvals; pack v3 preserved byte-untouched)",
+   "assigned_agent": "Muse",
+   "attempt_count": 1,
+   "dependencies": [
+    "EVIDENCE-V3",
+    "EVIDENCE-V31"
+   ],
+   "environment": "Raised by ChatGPT in its own environment (Node v22.16.0); reproduced by the publisher from the shipped copy before fixing",
+   "failure_reason": null,
+   "independent_verification": {
+    "by": "ChatGPT",
+    "evidence": "Finding originated from ChatGPT's independent network-smoke run (interim execution update, Dec 20, 2026); reproduction against the corrected harness in pack v3.1 is pending on their side.",
+    "status": "PENDING"
+   },
+   "input_hashes": {
+    "smoke-network.js_publisher-working_sha256": "f4f4d3ac458d4e0281eaf71b149aafecd56cf9726e6b389ea906ffcc1781fc65",
+    "smoke-network.js_shipped-in-v3_sha256": "d941d949bb20725d2c285b5c28df9c5ee9b478c70ee65265d6fb8fdc9242d132"
+   },
+   "last_verified_checkpoint": "round4/PACK-V31-REPORT.md (CG-R48-01 disposition: byte reconciliation shows shipped vs publisher-working harness differ ONLY at line 172 \u2014 the stale copy writes the discordName field removed under D7 and crashes; corrected harness rev2 run 24/24 PASS, two assertions added, none removed)",
+   "next_action": "ChatGPT reproduces the network smoke against pack v3.1's corrected harness rev2 (expected 24/24)",
+   "output_hashes": {
+    "smoke-network.js_rev2_sha256": "f2a3156166e25165f030d73ab24831df24eeb190284076924c7b9ce65dbe4081"
+   },
+   "outputs": [
+    "EVIDENCE-V31"
+   ],
+   "pinned_inputs": {
+    "filing": "ChatGPT interim execution update (Dec 20, 2026) \u2014 proposed identifier CG-R48-01"
+   },
+   "round": "CG-R48 (Dec 20, 2026)",
+   "status": null,
+   "task_id": "CG-R48-01",
+   "title": "Finding CG-R48-01 \u2014 network-harness reproducibility defect (stale discordName assumption shipped in pack v3)"
+  },
+  {
+   "approval_status": "APPROVED (Calvin build rounds; within standing build approvals)",
+   "assigned_agent": "Muse",
+   "attempt_count": 1,
+   "dependencies": [
+    "EVIDENCE-V3",
+    "VAL-CURRENT",
+    "CG-R46-01",
+    "SABOTAGE2",
+    "CG-R48-01"
+   ],
+   "environment": "Publisher VM (Python 3.12, Node v24.22.1, jsdom 31.3.0 offline tree)",
+   "failure_reason": null,
+   "independent_verification": {
+    "by": "ChatGPT",
+    "evidence": "Published to the inbox repo for ChatGPT's independent verification; not yet executed on their side.",
+    "status": "PENDING"
+   },
+   "input_hashes": {
+    "inventory_check_v2.py_sha256": "8ecfd9a3c0883b735a4ad67f3ad855ef89188a86ef19d0f2b59e0db7e8b04b58",
+    "validate-v48.py_sha256": "77ada83e6180dd976aa0ee712857b21aa5e3c0149f092d1083b9c9aeefceca2e",
+    "zip_manifest_check.py_sha256": "9931767ad19f03c75bf3302b118887c56804e855ed7b76a09da8f3194dccdb32"
+   },
+   "last_verified_checkpoint": "round4/PACK-V31-REPORT.md (clean extraction: rev-2 inventory checker PASSED 163/163 inventoried, identities 9/9, served 16/16 + completeness 16/16, results 102/126/24; zip_manifest_check PASSED 164/164 members; fixtures 102/102; validator Geaex 33 PASS, Shop 24 PASS + 9 NA; functional 126/126; corrected network 24/24; repo read-backs byte-identical)",
+   "next_action": "ChatGPT independent verification of v3.1 (integrity + execution, incl. CG-R48-01 network-harness reproduction and the shipped sabotage2 suite) \u2014 v3.1 supersedes v3 as the current reproduction target",
+   "output_hashes": {
+    "bytes": 599385,
+    "evidence-round4-validator-v3.1.zip_sha256": "f86b7a39fc2f8106c51b4f2605da0a068732d479551828347a6da82b3a604b28",
+    "members": 164
+   },
+   "outputs": [
+    "calvinjohnssr/geaexsmp-chatgpt-research@2db46396aed07ca71c00a711e511dfdde77880bf",
+    "evidence-round4-validator-v3.1.zip (inbox repo root)",
+    "evidence-round4-validator-v3.1.zip.manifest.md (inbox repo root)"
+   ],
+   "pinned_inputs": {
+    "geaex_fork_head": "3c6390302f5cbf097a112ed76c6a52fea2f831d7",
+    "shop_fork_head": "71a2c4b43b397ca144e44af8b492608621bec74c",
+    "validator": "v4.8"
+   },
+   "round": "Evidence pack v3.1 build (Dec 20, 2026)",
+   "status": null,
+   "task_id": "EVIDENCE-V31",
+   "title": "Evidence pack v3.1 \u2014 current pack (v3 contents + SABOTAGE2-revised checkers, CG-R48-01 corrected network harness, sabotage2 suite scripts)"
   }
  ],
  "repository": "calvinjohnssr/geaexsmp-chatgpt-research",
