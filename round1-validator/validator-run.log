@@ -1,0 +1,52 @@
+=== FIXTURE original-shop ===
+FAIL WF-01 deployment workflows found: ['jekyll-gh-pages.yml', 'static.yml']
+FAIL PUB-01 public/index.html MISSING
+FAIL PUB-02 root-level index files: ['Index.html']
+PASS RDM-01 README is a real document
+FAIL DOC-01 first line: 'DOCTYPE html>'
+WARN STS-01 hardcoded 'Lifesteal Online' in ['Docs/Index.html', 'Index.html'] without a status label (R1 warning)
+PASS EXT-01 no external scripts
+PASS SEC-01 no secret patterns
+PASS PRD-01 no unapproved products in public/
+PASS PRC-01 only verified prices present
+RESULT: FAIL
+exit=1
+=== FIXTURE original-geaex ===
+PASS WF-01 deployment workflows found: ['static.yml']
+FAIL PUB-01 public/index.html MISSING
+FAIL PUB-02 root-level index files: ['Index.html']
+FAIL RDM-01 README is an HTML duplicate
+PASS DOC-01 first line: '<!DOCTYPE html>'
+WARN STS-01 hardcoded 'Lifesteal Online' in ['Index.html'] without a status label (R1 warning)
+PASS EXT-01 no external scripts
+PASS SEC-01 no secret patterns
+PASS PRD-01 no unapproved products in public/
+PASS PRC-01 only verified prices present
+RESULT: FAIL
+exit=1
+=== FIXTURE corrected-shop ===
+PASS WF-01 deployment workflows found: ['pages.yml']
+PASS PUB-01 public/index.html present
+PASS PUB-02 no root index file
+PASS RDM-01 README is a real document
+PASS DOC-01 first line: '<!DOCTYPE html>'
+WARN STS-01 hardcoded 'Lifesteal Online' in ['public/index.html'] without a status label (R1 warning)
+PASS EXT-01 no external scripts
+PASS SEC-01 no secret patterns
+PASS PRD-01 no unapproved products in public/
+PASS PRC-01 only verified prices present
+RESULT: PASS
+exit=0
+=== FIXTURE corrected-geaex ===
+PASS WF-01 deployment workflows found: ['pages.yml']
+PASS PUB-01 public/index.html present
+PASS PUB-02 no root index file
+PASS RDM-01 README is a real document
+PASS DOC-01 first line: '<!DOCTYPE html>'
+WARN STS-01 hardcoded 'Lifesteal Online' in ['public/index.html'] without a status label (R1 warning)
+PASS EXT-01 no external scripts
+PASS SEC-01 no secret patterns
+PASS PRD-01 no unapproved products in public/
+PASS PRC-01 only verified prices present
+RESULT: PASS
+exit=0

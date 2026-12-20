@@ -1,0 +1,66 @@
+=== GEAEXSMP validator run 2 — corrections round (CG-R1-02/03/04), 2026-12-20T17:05:32Z ===
+validator: round1/validator/validate.py sha256 7c868e2378dfde9c406b1356bcf2e850fac92c68292b13b5a2b09401d82a12b2
+
+--- fixture: corrections/pre-geaex ---
+PASS WF-01 deployment workflows found: ['pages.yml']
+PASS PUB-01 public/index.html present
+PASS PUB-02 no root index file
+PASS RDM-01 README is a real document
+PASS DOC-01 first line: '<!DOCTYPE html>'
+WARN STS-01 hardcoded 'Lifesteal Online' in ['public/index.html'] without a status label (R1 warning)
+PASS EXT-01 no external scripts
+PASS SEC-01 no secret patterns
+PASS PRD-01 no unapproved products in public/
+PASS PRC-01 only verified prices present
+FAIL PV-01 cash.app present in ['public/index.html']
+FAIL PV-02 'Lifesteal Online' present in ['public/index.html']
+RESULT: FAIL
+EXIT: 1
+
+--- fixture: corrections/pre-shop ---
+PASS WF-01 deployment workflows found: ['pages.yml']
+PASS PUB-01 public/index.html present
+PASS PUB-02 no root index file
+PASS RDM-01 README is a real document
+PASS DOC-01 first line: '<!DOCTYPE html>'
+WARN STS-01 hardcoded 'Lifesteal Online' in ['public/index.html'] without a status label (R1 warning)
+PASS EXT-01 no external scripts
+PASS SEC-01 no secret patterns
+PASS PRD-01 no unapproved products in public/
+PASS PRC-01 only verified prices present
+FAIL PV-01 cash.app present in ['public/index.html']
+FAIL PV-02 'Lifesteal Online' present in ['public/index.html']
+RESULT: FAIL
+EXIT: 1
+
+--- fixture: corrections/new-geaex ---
+PASS WF-01 deployment workflows found: ['pages.yml']
+PASS PUB-01 public/index.html present
+PASS PUB-02 no root index file
+PASS RDM-01 README is a real document
+PASS DOC-01 first line: '<!DOCTYPE html>'
+PASS STS-01 no hardcoded status claim
+PASS EXT-01 no external scripts
+PASS SEC-01 no secret patterns
+PASS PRD-01 no unapproved products in public/
+PASS PRC-01 only verified prices present
+PASS PV-01 no cash.app in public/
+PASS PV-02 no 'Lifesteal Online' in public/
+RESULT: PASS
+EXIT: 0
+
+--- fixture: corrections/new-shop ---
+PASS WF-01 deployment workflows found: ['pages.yml']
+PASS PUB-01 public/index.html present
+PASS PUB-02 no root index file
+PASS RDM-01 README is a real document
+PASS DOC-01 first line: '<!DOCTYPE html>'
+PASS STS-01 no hardcoded status claim
+PASS EXT-01 no external scripts
+PASS SEC-01 no secret patterns
+PASS PRD-01 no unapproved products in public/
+PASS PRC-01 only verified prices present
+PASS PV-01 no cash.app in public/
+PASS PV-02 no 'Lifesteal Online' in public/
+RESULT: PASS
+EXIT: 0
