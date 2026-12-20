@@ -1,0 +1,199 @@
+name: Transfer archives to Actions artifacts
+
+# Lane A (ChatGPT directive section 3, Priority P0): bridge the verified
+# binary archives committed in this inbox repo into downloadable GitHub
+# Actions artifacts, byte-faithful, with a machine-readable manifest.
+# Manual dispatch only. Read-only repository permissions.
+
+on:
+  workflow_dispatch:
+    inputs:
+      bundle_commit:
+        description: "Pinned commit containing jsdom-offline-bundle.zip"
+        required: true
+        type: string
+        default: "fce5c357bad75073496c07704d8f910650f5c13d"
+      bundle_blob_sha:
+        description: "Expected git blob SHA of jsdom-offline-bundle.zip at bundle_commit"
+        required: true
+        type: string
+        default: "62bc5c1e0a77f71eeacc79f6cad49402f2ee47c0"
+      evidence_zip:
+        description: "Evidence pack archive filename at repo root"
+        required: true
+        type: string
+        default: "evidence-round4-validator-v3.zip"
+      evidence_commit:
+        description: "Pinned commit containing the evidence archive"
+        required: true
+        type: string
+        default: "3252ae0671aed097c4b651c367f99fd27195ca3f"
+      evidence_blob_sha:
+        description: "Expected git blob SHA of the evidence archive at evidence_commit"
+        required: true
+        type: string
+        default: "7734c84f0be090df98b3ac5ef9c0e3d9c2626703"
+      evidence_size:
+        description: "Expected evidence archive byte length (per its repo manifest)"
+        required: true
+        type: string
+        default: "586263"
+      evidence_sha256:
+        description: "Expected evidence archive SHA-256 (per its repo manifest)"
+        required: true
+        type: string
+        default: "4c48b5d05e834d2f62c0df449b9cac0c4bb1aff96c831e3511bfee457fba0359"
+
+permissions:
+  contents: read
+
+env:
+  BUNDLE_NAME: "jsdom-offline-bundle.zip"
+  BUNDLE_EXPECTED_SIZE: "4527103"
+  BUNDLE_EXPECTED_SHA256: "7b84c8c9c275614ca355a2c3c6f4bdad00f6ac6e1761f65fe4cbd475f5561a97"
+
+jobs:
+  transfer:
+    name: Verify and publish transfer artifacts
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout bundle source at pinned commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.bundle_commit }}
+          path: src-bundle
+          persist-credentials: false
+
+      - name: Checkout evidence source at pinned commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.evidence_commit }}
+          path: src-evidence
+          persist-credentials: false
+
+      - name: Verify archives, stage files, write transfer manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          fail() { echo "::error::$1"; exit 1; }
+
+          # ---- jsdom offline bundle (acceptance values are fixed) ----
+          BUNDLE_FILE="src-bundle/${BUNDLE_NAME}"
+          [ -f "$BUNDLE_FILE" ] || fail "bundle archive missing at pinned commit ${{ inputs.bundle_commit }}"
+          BUNDLE_SIZE="$(stat -c%s "$BUNDLE_FILE")"
+          [ "$BUNDLE_SIZE" = "$BUNDLE_EXPECTED_SIZE" ] || fail "bundle size mismatch: got $BUNDLE_SIZE want $BUNDLE_EXPECTED_SIZE"
+          BUNDLE_SHA256="$(sha256sum "$BUNDLE_FILE" | awk '{print $1}')"
+          [ "$BUNDLE_SHA256" = "$BUNDLE_EXPECTED_SHA256" ] || fail "bundle sha256 mismatch: got $BUNDLE_SHA256"
+          BUNDLE_BLOB="$(git -C src-bundle hash-object "${BUNDLE_NAME}")"
+          [ "$BUNDLE_BLOB" = "${{ inputs.bundle_blob_sha }}" ] || fail "bundle blob mismatch: got $BUNDLE_BLOB"
+          echo "bundle verified: $BUNDLE_SIZE bytes sha256=$BUNDLE_SHA256 blob=$BUNDLE_BLOB"
+
+          # ---- evidence pack (verified against its repo external manifest) ----
+          EV_NAME="${{ inputs.evidence_zip }}"
+          EV_FILE="src-evidence/${EV_NAME}"
+          EV_MANIFEST="${EV_FILE}.manifest.md"
+          [ -f "$EV_FILE" ] || fail "evidence archive missing at pinned commit ${{ inputs.evidence_commit }}"
+          [ -f "$EV_MANIFEST" ] || fail "evidence external manifest missing: $EV_MANIFEST"
+          MAN_SIZE="$(grep -E '^- Archive byte length:' "$EV_MANIFEST" | grep -oE '[0-9]+' | head -n1)"
+          MAN_SHA="$(grep -E '^- Archive SHA-256:' "$EV_MANIFEST" | grep -oE '[0-9a-f]{64}' | head -n1)"
+          [ "$MAN_SIZE" = "${{ inputs.evidence_size }}" ] || fail "manifest size disagrees with expected input: manifest=$MAN_SIZE input=${{ inputs.evidence_size }}"
+          [ "$MAN_SHA" = "${{ inputs.evidence_sha256 }}" ] || fail "manifest sha256 disagrees with expected input"
+          EVIDENCE_SIZE="$(stat -c%s "$EV_FILE")"
+          [ "$EVIDENCE_SIZE" = "$MAN_SIZE" ] || fail "evidence size mismatch: got $EVIDENCE_SIZE manifest $MAN_SIZE"
+          EVIDENCE_SHA256="$(sha256sum "$EV_FILE" | awk '{print $1}')"
+          [ "$EVIDENCE_SHA256" = "$MAN_SHA" ] || fail "evidence sha256 mismatch: got $EVIDENCE_SHA256 manifest $MAN_SHA"
+          EVIDENCE_BLOB="$(git -C src-evidence hash-object "${EV_NAME}")"
+          [ "$EVIDENCE_BLOB" = "${{ inputs.evidence_blob_sha }}" ] || fail "evidence blob mismatch: got $EVIDENCE_BLOB"
+          echo "evidence verified: $EVIDENCE_SIZE bytes sha256=$EVIDENCE_SHA256 blob=$EVIDENCE_BLOB"
+
+          # ---- stage + machine-readable transfer manifest ----
+          mkdir -p out
+          cp "$BUNDLE_FILE" "out/${BUNDLE_NAME}"
+          cp "$EV_FILE" "out/${EV_NAME}"
+          export BUNDLE_COMMIT="${{ inputs.bundle_commit }}" BUNDLE_BLOB BUNDLE_SIZE BUNDLE_SHA256
+          export EVIDENCE_NAME="$EV_NAME" EVIDENCE_COMMIT="${{ inputs.evidence_commit }}" EVIDENCE_BLOB EVIDENCE_SIZE EVIDENCE_SHA256
+          python3 - <<'PYEOF'
+          import datetime, json, os
+
+          def env(k):
+              return os.environ[k]
+
+          manifest = {
+              "schema": "geaexsmp-transfer-manifest/1",
+              "generated_at_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "source_repository": env("GITHUB_REPOSITORY"),
+              "workflow": {
+                  "name": env("GITHUB_WORKFLOW"),
+                  "run_id": env("GITHUB_RUN_ID"),
+                  "run_attempt": env("GITHUB_RUN_ATTEMPT"),
+                  "run_number": env("GITHUB_RUN_NUMBER"),
+                  "ref": env("GITHUB_REF"),
+                  "commit_sha": env("GITHUB_SHA"),
+                  "actor": env("GITHUB_ACTOR"),
+                  "event": env("GITHUB_EVENT_NAME"),
+                  "runner_os": env("RUNNER_OS"),
+              },
+              "archives": [
+                  {
+                      "role": "jsdom-offline-bundle",
+                      "filename": env("BUNDLE_NAME"),
+                      "source_commit": env("BUNDLE_COMMIT"),
+                      "blob_sha": env("BUNDLE_BLOB"),
+                      "size_bytes": int(env("BUNDLE_SIZE")),
+                      "sha256": env("BUNDLE_SHA256"),
+                      "artifact_name": "geaexsmp-jsdom-offline-bundle",
+                  },
+                  {
+                      "role": "evidence-pack",
+                      "filename": env("EVIDENCE_NAME"),
+                      "source_commit": env("EVIDENCE_COMMIT"),
+                      "blob_sha": env("EVIDENCE_BLOB"),
+                      "size_bytes": int(env("EVIDENCE_SIZE")),
+                      "sha256": env("EVIDENCE_SHA256"),
+                      "artifact_name": "geaexsmp-evidence-pack-current",
+                  },
+              ],
+              "notes": (
+                  "GitHub Actions wraps each uploaded artifact in an outer ZIP for download. "
+                  "The inner archives listed here are byte-identical to the committed originals; "
+                  "acceptance is the INNER archive's size_bytes and sha256 (wc -c and sha256sum "
+                  "after extracting the outer ZIP)."
+              ),
+          }
+          with open("out/geaexsmp-transfer-manifest.json", "w") as f:
+              f.write(json.dumps(manifest, indent=2) + "\n")
+          print(json.dumps(manifest, indent=2))
+          PYEOF
+
+          {
+            echo "## Transfer artifacts verified"
+            echo "- bundle: ${BUNDLE_NAME} ${BUNDLE_SIZE} bytes sha256 ${BUNDLE_SHA256}"
+            echo "- evidence: ${EV_NAME} ${EVIDENCE_SIZE} bytes sha256 ${EVIDENCE_SHA256}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload jsdom offline bundle (original archive)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: geaexsmp-jsdom-offline-bundle
+          path: out/jsdom-offline-bundle.zip
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: error
+
+      - name: Upload evidence pack (original archive)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: geaexsmp-evidence-pack-current
+          path: out/${{ inputs.evidence_zip }}
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: error
+
+      - name: Upload transfer manifest (JSON)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: geaexsmp-transfer-manifest
+          path: out/geaexsmp-transfer-manifest.json
+          retention-days: 30
+          if-no-files-found: error
