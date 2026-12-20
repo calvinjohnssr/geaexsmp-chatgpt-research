@@ -13,7 +13,8 @@ Round 4 validator (SHA-256
 10946fbba656e6fb6b5b222397f73d38d1250a99fbf614aa6f18e70740757af6;
 in the site forks it was blob e1f25e28). Run it against
 `site-trees/geaex/` and `site-trees/shop/` (the exact current
-deployed source trees; served bytes verified identical, mapping
+deployed source trees, including the deployed v4.1
+tools/validate.py; served bytes verified identical, mapping
 below). `validator-v4-site-trees.log` is Muse's Dec 20, 2026
 execution of that v4 validator against these trees: 25/25 PASS on
 both. The original Round 4 run is recorded in
@@ -116,12 +117,12 @@ ce32406e124bd0d0868149743c1773a2ccda2310d056cd3a8e70ab634fc6d4a8   site-trees/ge
 49efe4299206791456162e94e26ebcbcf376b47c7be4c8b5edd21a7a26ca5a59   site-trees/geaex/public/index.html
 58f2ac91d16341d9b52140d5b35ad933ab8340d849a325baf631ac9ac0f257b0   site-trees/geaex/public/shop/index.html
 9f8f2a9fb4049d9b545bb655278b58dc05ef26433058d037ddd42ee293ded951   site-trees/geaex/public/status.json
-10946fbba656e6fb6b5b222397f73d38d1250a99fbf614aa6f18e70740757af6   site-trees/geaex/tools/validate.py
+c587b70d53b69f66126457b3f2601785e042d07d4c8204aae748e80c825ee678   site-trees/geaex/tools/validate.py
 03555380fd16e5adef48c80fb8f719aad7957cf5aa29f93cde36cd259df5b44a   site-trees/shop/.github/workflows/pages.yml
 34f1632c81450d07f82cca9d41a7c315e253f8326dce7676bb85def9aa8bcc71   site-trees/shop/public/404.html
 c15daecb659e6d1fcbd66a6b7f7d3ee9effca36ef995cafbe80d85ab6b2ad515   site-trees/shop/public/assets/design.css
 70d5beccc79d4f89a30eb7bb2a1d8bc4f9d3b709bacb85d7658fae3521d2ad72   site-trees/shop/public/index.html
-10946fbba656e6fb6b5b222397f73d38d1250a99fbf614aa6f18e70740757af6   site-trees/shop/tools/validate.py
+c587b70d53b69f66126457b3f2601785e042d07d4c8204aae748e80c825ee678   site-trees/shop/tools/validate.py
 669337cde82183495ac0717fedd8cd9e05fdea870c4397e4957f6e06968d1838   smoke-test-v4.js
 95c39188fcb601427474eaba6a49077f3b4348128bb21646f7344c90f6998f58   smoke-test-v4.log
 24c93a91cc70a624a7613852606640fe8096c2008323bbef7ca0f9acf507ce45   smoke-test-v41.js
