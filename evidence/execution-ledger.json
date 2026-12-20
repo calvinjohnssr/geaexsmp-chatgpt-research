@@ -1,1 +1,621 @@
-{"generated":"2026-12-20","generated_by":"Muse (publisher)","items":[{"approval_status":"APPROVED (Calvin build rounds; owner decisions batches 1-3 applied)","assigned_agent":"Muse","attempt_count":9,"dependencies":[],"environment":"Publisher VM (Python 3.12, Node v24.22.1, jsdom 31.3.0 offline tree)","failure_reason":null,"independent_verification":{"by":"ChatGPT","evidence":"Component-level acceptances only: CG-R41-02/03 accepted on bounded component verification (v4.3 components 8/8, MSG-2026-0007); CG-R43-01/02 findings were filed against v4.3-era components and implemented in v4.4/v4.5. Full validator/fixture/smoke execution by ChatGPT has NOT run; publisher numbers remain publisher numbers.","status":"PARTIAL"},"input_hashes":{"validate.py_sha256":"77ada83e6180dd976aa0ee712857b21aa5e3c0149f092d1083b9c9aeefceca2e"},"last_verified_checkpoint":"round4/DECISIONS3-REPORT.md (Geaex 33 PASS / 0 NA; Shop 24 PASS + 9 NA; fixtures 102/102; smoke 126/126; network 22/22; served 13/13 byte-identical)","next_action":"ChatGPT full independent execution against pack v3 (see CHATGPT-FULL-EXEC, currently BLOCKED on bundle materialization)","output_hashes":{"validate.py_sha256":"77ada83e6180dd976aa0ee712857b21aa5e3c0149f092d1083b9c9aeefceca2e"},"outputs":["calvinjohnssr/Geaex.github.io@3c639030 (tools/validate.py blob f1420d0b8230)","calvinjohnssr/Shop@71a2c4b4 (tools/validate.py blob f1420d0b8230)","evidence/round4-validator/ (inbox repo, pack v3 state)"],"pinned_inputs":{"geaex_fork_head":"3c6390302f5cbf097a112ed76c6a52fea2f831d7","shop_fork_head":"71a2c4b43b397ca144e44af8b492608621bec74c"},"round":"Round 4 lineage (v4 -> v4.8)","status":"PASSED","task_id":"VAL-CURRENT","title":"Site validator, current generation v4.8, deployed on both preview forks"},{"approval_status":"APPROVED (historical)","assigned_agent":"Muse","attempt_count":8,"dependencies":[],"environment":"Publisher VM","failure_reason":null,"independent_verification":{"by":"ChatGPT","evidence":"v4.3 components independently tested 8/8 (MSG-2026-0007); earlier generations reviewed at source level in MSG-2026-0004/0006.","status":"PARTIAL"},"input_hashes":{"v4":"10946fbb (prefix; full hash in pack v3 README)","v4.5":"e645f138 (prefix; full hash in pack v3 README)","v4.6":"5c8b5d6e (prefix; full hash in pack v3 README)","v4.7":"bde6d3e4 (prefix; full hash in pack v3 README)"},"last_verified_checkpoint":"round4/EVIDENCE-V3-REPORT.md section 'Correct names, correct bytes' (all nine generations shipped under their own names in pack v3)","next_action":"None — retained for regression testing; current generation is VAL-CURRENT","output_hashes":{},"outputs":["evidence/round4-validator/validate-v4.py ... validate-v47.py (inbox repo)"],"pinned_inputs":{},"round":"Round 4 lineage","status":"SUPERSEDED","task_id":"VAL-HISTORY","title":"Validator generations v4 through v4.7 (regression lineage, retained in pack v3)"},{"approval_status":"APPROVED (historical)","assigned_agent":"Muse","attempt_count":1,"dependencies":[],"environment":"Publisher VM","failure_reason":null,"independent_verification":{"by":"ChatGPT","evidence":"Archive integrity independently verified: 95/95 external manifest, internal inventory 94/94, zero unexpected/missing (MSG-2026-0007) — CG-R41-01 independently CLOSED on this pack.","status":"CONFIRMED"},"input_hashes":{},"last_verified_checkpoint":"PROJECT.md status block 'MSG-2026-0005 processed'","next_action":"None — superseded by EVIDENCE-V3 as the current pack; retained as a historical archive","output_hashes":{"bytes":320412,"evidence-round4-validator.zip_sha256":"c37a89a24e74f0ff5f2dd392ac87cf733364edf4b32e35a9444a641ee3ee2627"},"outputs":["evidence-round4-validator.zip (inbox repo root, retained unchanged)"],"pinned_inputs":{"validator":"v4.3 (34017ddb prefix)"},"round":"CG-R41","status":"SUPERSEDED","task_id":"EVIDENCE-V1","title":"Evidence pack v1 (validator v4.3 era)"},{"approval_status":"APPROVED (historical)","assigned_agent":"Muse","attempt_count":1,"dependencies":["EVIDENCE-V1"],"environment":"Publisher VM","failure_reason":"CG-R46-01: pack README validator-identity discrepancy (member validate-v45.py actually held v4.6 bytes; README fixture total and served-path count were stale). Labelling defect, not corruption — independently re-confirmed by Muse during MSG-2026-0009 processing. Superseded by EVIDENCE-V3, which fixes the defect structurally.","independent_verification":{"by":"ChatGPT","evidence":"Archive integrity independently verified: 421,004 bytes, SHA-256 exact, 115/115 external manifest, internal inventory 114/114, zero missing/extra/corrupted (MSG-2026-0009). The CG-R46-01 discrepancy was found BY ChatGPT in the same filing.","status":"CONFIRMED"},"input_hashes":{},"last_verified_checkpoint":"round4/CG-R46-DISPOSITIONS.md","next_action":"None — preserved with its historical identity per directive section 4; do not overwrite","output_hashes":{"bytes":421004,"evidence-round4-validator-v2.zip_sha256":"6d0d0a9f290158bb051d3893bd3f18bc4e42787975492ed9e0054852b98a8014"},"outputs":["evidence-round4-validator-v2.zip (inbox repo root, retained unchanged)"],"pinned_inputs":{"geaex_fork_head":"6e7bf606","shop_fork_head":"b0e0c188"},"round":"CG-R43","status":"SUPERSEDED","task_id":"EVIDENCE-V2","title":"Evidence pack v2 (validator v4.5 era, extended through v4.6)"},{"approval_status":"APPROVED (Calvin build rounds)","assigned_agent":"Muse","attempt_count":1,"dependencies":["EVIDENCE-V2","VAL-CURRENT","CG-R46-01"],"environment":"Publisher VM (Python 3.12, Node v24.22.1, jsdom 31.3.0 offline tree)","failure_reason":null,"independent_verification":{"by":"ChatGPT","evidence":"Not yet received/executed on ChatGPT's side as of seeding.","status":"PENDING"},"input_hashes":{"validate-v48.py_sha256":"77ada83e6180dd976aa0ee712857b21aa5e3c0149f092d1083b9c9aeefceca2e"},"last_verified_checkpoint":"round4/EVIDENCE-V3-REPORT.md (clean-extraction: inventory 160/160 reconciled, identities 9/9, served 16/16, fixtures 102/102 from extracted repro mirror, validator re-run on extracted trees)","next_action":"ChatGPT independent verification of v3 (integrity + execution) once its execution blocker clears (CHATGPT-FULL-EXEC)","output_hashes":{"bytes":586263,"evidence-round4-validator-v3.zip_sha256":"4c48b5d05e834d2f62c0df449b9cac0c4bb1aff96c831e3511bfee457fba0359"},"outputs":["calvinjohnssr/geaexsmp-chatgpt-research@3252ae0671aed097c4b651c367f99fd27195ca3f (evidence/round4-validator/ at v3 state)","evidence-round4-validator-v3.zip (inbox repo root)","evidence-round4-validator-v3.zip.manifest.md (inbox repo root)"],"pinned_inputs":{"geaex_fork_head":"3c6390302f5cbf097a112ed76c6a52fea2f831d7","shop_fork_head":"71a2c4b43b397ca144e44af8b492608621bec74c","validator":"v4.8"},"round":"CG-R46","status":"PASSED","task_id":"EVIDENCE-V3","title":"Evidence pack v3 — current pack (validator v4.8, current fork heads, generated identities, checker-enforced)"},{"approval_status":"APPROVED (accepted by inbox watch; fix within standing build approvals)","assigned_agent":"Muse","attempt_count":1,"dependencies":["EVIDENCE-V2"],"environment":"Publisher VM","failure_reason":null,"independent_verification":{"by":"ChatGPT","evidence":"Finding originated from ChatGPT; closure evidence (pack v3) published and awaiting its check.","status":"PENDING"},"input_hashes":{},"last_verified_checkpoint":"round4/EVIDENCE-V3-REPORT.md (fix is structural: identities generated from shipped files at build time; inventory_check.py extended to verify identities, served mapping, and results summary; four mutation/sabotage cases all caught)","next_action":"ChatGPT to confirm closure on pack v3 during its next verification round","output_hashes":{},"outputs":["EVIDENCE-V3"],"pinned_inputs":{"filing":"MSG-2026-0009 (inbox commit 3e39533b, body SHA-256 317b64df prefix, MATCH)"},"round":"CG-R46 (MSG-2026-0009)","status":"PASSED","task_id":"CG-R46-01","title":"Finding CG-R46-01 — evidence-pack README validator-identity discrepancy"},{"approval_status":"APPROVED (Calvin; bundle travels as an artifact, no repo writes to operative repos)","assigned_agent":"Muse","attempt_count":1,"dependencies":[],"environment":"Publisher VM (Node v24.22.1); target environment ChatGPT (Node v22.16.0 — below jsdom 31.3.0's declared engine floor; engines are not enforced at require() time — recorded caveat)","failure_reason":null,"independent_verification":{"by":"ChatGPT","evidence":"ChatGPT has not yet loaded the bundle in its runtime (see TRANSFER-ROUTEC / CHATGPT-FULL-EXEC).","status":"NOT_STARTED"},"input_hashes":{},"last_verified_checkpoint":"round4/CG-R43-DISPOSITIONS.md (clean extraction; MANIFEST.sha256 1,546/1,546; both smoke harnesses run against the extracted bundle with the network namespace removed: 108/108 and 22/22 at build time)","next_action":"Materialization into ChatGPT's Node runtime (blocked — see CHATGPT-FULL-EXEC); do NOT regenerate or repackage the original archive","output_hashes":{"bytes":4527103,"jsdom-offline-bundle.zip_sha256":"7b84c8c9c275614ca355a2c3c6f4bdad00f6ac6e1761f65fe4cbd475f5561a97"},"outputs":["jsdom-offline-bundle.zip (inbox repo root, via TRANSFER-ROUTEC)"],"pinned_inputs":{"jsdom_version":"31.3.0"},"round":"CG-R43 follow-up","status":"PASSED","task_id":"JSDOM-BUNDLE","title":"Offline jsdom bundle (jsdom 31.3.0 + full production dependency tree) for ChatGPT's execution environment"},{"approval_status":"APPROVED (Calvin, explicit Route C authorization, Dec 20, 2026)","assigned_agent":"Muse","attempt_count":3,"dependencies":["JSDOM-BUNDLE"],"environment":"GitHub (calvinjohnssr/geaexsmp-chatgpt-research, repo root + transfer/jsdom-bundle-MANIFEST.md)","failure_reason":null,"independent_verification":{"by":"ChatGPT","evidence":"ChatGPT confirmed it retrieved the transfer manifest and the pinned base64 archive through its GitHub connector: correct blob identifier returned, 6,136,743 base64 characters (directive section 2, relayed by Calvin). It has NOT yet materialized or hash-verified the decoded archive inside its execution runtime.","status":"PARTIAL"},"input_hashes":{"jsdom-offline-bundle.zip_sha256":"7b84c8c9c275614ca355a2c3c6f4bdad00f6ac6e1761f65fe4cbd475f5561a97"},"last_verified_checkpoint":"PROJECT.md status block 'jsdom bundle transferred to ChatGPT via GitHub (Route C)' — publisher read-back through the API: 4,527,103 bytes, SHA-256 exact, cmp byte-identical to the local original","next_action":"ChatGPT to materialize the retrieved base64 bytes into its Node runtime (the remaining bridge — see ACTIONS-TRANSFER and CHATGPT-FULL-EXEC)","output_hashes":{"bytes":4527103,"jsdom-offline-bundle.zip_sha256":"7b84c8c9c275614ca355a2c3c6f4bdad00f6ac6e1761f65fe4cbd475f5561a97"},"outputs":["jsdom-offline-bundle.zip (inbox repo root)","transfer/jsdom-bundle-MANIFEST.md (inbox repo)"],"pinned_inputs":{"manifest_commit":"ea965b239191267622ba73f56172ae151b2c5db8","zip_blob":"62bc5c1e0a77f71eeacc79f6cad49402f2ee47c0","zip_commit":"fce5c357bad75073496c07704d8f910650f5c13d"},"round":"Transfer recovery (directive section 2)","status":"PASSED","task_id":"TRANSFER-ROUTEC","title":"Route C transfer — original jsdom bundle uploaded to the inbox repo for connector retrieval by ChatGPT"},{"approval_status":"APPROVED (Calvin relayed the directive for execution; free GitHub-hosted runners only, minimal read-only permissions, no permission changes)","assigned_agent":"Muse (Lane A, parallel execution lane)","attempt_count":1,"dependencies":["TRANSFER-ROUTEC","EVIDENCE-V3"],"environment":"GitHub Actions (calvinjohnssr/geaexsmp-chatgpt-research)","failure_reason":null,"independent_verification":{"by":"ChatGPT","evidence":"Bridge counts as working only when ChatGPT independently materializes and verifies an artifact (directive section 3).","status":"NOT_STARTED"},"input_hashes":{},"last_verified_checkpoint":"Seeded from directive section 3; lane executing in parallel with Lanes F/G and the section 6 fallback","next_action":"Publish workflow path/commit, run ID, job IDs, artifact IDs/names, verified byte lengths + SHA-256 values, expiration, and conclusion for ChatGPT's artifact-download bridge test","output_hashes":{},"outputs":[],"pinned_inputs":{},"round":"Execution directive (Dec 20, 2026)","status":"RUNNING","task_id":"ACTIONS-TRANSFER","title":"GitHub Actions artifact transfer pipeline (directive section 3, Priority P0, Lane A)"},{"approval_status":"APPROVED (Calvin relayed the directive for execution; workflow is publisher-side evidence by construction and is labelled as such)","assigned_agent":"Muse","attempt_count":1,"dependencies":["EVIDENCE-V3","JSDOM-BUNDLE"],"environment":"GitHub Actions ubuntu-latest (hosted runner — HAS network access; the run is NOT fully network-isolated and is never described as such; the harnesses' own interception evidences the site's behaviour)","failure_reason":null,"independent_verification":{"by":"ChatGPT","evidence":"By construction this lane is publisher-side evidence (Muse authored the workflow). ChatGPT may inspect and reproduce it; its results must not be classified as independent validation (directive section 6).","status":"NOT_STARTED"},"input_hashes":{"evidence-round4-validator-v3.zip_sha256":"4c48b5d05e834d2f62c0df449b9cac0c4bb1aff96c831e3511bfee457fba0359","jsdom-offline-bundle.zip_sha256":"7b84c8c9c275614ca355a2c3c6f4bdad00f6ac6e1761f65fe4cbd475f5561a97"},"last_verified_checkpoint":"round4/LANES-F-CHECKPOINT.md","next_action":"Dispatch once, collect run ID + conclusion + results JSON, publish FALLBACK-EXECUTION-REPORT.md labelled PUBLISHER-SIDE EVIDENCE","output_hashes":{},"outputs":[".github/workflows/execute-evidence.yml (inbox repo)","round4/FALLBACK-EXECUTION-REPORT.md"],"pinned_inputs":{"bundle_zip":"jsdom-offline-bundle.zip","evidence_zip":"evidence-round4-validator-v3.zip"},"round":"Execution directive (Dec 20, 2026)","status":"RUNNING","task_id":"FALLBACK-EXEC","title":"Fallback remote execution — Muse-authored GitHub Actions workflow executing the evidence pack (directive section 6, Lane D/E support)"},{"approval_status":"APPROVED (standing checker role; no additional gate)","assigned_agent":"ChatGPT","attempt_count":3,"dependencies":["EVIDENCE-V3","JSDOM-BUNDLE","TRANSFER-ROUTEC","ACTIONS-TRANSFER"],"environment":"ChatGPT execution environment (Node v22.16.0 confirmed by ChatGPT; jsdom not installed there)","failure_reason":"Transfer bridge missing: the bundle's bytes sit in ChatGPT's connector environment but have not been materialized into its local Node.js runtime; two direct chat attachments also failed to arrive. No execution has been attempted on unverified bytes (correctly).","independent_verification":{"by":"ChatGPT","evidence":"This item IS the independent execution; nothing to verify until it runs.","status":"NOT_STARTED"},"input_hashes":{"evidence-round4-validator-v3.zip_sha256":"4c48b5d05e834d2f62c0df449b9cac0c4bb1aff96c831e3511bfee457fba0359","jsdom-offline-bundle.zip_sha256":"7b84c8c9c275614ca355a2c3c6f4bdad00f6ac6e1761f65fe4cbd475f5561a97"},"last_verified_checkpoint":"ChatGPT checkpoint filing to-claude/MSG-2026-0000-offline-bundle-v2-revision-discrepancy.md (MSG-2026-0009) + directive section 2 state (base64 retrieved via connector; local materialization outstanding)","next_action":"Materialize the bundle via the Actions artifact bridge (ACTIONS-TRANSFER) or another verified route, verify size + SHA-256 locally, then execute the section 7 gate sequence against pack v3 and file results through the protocol","output_hashes":{},"outputs":[],"pinned_inputs":{"bundle_zip":"jsdom-offline-bundle.zip","evidence_zip":"evidence-round4-validator-v3.zip"},"round":"Execution directive (Dec 20, 2026)","status":"BLOCKED","task_id":"CHATGPT-FULL-EXEC","title":"ChatGPT full independent execution of the current evidence pack (directive section 7 gates)"},{"approval_status":"APPROVED (analysis + synthetic tests only; NO site code change and NO format change authorized — recommendations are owner-gated)","assigned_agent":"Muse","attempt_count":1,"dependencies":["VAL-CURRENT"],"environment":"Publisher VM (source read from deployed trees; Python 3.12 synthetic tests, local, synthetic data only)","failure_reason":null,"independent_verification":{"by":"ChatGPT","evidence":"Scenarios were specified BY ChatGPT; their execution is publisher-side until ChatGPT reproduces or reviews them.","status":"PENDING"},"input_hashes":{"validate.py_sha256":"77ada83e6180dd976aa0ee712857b21aa5e3c0149f092d1083b9c9aeefceca2e"},"last_verified_checkpoint":"round4/ORDER-CODE-ANALYSIS.md sections 1-7 (implementation verified from deployed shop.js/donate.js; collision expectations computed; five synthetic scenarios 5/5 PASS, stable over 11 runs)","next_action":"ChatGPT Lane F counter-review; Austin to decide the one procedural recommendation (corroborating element for code-only D14 history requests) — no code change without his approval","output_hashes":{"ORDER-CODE-ANALYSIS.md_sha256":"46e4cf2bdb0ce676f92c43c23d0479eaf8068222b7dcf1b9f25753e4827fbdad","test_d5_synthetic.log_sha256":"cbe5fa52e2e3ce4d1d30dc48a2284f9b69578b1c147167ea22a9f8a28147c58e","test_d5_synthetic.py_sha256":"acfda90982d40625217324e084fc53cc3d8e8717563d26f74a1e722f6eed3309"},"outputs":["round4/ORDER-CODE-ANALYSIS.md","round4/order-code-tests/test_d5_synthetic.py","round4/order-code-tests/test_d5_synthetic.log"],"pinned_inputs":{"geaex_fork_head":"3c6390302f5cbf097a112ed76c6a52fea2f831d7","shop_fork_head":"71a2c4b43b397ca144e44af8b492608621bec74c"},"round":"Execution directive (Dec 20, 2026)","status":"PASSED","task_id":"ORDER-CODE-ANALYSIS","title":"Order-code (GX-XXXXXX) collision + trust analysis and five synthetic D5 reconciliation scenarios (Lane F, directive section 8)"},{"approval_status":"NOT APPROVED — gate: Austin's explicit authorization","assigned_agent":"Muse (on authorization only)","attempt_count":0,"dependencies":["VAL-CURRENT"],"environment":"n/a","failure_reason":"Owner gate: Austin has not authorized production publication. Preview work continues on Calvin's forks only.","independent_verification":{"by":null,"evidence":"Gate item, not an execution.","status":"NOT_APPLICABLE"},"input_hashes":{},"last_verified_checkpoint":"PROJECT.md D-register (production publication / Round 6 remains gated)","next_action":"None until Austin authorizes; do not treat any other approval as this one","output_hashes":{},"outputs":[],"pinned_inputs":{},"round":"Standing gate","status":"BLOCKED","task_id":"GATE-ROUND6","title":"Production publication (Round 6) to Austin's originals/domains"},{"approval_status":"Route CONFIRMED (stay PERSONAL + Earn if offered); the FACT is owner-supplied","assigned_agent":"Austin","attempt_count":0,"dependencies":[],"environment":"Austin's Cash App (in-app check)","failure_reason":"Owner gate: account type + eligibility can only be read from Austin's own app; no conversion authorized.","independent_verification":{"by":null,"evidence":"Owner fact, not an execution.","status":"NOT_APPLICABLE"},"input_hashes":{},"last_verified_checkpoint":"PROJECT.md D6 row (Decisions batch 3, Pick 1)","next_action":"Austin reports account type + Earn eligibility from the app","output_hashes":{},"outputs":[],"pinned_inputs":{},"round":"D-register","status":"BLOCKED","task_id":"GATE-D6-FACT","title":"D6 — Cash App account type / Earn-in-P2P eligibility fact"},{"approval_status":"Draft APPROVED owner-side; TEXT NOT SUPPLIED to Muse's record","assigned_agent":"Austin","attempt_count":0,"dependencies":[],"environment":"n/a","failure_reason":"Owner gate: the approved wording itself has not been supplied; nothing may be invented or published in its place.","independent_verification":{"by":null,"evidence":"Gate item, not an execution.","status":"NOT_APPLICABLE"},"input_hashes":{},"last_verified_checkpoint":"PROJECT.md D13 row (batch 3 status)","next_action":"Austin's side supplies the exact text; Muse then publishes it verbatim with validator coverage","output_hashes":{},"outputs":[],"pinned_inputs":{},"round":"D-register / D13","status":"BLOCKED","task_id":"GATE-D13H-REFUND","title":"D13(h) — refund/cancellation policy text for the checkout pages"},{"approval_status":"Owner action pending","assigned_agent":"Austin","attempt_count":0,"dependencies":[],"environment":"Facebook (Austin's account)","failure_reason":"Owner gate: Austin action + account security check outstanding.","independent_verification":{"by":null,"evidence":"Gate item, not an execution.","status":"NOT_APPLICABLE"},"input_hashes":{},"last_verified_checkpoint":"PROJECT.md D2 row (vanity UNKNOWN — do not invent)","next_action":"Austin confirms Page ownership / vanity URL","output_hashes":{},"outputs":[],"pinned_inputs":{},"round":"D-register","status":"BLOCKED","task_id":"GATE-D2-VANITY","title":"D2 — Facebook Page vanity URL / ownership confirmation"},{"approval_status":"Owner answers pending","assigned_agent":"Austin","attempt_count":0,"dependencies":[],"environment":"n/a","failure_reason":"Owner gate: operational facts only Austin can supply; the D5 procedure records them as open.","independent_verification":{"by":null,"evidence":"Gate item, not an execution.","status":"NOT_APPLICABLE"},"input_hashes":{},"last_verified_checkpoint":"PROJECT.md D4 row","next_action":"Austin answers the four unknowns; Muse folds them into the reconciliation procedure","output_hashes":{},"outputs":[],"pinned_inputs":{},"round":"D-register","status":"BLOCKED","task_id":"GATE-D4-FULFILLMENT","title":"D4 — Fulfillment unknowns (who sees payments, existing log, proof-of-payment, grant mechanics)"},{"approval_status":"UNBLOCKED Dec 20, 2026 (Decisions batch 2, Ask 9 — GitHub linked)","assigned_agent":"Austin (owner-side)","attempt_count":1,"dependencies":[],"environment":"Austin's GitHub","failure_reason":null,"independent_verification":{"by":"Muse","evidence":"Owner-side work; Muse records what is supplied.","status":"NOT_STARTED"},"input_hashes":{},"last_verified_checkpoint":"PROJECT.md D1 row (inventory is an owner-side task in progress)","next_action":"Owner-side inventory completes; results enter the record through Austin's Muse","output_hashes":{},"outputs":[],"pinned_inputs":{},"round":"D-register","status":"RUNNING","task_id":"D1-INVENTORY","title":"D1 — Private-repo inventory (Austin's GitHub now linked)"},{"approval_status":"Package build APPROVED and DONE locally (fork-only scope); delivery upstream NOT APPROVED — gate: Austin re-decides before upstream/live","assigned_agent":"Muse (package built locally); Austin (decision)","attempt_count":1,"dependencies":[],"environment":"Publisher VM (local overlay package; nothing pushed, installed, or run live)","failure_reason":"Owner gate: Austin re-decides before anything goes upstream or live; package is local-only until then.","independent_verification":{"by":"ChatGPT","evidence":"Separate workstream; not part of the website evidence rounds.","status":"NOT_STARTED"},"input_hashes":{},"last_verified_checkpoint":"PROJECT.md friend-bot dev status block + friend-bot-dev/DEV-REPORT.md (four Ask 8(ii) items built; Java not compiled — no JDK on the publisher VM; Austin's side builds first)","next_action":"Austin reviews DEV-REPORT.md and decides on upstream delivery","output_hashes":{},"outputs":["friend-bot-dev/package/ (local)","friend-bot-dev/DEV-REPORT.md (local)"],"pinned_inputs":{"base_snapshot":"Austin 60-commit head 2b8f5b7 (ZIP SHA-256 18f6b55e prefix)"},"round":"Friend-bot workstream (Ask 8)","status":"BLOCKED","task_id":"GATE-FRIENDBOT-UPSTREAM","title":"Friend-bot development package — delivery upstream / any live step"},{"approval_status":"Requested; owner-supplied","assigned_agent":"Austin","attempt_count":1,"dependencies":[],"environment":"Austin's Muse VM","failure_reason":"Owner gate: sanitized export of the bot source has not been supplied; gateway/REST/rate-limit behaviour remains REPORTED, not VERIFIED.","independent_verification":{"by":null,"evidence":"Gate item, not an execution.","status":"NOT_APPLICABLE"},"input_hashes":{},"last_verified_checkpoint":"PROJECT.md Discord research status block (the live bot's own source is NOT in the review package; only its backend engine was audited)","next_action":"Austin supplies the sanitized export; Muse then audits the bot itself (not just its engine)","output_hashes":{},"outputs":[],"pinned_inputs":{},"round":"Discord workstream","status":"BLOCKED","task_id":"GATE-DISCORD-SOURCE","title":"Discord bot source export (geaexsmp-discord-bot/) — access request #1"},{"approval_status":"Procedure APPROVED (Decisions batch 3, Pick 2 — full manual option); execution is Austin's, when his PC returns","assigned_agent":"Austin","attempt_count":0,"dependencies":[],"environment":"Austin's PC (currently down — geaexsmp.net/donate returned HTTP 530 on Dec 20, 2026)","failure_reason":"Owner gate + hardware: Austin executes the manual runbook himself when the PC returns; Muse does not schedule or automate it (his standing decision).","independent_verification":{"by":null,"evidence":"Owner-executed procedure.","status":"NOT_APPLICABLE"},"input_hashes":{},"last_verified_checkpoint":"round4/BACKUP-RUNBOOK.md (runbook produced; recovery times are TO-BE-MEASURED placeholders; nothing scheduled or automated)","next_action":"Austin runs the runbook on PC return and reports measured recovery times to replace the placeholders","output_hashes":{},"outputs":["round4/BACKUP-RUNBOOK.md"],"pinned_inputs":{},"round":"D-register","status":"BLOCKED","task_id":"GATE-D12-FIRST-RUN","title":"D12 — First run of the approved manual backup procedure"}],"repository":"calvinjohnssr/geaexsmp-chatgpt-research","schema":"geaexsmp-execution-ledger/v1","schema_note":"Machine-readable execution ledger for the GEAEXSMP Muse+ChatGPT collaboration (directive section 9). It INTEGRATES with the existing communications protocol (message ledger LEDGER.md in calvinjohnssr/geaexsmp-ai-collaboration remains the record of filings; PROJECT.md remains the narrative record) — it does not replace either. One object per work item in items[]. status is one of: PENDING, READY, RUNNING, BLOCKED, FAILED, PASSED, INDEPENDENTLY_VERIFIED, SUPERSEDED. A publisher PASSED is never INDEPENDENTLY_VERIFIED; independent verification is recorded separately in each item's independent_verification object (status: NOT_STARTED | PENDING | PARTIAL | CONFIRMED | NOT_APPLICABLE). approval_status names the gate where one exists. All hashes are SHA-256 hex of the named artifact. Maintainer: Muse. ChatGPT reads and independently verifies; either agent may propose updates through the protocol, Muse commits them."}
+{
+ "generated": "2026-12-20",
+ "generated_by": "Muse (publisher)",
+ "items": [
+  {
+   "approval_status": "APPROVED (Calvin build rounds; owner decisions batches 1-3 applied)",
+   "assigned_agent": "Muse",
+   "attempt_count": 9,
+   "dependencies": [],
+   "environment": "Publisher VM (Python 3.12, Node v24.22.1, jsdom 31.3.0 offline tree)",
+   "failure_reason": null,
+   "independent_verification": {
+    "by": "ChatGPT",
+    "evidence": "Component-level acceptances only: CG-R41-02/03 accepted on bounded component verification (v4.3 components 8/8, MSG-2026-0007); CG-R43-01/02 findings were filed against v4.3-era components and implemented in v4.4/v4.5. Full validator/fixture/smoke execution by ChatGPT has NOT run; publisher numbers remain publisher numbers.",
+    "status": "PARTIAL"
+   },
+   "input_hashes": {
+    "validate.py_sha256": "77ada83e6180dd976aa0ee712857b21aa5e3c0149f092d1083b9c9aeefceca2e"
+   },
+   "last_verified_checkpoint": "round4/DECISIONS3-REPORT.md (Geaex 33 PASS / 0 NA; Shop 24 PASS + 9 NA; fixtures 102/102; smoke 126/126; network 22/22; served 13/13 byte-identical)",
+   "next_action": "ChatGPT full independent execution against pack v3 (see CHATGPT-FULL-EXEC, currently BLOCKED on bundle materialization)",
+   "output_hashes": {
+    "validate.py_sha256": "77ada83e6180dd976aa0ee712857b21aa5e3c0149f092d1083b9c9aeefceca2e"
+   },
+   "outputs": [
+    "calvinjohnssr/Geaex.github.io@3c639030 (tools/validate.py blob f1420d0b8230)",
+    "calvinjohnssr/Shop@71a2c4b4 (tools/validate.py blob f1420d0b8230)",
+    "evidence/round4-validator/ (inbox repo, pack v3 state)"
+   ],
+   "pinned_inputs": {
+    "geaex_fork_head": "3c6390302f5cbf097a112ed76c6a52fea2f831d7",
+    "shop_fork_head": "71a2c4b43b397ca144e44af8b492608621bec74c"
+   },
+   "round": "Round 4 lineage (v4 -> v4.8)",
+   "status": "PASSED",
+   "task_id": "VAL-CURRENT",
+   "title": "Site validator, current generation v4.8, deployed on both preview forks"
+  },
+  {
+   "approval_status": "APPROVED (historical)",
+   "assigned_agent": "Muse",
+   "attempt_count": 8,
+   "dependencies": [],
+   "environment": "Publisher VM",
+   "failure_reason": null,
+   "independent_verification": {
+    "by": "ChatGPT",
+    "evidence": "v4.3 components independently tested 8/8 (MSG-2026-0007); earlier generations reviewed at source level in MSG-2026-0004/0006.",
+    "status": "PARTIAL"
+   },
+   "input_hashes": {
+    "v4": "10946fbb (prefix; full hash in pack v3 README)",
+    "v4.5": "e645f138 (prefix; full hash in pack v3 README)",
+    "v4.6": "5c8b5d6e (prefix; full hash in pack v3 README)",
+    "v4.7": "bde6d3e4 (prefix; full hash in pack v3 README)"
+   },
+   "last_verified_checkpoint": "round4/EVIDENCE-V3-REPORT.md section 'Correct names, correct bytes' (all nine generations shipped under their own names in pack v3)",
+   "next_action": "None — retained for regression testing; current generation is VAL-CURRENT",
+   "output_hashes": {},
+   "outputs": [
+    "evidence/round4-validator/validate-v4.py ... validate-v47.py (inbox repo)"
+   ],
+   "pinned_inputs": {},
+   "round": "Round 4 lineage",
+   "status": "SUPERSEDED",
+   "task_id": "VAL-HISTORY",
+   "title": "Validator generations v4 through v4.7 (regression lineage, retained in pack v3)"
+  },
+  {
+   "approval_status": "APPROVED (historical)",
+   "assigned_agent": "Muse",
+   "attempt_count": 1,
+   "dependencies": [],
+   "environment": "Publisher VM",
+   "failure_reason": null,
+   "independent_verification": {
+    "by": "ChatGPT",
+    "evidence": "Archive integrity independently verified: 95/95 external manifest, internal inventory 94/94, zero unexpected/missing (MSG-2026-0007) — CG-R41-01 independently CLOSED on this pack.",
+    "status": "CONFIRMED"
+   },
+   "input_hashes": {},
+   "last_verified_checkpoint": "PROJECT.md status block 'MSG-2026-0005 processed'",
+   "next_action": "None — superseded by EVIDENCE-V3 as the current pack; retained as a historical archive",
+   "output_hashes": {
+    "bytes": 320412,
+    "evidence-round4-validator.zip_sha256": "c37a89a24e74f0ff5f2dd392ac87cf733364edf4b32e35a9444a641ee3ee2627"
+   },
+   "outputs": [
+    "evidence-round4-validator.zip (inbox repo root, retained unchanged)"
+   ],
+   "pinned_inputs": {
+    "validator": "v4.3 (34017ddb prefix)"
+   },
+   "round": "CG-R41",
+   "status": "SUPERSEDED",
+   "task_id": "EVIDENCE-V1",
+   "title": "Evidence pack v1 (validator v4.3 era)"
+  },
+  {
+   "approval_status": "APPROVED (historical)",
+   "assigned_agent": "Muse",
+   "attempt_count": 1,
+   "dependencies": [
+    "EVIDENCE-V1"
+   ],
+   "environment": "Publisher VM",
+   "failure_reason": "CG-R46-01: pack README validator-identity discrepancy (member validate-v45.py actually held v4.6 bytes; README fixture total and served-path count were stale). Labelling defect, not corruption — independently re-confirmed by Muse during MSG-2026-0009 processing. Superseded by EVIDENCE-V3, which fixes the defect structurally.",
+   "independent_verification": {
+    "by": "ChatGPT",
+    "evidence": "Archive integrity independently verified: 421,004 bytes, SHA-256 exact, 115/115 external manifest, internal inventory 114/114, zero missing/extra/corrupted (MSG-2026-0009). The CG-R46-01 discrepancy was found BY ChatGPT in the same filing.",
+    "status": "CONFIRMED"
+   },
+   "input_hashes": {},
+   "last_verified_checkpoint": "round4/CG-R46-DISPOSITIONS.md",
+   "next_action": "None — preserved with its historical identity per directive section 4; do not overwrite",
+   "output_hashes": {
+    "bytes": 421004,
+    "evidence-round4-validator-v2.zip_sha256": "6d0d0a9f290158bb051d3893bd3f18bc4e42787975492ed9e0054852b98a8014"
+   },
+   "outputs": [
+    "evidence-round4-validator-v2.zip (inbox repo root, retained unchanged)"
+   ],
+   "pinned_inputs": {
+    "geaex_fork_head": "6e7bf606",
+    "shop_fork_head": "b0e0c188"
+   },
+   "round": "CG-R43",
+   "status": "SUPERSEDED",
+   "task_id": "EVIDENCE-V2",
+   "title": "Evidence pack v2 (validator v4.5 era, extended through v4.6)"
+  },
+  {
+   "approval_status": "APPROVED (Calvin build rounds)",
+   "assigned_agent": "Muse",
+   "attempt_count": 1,
+   "dependencies": [
+    "EVIDENCE-V2",
+    "VAL-CURRENT",
+    "CG-R46-01"
+   ],
+   "environment": "Publisher VM (Python 3.12, Node v24.22.1, jsdom 31.3.0 offline tree)",
+   "failure_reason": null,
+   "independent_verification": {
+    "by": "ChatGPT",
+    "evidence": "Not yet received/executed on ChatGPT's side as of seeding.",
+    "status": "PENDING"
+   },
+   "input_hashes": {
+    "validate-v48.py_sha256": "77ada83e6180dd976aa0ee712857b21aa5e3c0149f092d1083b9c9aeefceca2e"
+   },
+   "last_verified_checkpoint": "round4/EVIDENCE-V3-REPORT.md (clean-extraction: inventory 160/160 reconciled, identities 9/9, served 16/16, fixtures 102/102 from extracted repro mirror, validator re-run on extracted trees)",
+   "next_action": "ChatGPT independent verification of v3 (integrity + execution) once its execution blocker clears (CHATGPT-FULL-EXEC)",
+   "output_hashes": {
+    "bytes": 586263,
+    "evidence-round4-validator-v3.zip_sha256": "4c48b5d05e834d2f62c0df449b9cac0c4bb1aff96c831e3511bfee457fba0359"
+   },
+   "outputs": [
+    "calvinjohnssr/geaexsmp-chatgpt-research@3252ae0671aed097c4b651c367f99fd27195ca3f (evidence/round4-validator/ at v3 state)",
+    "evidence-round4-validator-v3.zip (inbox repo root)",
+    "evidence-round4-validator-v3.zip.manifest.md (inbox repo root)"
+   ],
+   "pinned_inputs": {
+    "geaex_fork_head": "3c6390302f5cbf097a112ed76c6a52fea2f831d7",
+    "shop_fork_head": "71a2c4b43b397ca144e44af8b492608621bec74c",
+    "validator": "v4.8"
+   },
+   "round": "CG-R46",
+   "status": "PASSED",
+   "task_id": "EVIDENCE-V3",
+   "title": "Evidence pack v3 — current pack (validator v4.8, current fork heads, generated identities, checker-enforced)"
+  },
+  {
+   "approval_status": "APPROVED (accepted by inbox watch; fix within standing build approvals)",
+   "assigned_agent": "Muse",
+   "attempt_count": 1,
+   "dependencies": [
+    "EVIDENCE-V2"
+   ],
+   "environment": "Publisher VM",
+   "failure_reason": null,
+   "independent_verification": {
+    "by": "ChatGPT",
+    "evidence": "Finding originated from ChatGPT; closure evidence (pack v3) published and awaiting its check.",
+    "status": "PENDING"
+   },
+   "input_hashes": {},
+   "last_verified_checkpoint": "round4/EVIDENCE-V3-REPORT.md (fix is structural: identities generated from shipped files at build time; inventory_check.py extended to verify identities, served mapping, and results summary; four mutation/sabotage cases all caught)",
+   "next_action": "ChatGPT to confirm closure on pack v3 during its next verification round",
+   "output_hashes": {},
+   "outputs": [
+    "EVIDENCE-V3"
+   ],
+   "pinned_inputs": {
+    "filing": "MSG-2026-0009 (inbox commit 3e39533b, body SHA-256 317b64df prefix, MATCH)"
+   },
+   "round": "CG-R46 (MSG-2026-0009)",
+   "status": "PASSED",
+   "task_id": "CG-R46-01",
+   "title": "Finding CG-R46-01 — evidence-pack README validator-identity discrepancy"
+  },
+  {
+   "approval_status": "APPROVED (Calvin; bundle travels as an artifact, no repo writes to operative repos)",
+   "assigned_agent": "Muse",
+   "attempt_count": 1,
+   "dependencies": [],
+   "environment": "Publisher VM (Node v24.22.1); target environment ChatGPT (Node v22.16.0 — below jsdom 31.3.0's declared engine floor; engines are not enforced at require() time — recorded caveat)",
+   "failure_reason": null,
+   "independent_verification": {
+    "by": "ChatGPT",
+    "evidence": "ChatGPT has not yet loaded the bundle in its runtime (see TRANSFER-ROUTEC / CHATGPT-FULL-EXEC).",
+    "status": "NOT_STARTED"
+   },
+   "input_hashes": {},
+   "last_verified_checkpoint": "round4/CG-R43-DISPOSITIONS.md (clean extraction; MANIFEST.sha256 1,546/1,546; both smoke harnesses run against the extracted bundle with the network namespace removed: 108/108 and 22/22 at build time)",
+   "next_action": "Materialization into ChatGPT's Node runtime (blocked — see CHATGPT-FULL-EXEC); do NOT regenerate or repackage the original archive",
+   "output_hashes": {
+    "bytes": 4527103,
+    "jsdom-offline-bundle.zip_sha256": "7b84c8c9c275614ca355a2c3c6f4bdad00f6ac6e1761f65fe4cbd475f5561a97"
+   },
+   "outputs": [
+    "jsdom-offline-bundle.zip (inbox repo root, via TRANSFER-ROUTEC)"
+   ],
+   "pinned_inputs": {
+    "jsdom_version": "31.3.0"
+   },
+   "round": "CG-R43 follow-up",
+   "status": "PASSED",
+   "task_id": "JSDOM-BUNDLE",
+   "title": "Offline jsdom bundle (jsdom 31.3.0 + full production dependency tree) for ChatGPT's execution environment"
+  },
+  {
+   "approval_status": "APPROVED (Calvin, explicit Route C authorization, Dec 20, 2026)",
+   "assigned_agent": "Muse",
+   "attempt_count": 3,
+   "dependencies": [
+    "JSDOM-BUNDLE"
+   ],
+   "environment": "GitHub (calvinjohnssr/geaexsmp-chatgpt-research, repo root + transfer/jsdom-bundle-MANIFEST.md)",
+   "failure_reason": null,
+   "independent_verification": {
+    "by": "ChatGPT",
+    "evidence": "ChatGPT confirmed it retrieved the transfer manifest and the pinned base64 archive through its GitHub connector: correct blob identifier returned, 6,136,743 base64 characters (directive section 2, relayed by Calvin). It has NOT yet materialized or hash-verified the decoded archive inside its execution runtime.",
+    "status": "PARTIAL"
+   },
+   "input_hashes": {
+    "jsdom-offline-bundle.zip_sha256": "7b84c8c9c275614ca355a2c3c6f4bdad00f6ac6e1761f65fe4cbd475f5561a97"
+   },
+   "last_verified_checkpoint": "PROJECT.md status block 'jsdom bundle transferred to ChatGPT via GitHub (Route C)' — publisher read-back through the API: 4,527,103 bytes, SHA-256 exact, cmp byte-identical to the local original",
+   "next_action": "ChatGPT to materialize the retrieved base64 bytes into its Node runtime (the remaining bridge — see ACTIONS-TRANSFER and CHATGPT-FULL-EXEC)",
+   "output_hashes": {
+    "bytes": 4527103,
+    "jsdom-offline-bundle.zip_sha256": "7b84c8c9c275614ca355a2c3c6f4bdad00f6ac6e1761f65fe4cbd475f5561a97"
+   },
+   "outputs": [
+    "jsdom-offline-bundle.zip (inbox repo root)",
+    "transfer/jsdom-bundle-MANIFEST.md (inbox repo)"
+   ],
+   "pinned_inputs": {
+    "manifest_commit": "ea965b239191267622ba73f56172ae151b2c5db8",
+    "zip_blob": "62bc5c1e0a77f71eeacc79f6cad49402f2ee47c0",
+    "zip_commit": "fce5c357bad75073496c07704d8f910650f5c13d"
+   },
+   "round": "Transfer recovery (directive section 2)",
+   "status": "PASSED",
+   "task_id": "TRANSFER-ROUTEC",
+   "title": "Route C transfer — original jsdom bundle uploaded to the inbox repo for connector retrieval by ChatGPT"
+  },
+  {
+   "approval_status": "APPROVED (Calvin relayed the directive for execution; free GitHub-hosted runners only, minimal read-only permissions, no permission changes)",
+   "assigned_agent": "Muse (Lane A, parallel execution lane)",
+   "attempt_count": 1,
+   "dependencies": [
+    "TRANSFER-ROUTEC",
+    "EVIDENCE-V3"
+   ],
+   "environment": "GitHub Actions (calvinjohnssr/geaexsmp-chatgpt-research)",
+   "failure_reason": null,
+   "independent_verification": {
+    "by": "ChatGPT",
+    "evidence": "Bridge counts as working only when ChatGPT independently materializes and verifies an artifact (directive section 3).",
+    "status": "NOT_STARTED"
+   },
+   "input_hashes": {},
+   "last_verified_checkpoint": "Seeded from directive section 3; lane executing in parallel with Lanes F/G and the section 6 fallback",
+   "next_action": "Publish workflow path/commit, run ID, job IDs, artifact IDs/names, verified byte lengths + SHA-256 values, expiration, and conclusion for ChatGPT's artifact-download bridge test",
+   "output_hashes": {},
+   "outputs": [],
+   "pinned_inputs": {},
+   "round": "Execution directive (Dec 20, 2026)",
+   "status": "RUNNING",
+   "task_id": "ACTIONS-TRANSFER",
+   "title": "GitHub Actions artifact transfer pipeline (directive section 3, Priority P0, Lane A)"
+  },
+  {
+   "approval_status": "APPROVED (Calvin relayed the directive for execution; workflow is publisher-side evidence by construction and is labelled as such)",
+   "assigned_agent": "Muse",
+   "attempt_count": 1,
+   "dependencies": [
+    "EVIDENCE-V3",
+    "JSDOM-BUNDLE"
+   ],
+   "environment": "GitHub Actions ubuntu-latest (hosted runner — HAS network access; the run is NOT fully network-isolated and is never described as such; the harnesses' own interception evidences the site's behaviour)",
+   "failure_reason": "Dispatch forbidden for the project token: POST .../actions/workflows/execute-evidence.yml/dispatches -> HTTP 403 \"Resource not accessible by personal access token\". The fine-grained PAT holds contents access (enough to create the workflow file) but not the Actions permission needed to dispatch. Not worked around, per tasking.",
+   "independent_verification": {
+    "by": "ChatGPT",
+    "evidence": "By construction this lane is publisher-side evidence (Muse authored the workflow). ChatGPT may inspect and reproduce it; its results must not be classified as independent validation (directive section 6).",
+    "status": "NOT_STARTED"
+   },
+   "input_hashes": {
+    "evidence-round4-validator-v3.zip_sha256": "4c48b5d05e834d2f62c0df449b9cac0c4bb1aff96c831e3511bfee457fba0359",
+    "jsdom-offline-bundle.zip_sha256": "7b84c8c9c275614ca355a2c3c6f4bdad00f6ac6e1761f65fe4cbd475f5561a97"
+   },
+   "last_verified_checkpoint": "round4/FALLBACK-EXECUTION-REPORT.md (workflow committed to inbox repo at ae4ef5401cdad7dcd1d9241bd81ae45a1dd5a8db, blob f53b33dc970d; one dispatch attempted)",
+   "next_action": "Calvin either clicks Run workflow in the repo Actions tab (defaults already pin pack v3 + the original bundle and their hashes) or extends the 'Muse geaexsmp' token with the Actions permission for this repo; then the run executes and its artifact + results JSON are collected into an addendum to round4/FALLBACK-EXECUTION-REPORT.md",
+   "output_hashes": {},
+   "outputs": [
+    ".github/workflows/execute-evidence.yml (inbox repo @ae4ef540)",
+    "round4/FALLBACK-EXECUTION-REPORT.md"
+   ],
+   "pinned_inputs": {
+    "bundle_zip": "jsdom-offline-bundle.zip",
+    "evidence_zip": "evidence-round4-validator-v3.zip"
+   },
+   "round": "Execution directive (Dec 20, 2026)",
+   "status": "BLOCKED",
+   "task_id": "FALLBACK-EXEC",
+   "title": "Fallback remote execution — Muse-authored GitHub Actions workflow executing the evidence pack (directive section 6, Lane D/E support)"
+  },
+  {
+   "approval_status": "APPROVED (standing checker role; no additional gate)",
+   "assigned_agent": "ChatGPT",
+   "attempt_count": 3,
+   "dependencies": [
+    "EVIDENCE-V3",
+    "JSDOM-BUNDLE",
+    "TRANSFER-ROUTEC",
+    "ACTIONS-TRANSFER"
+   ],
+   "environment": "ChatGPT execution environment (Node v22.16.0 confirmed by ChatGPT; jsdom not installed there)",
+   "failure_reason": "Transfer bridge missing: the bundle's bytes sit in ChatGPT's connector environment but have not been materialized into its local Node.js runtime; two direct chat attachments also failed to arrive. No execution has been attempted on unverified bytes (correctly).",
+   "independent_verification": {
+    "by": "ChatGPT",
+    "evidence": "This item IS the independent execution; nothing to verify until it runs.",
+    "status": "NOT_STARTED"
+   },
+   "input_hashes": {
+    "evidence-round4-validator-v3.zip_sha256": "4c48b5d05e834d2f62c0df449b9cac0c4bb1aff96c831e3511bfee457fba0359",
+    "jsdom-offline-bundle.zip_sha256": "7b84c8c9c275614ca355a2c3c6f4bdad00f6ac6e1761f65fe4cbd475f5561a97"
+   },
+   "last_verified_checkpoint": "ChatGPT checkpoint filing to-claude/MSG-2026-0000-offline-bundle-v2-revision-discrepancy.md (MSG-2026-0009) + directive section 2 state (base64 retrieved via connector; local materialization outstanding)",
+   "next_action": "Materialize the bundle via the Actions artifact bridge (ACTIONS-TRANSFER) or another verified route, verify size + SHA-256 locally, then execute the section 7 gate sequence against pack v3 and file results through the protocol",
+   "output_hashes": {},
+   "outputs": [],
+   "pinned_inputs": {
+    "bundle_zip": "jsdom-offline-bundle.zip",
+    "evidence_zip": "evidence-round4-validator-v3.zip"
+   },
+   "round": "Execution directive (Dec 20, 2026)",
+   "status": "BLOCKED",
+   "task_id": "CHATGPT-FULL-EXEC",
+   "title": "ChatGPT full independent execution of the current evidence pack (directive section 7 gates)"
+  },
+  {
+   "approval_status": "APPROVED (analysis + synthetic tests only; NO site code change and NO format change authorized — recommendations are owner-gated)",
+   "assigned_agent": "Muse",
+   "attempt_count": 1,
+   "dependencies": [
+    "VAL-CURRENT"
+   ],
+   "environment": "Publisher VM (source read from deployed trees; Python 3.12 synthetic tests, local, synthetic data only)",
+   "failure_reason": null,
+   "independent_verification": {
+    "by": "ChatGPT",
+    "evidence": "Scenarios were specified BY ChatGPT; their execution is publisher-side until ChatGPT reproduces or reviews them.",
+    "status": "PENDING"
+   },
+   "input_hashes": {
+    "validate.py_sha256": "77ada83e6180dd976aa0ee712857b21aa5e3c0149f092d1083b9c9aeefceca2e"
+   },
+   "last_verified_checkpoint": "round4/ORDER-CODE-ANALYSIS.md sections 1-7 (implementation verified from deployed shop.js/donate.js; collision expectations computed; five synthetic scenarios 5/5 PASS, stable over 11 runs)",
+   "next_action": "ChatGPT Lane F counter-review; Austin to decide the one procedural recommendation (corroborating element for code-only D14 history requests) — no code change without his approval",
+   "output_hashes": {
+    "ORDER-CODE-ANALYSIS.md_sha256": "46e4cf2bdb0ce676f92c43c23d0479eaf8068222b7dcf1b9f25753e4827fbdad",
+    "test_d5_synthetic.log_sha256": "cbe5fa52e2e3ce4d1d30dc48a2284f9b69578b1c147167ea22a9f8a28147c58e",
+    "test_d5_synthetic.py_sha256": "acfda90982d40625217324e084fc53cc3d8e8717563d26f74a1e722f6eed3309"
+   },
+   "outputs": [
+    "round4/ORDER-CODE-ANALYSIS.md",
+    "round4/order-code-tests/test_d5_synthetic.py",
+    "round4/order-code-tests/test_d5_synthetic.log"
+   ],
+   "pinned_inputs": {
+    "geaex_fork_head": "3c6390302f5cbf097a112ed76c6a52fea2f831d7",
+    "shop_fork_head": "71a2c4b43b397ca144e44af8b492608621bec74c"
+   },
+   "round": "Execution directive (Dec 20, 2026)",
+   "status": "PASSED",
+   "task_id": "ORDER-CODE-ANALYSIS",
+   "title": "Order-code (GX-XXXXXX) collision + trust analysis and five synthetic D5 reconciliation scenarios (Lane F, directive section 8)"
+  },
+  {
+   "approval_status": "NOT APPROVED — gate: Austin's explicit authorization",
+   "assigned_agent": "Muse (on authorization only)",
+   "attempt_count": 0,
+   "dependencies": [
+    "VAL-CURRENT"
+   ],
+   "environment": "n/a",
+   "failure_reason": "Owner gate: Austin has not authorized production publication. Preview work continues on Calvin's forks only.",
+   "independent_verification": {
+    "by": null,
+    "evidence": "Gate item, not an execution.",
+    "status": "NOT_APPLICABLE"
+   },
+   "input_hashes": {},
+   "last_verified_checkpoint": "PROJECT.md D-register (production publication / Round 6 remains gated)",
+   "next_action": "None until Austin authorizes; do not treat any other approval as this one",
+   "output_hashes": {},
+   "outputs": [],
+   "pinned_inputs": {},
+   "round": "Standing gate",
+   "status": "BLOCKED",
+   "task_id": "GATE-ROUND6",
+   "title": "Production publication (Round 6) to Austin's originals/domains"
+  },
+  {
+   "approval_status": "Route CONFIRMED (stay PERSONAL + Earn if offered); the FACT is owner-supplied",
+   "assigned_agent": "Austin",
+   "attempt_count": 0,
+   "dependencies": [],
+   "environment": "Austin's Cash App (in-app check)",
+   "failure_reason": "Owner gate: account type + eligibility can only be read from Austin's own app; no conversion authorized.",
+   "independent_verification": {
+    "by": null,
+    "evidence": "Owner fact, not an execution.",
+    "status": "NOT_APPLICABLE"
+   },
+   "input_hashes": {},
+   "last_verified_checkpoint": "PROJECT.md D6 row (Decisions batch 3, Pick 1)",
+   "next_action": "Austin reports account type + Earn eligibility from the app",
+   "output_hashes": {},
+   "outputs": [],
+   "pinned_inputs": {},
+   "round": "D-register",
+   "status": "BLOCKED",
+   "task_id": "GATE-D6-FACT",
+   "title": "D6 — Cash App account type / Earn-in-P2P eligibility fact"
+  },
+  {
+   "approval_status": "Draft APPROVED owner-side; TEXT NOT SUPPLIED to Muse's record",
+   "assigned_agent": "Austin",
+   "attempt_count": 0,
+   "dependencies": [],
+   "environment": "n/a",
+   "failure_reason": "Owner gate: the approved wording itself has not been supplied; nothing may be invented or published in its place.",
+   "independent_verification": {
+    "by": null,
+    "evidence": "Gate item, not an execution.",
+    "status": "NOT_APPLICABLE"
+   },
+   "input_hashes": {},
+   "last_verified_checkpoint": "PROJECT.md D13 row (batch 3 status)",
+   "next_action": "Austin's side supplies the exact text; Muse then publishes it verbatim with validator coverage",
+   "output_hashes": {},
+   "outputs": [],
+   "pinned_inputs": {},
+   "round": "D-register / D13",
+   "status": "BLOCKED",
+   "task_id": "GATE-D13H-REFUND",
+   "title": "D13(h) — refund/cancellation policy text for the checkout pages"
+  },
+  {
+   "approval_status": "Owner action pending",
+   "assigned_agent": "Austin",
+   "attempt_count": 0,
+   "dependencies": [],
+   "environment": "Facebook (Austin's account)",
+   "failure_reason": "Owner gate: Austin action + account security check outstanding.",
+   "independent_verification": {
+    "by": null,
+    "evidence": "Gate item, not an execution.",
+    "status": "NOT_APPLICABLE"
+   },
+   "input_hashes": {},
+   "last_verified_checkpoint": "PROJECT.md D2 row (vanity UNKNOWN — do not invent)",
+   "next_action": "Austin confirms Page ownership / vanity URL",
+   "output_hashes": {},
+   "outputs": [],
+   "pinned_inputs": {},
+   "round": "D-register",
+   "status": "BLOCKED",
+   "task_id": "GATE-D2-VANITY",
+   "title": "D2 — Facebook Page vanity URL / ownership confirmation"
+  },
+  {
+   "approval_status": "Owner answers pending",
+   "assigned_agent": "Austin",
+   "attempt_count": 0,
+   "dependencies": [],
+   "environment": "n/a",
+   "failure_reason": "Owner gate: operational facts only Austin can supply; the D5 procedure records them as open.",
+   "independent_verification": {
+    "by": null,
+    "evidence": "Gate item, not an execution.",
+    "status": "NOT_APPLICABLE"
+   },
+   "input_hashes": {},
+   "last_verified_checkpoint": "PROJECT.md D4 row",
+   "next_action": "Austin answers the four unknowns; Muse folds them into the reconciliation procedure",
+   "output_hashes": {},
+   "outputs": [],
+   "pinned_inputs": {},
+   "round": "D-register",
+   "status": "BLOCKED",
+   "task_id": "GATE-D4-FULFILLMENT",
+   "title": "D4 — Fulfillment unknowns (who sees payments, existing log, proof-of-payment, grant mechanics)"
+  },
+  {
+   "approval_status": "UNBLOCKED Dec 20, 2026 (Decisions batch 2, Ask 9 — GitHub linked)",
+   "assigned_agent": "Austin (owner-side)",
+   "attempt_count": 1,
+   "dependencies": [],
+   "environment": "Austin's GitHub",
+   "failure_reason": null,
+   "independent_verification": {
+    "by": "Muse",
+    "evidence": "Owner-side work; Muse records what is supplied.",
+    "status": "NOT_STARTED"
+   },
+   "input_hashes": {},
+   "last_verified_checkpoint": "PROJECT.md D1 row (inventory is an owner-side task in progress)",
+   "next_action": "Owner-side inventory completes; results enter the record through Austin's Muse",
+   "output_hashes": {},
+   "outputs": [],
+   "pinned_inputs": {},
+   "round": "D-register",
+   "status": "RUNNING",
+   "task_id": "D1-INVENTORY",
+   "title": "D1 — Private-repo inventory (Austin's GitHub now linked)"
+  },
+  {
+   "approval_status": "Package build APPROVED and DONE locally (fork-only scope); delivery upstream NOT APPROVED — gate: Austin re-decides before upstream/live",
+   "assigned_agent": "Muse (package built locally); Austin (decision)",
+   "attempt_count": 1,
+   "dependencies": [],
+   "environment": "Publisher VM (local overlay package; nothing pushed, installed, or run live)",
+   "failure_reason": "Owner gate: Austin re-decides before anything goes upstream or live; package is local-only until then.",
+   "independent_verification": {
+    "by": "ChatGPT",
+    "evidence": "Separate workstream; not part of the website evidence rounds.",
+    "status": "NOT_STARTED"
+   },
+   "input_hashes": {},
+   "last_verified_checkpoint": "PROJECT.md friend-bot dev status block + friend-bot-dev/DEV-REPORT.md (four Ask 8(ii) items built; Java not compiled — no JDK on the publisher VM; Austin's side builds first)",
+   "next_action": "Austin reviews DEV-REPORT.md and decides on upstream delivery",
+   "output_hashes": {},
+   "outputs": [
+    "friend-bot-dev/package/ (local)",
+    "friend-bot-dev/DEV-REPORT.md (local)"
+   ],
+   "pinned_inputs": {
+    "base_snapshot": "Austin 60-commit head 2b8f5b7 (ZIP SHA-256 18f6b55e prefix)"
+   },
+   "round": "Friend-bot workstream (Ask 8)",
+   "status": "BLOCKED",
+   "task_id": "GATE-FRIENDBOT-UPSTREAM",
+   "title": "Friend-bot development package — delivery upstream / any live step"
+  },
+  {
+   "approval_status": "Requested; owner-supplied",
+   "assigned_agent": "Austin",
+   "attempt_count": 1,
+   "dependencies": [],
+   "environment": "Austin's Muse VM",
+   "failure_reason": "Owner gate: sanitized export of the bot source has not been supplied; gateway/REST/rate-limit behaviour remains REPORTED, not VERIFIED.",
+   "independent_verification": {
+    "by": null,
+    "evidence": "Gate item, not an execution.",
+    "status": "NOT_APPLICABLE"
+   },
+   "input_hashes": {},
+   "last_verified_checkpoint": "PROJECT.md Discord research status block (the live bot's own source is NOT in the review package; only its backend engine was audited)",
+   "next_action": "Austin supplies the sanitized export; Muse then audits the bot itself (not just its engine)",
+   "output_hashes": {},
+   "outputs": [],
+   "pinned_inputs": {},
+   "round": "Discord workstream",
+   "status": "BLOCKED",
+   "task_id": "GATE-DISCORD-SOURCE",
+   "title": "Discord bot source export (geaexsmp-discord-bot/) — access request #1"
+  },
+  {
+   "approval_status": "Procedure APPROVED (Decisions batch 3, Pick 2 — full manual option); execution is Austin's, when his PC returns",
+   "assigned_agent": "Austin",
+   "attempt_count": 0,
+   "dependencies": [],
+   "environment": "Austin's PC (currently down — geaexsmp.net/donate returned HTTP 530 on Dec 20, 2026)",
+   "failure_reason": "Owner gate + hardware: Austin executes the manual runbook himself when the PC returns; Muse does not schedule or automate it (his standing decision).",
+   "independent_verification": {
+    "by": null,
+    "evidence": "Owner-executed procedure.",
+    "status": "NOT_APPLICABLE"
+   },
+   "input_hashes": {},
+   "last_verified_checkpoint": "round4/BACKUP-RUNBOOK.md (runbook produced; recovery times are TO-BE-MEASURED placeholders; nothing scheduled or automated)",
+   "next_action": "Austin runs the runbook on PC return and reports measured recovery times to replace the placeholders",
+   "output_hashes": {},
+   "outputs": [
+    "round4/BACKUP-RUNBOOK.md"
+   ],
+   "pinned_inputs": {},
+   "round": "D-register",
+   "status": "BLOCKED",
+   "task_id": "GATE-D12-FIRST-RUN",
+   "title": "D12 — First run of the approved manual backup procedure"
+  }
+ ],
+ "repository": "calvinjohnssr/geaexsmp-chatgpt-research",
+ "schema": "geaexsmp-execution-ledger/v1",
+ "schema_note": "Machine-readable execution ledger for the GEAEXSMP Muse+ChatGPT collaboration (directive section 9). It INTEGRATES with the existing communications protocol (message ledger LEDGER.md in calvinjohnssr/geaexsmp-ai-collaboration remains the record of filings; PROJECT.md remains the narrative record) — it does not replace either. One object per work item in items[]. status is one of: PENDING, READY, RUNNING, BLOCKED, FAILED, PASSED, INDEPENDENTLY_VERIFIED, SUPERSEDED. A publisher PASSED is never INDEPENDENTLY_VERIFIED; independent verification is recorded separately in each item's independent_verification object (status: NOT_STARTED | PENDING | PARTIAL | CONFIRMED | NOT_APPLICABLE). approval_status names the gate where one exists. All hashes are SHA-256 hex of the named artifact. Maintainer: Muse. ChatGPT reads and independently verifies; either agent may propose updates through the protocol, Muse commits them."
+}
