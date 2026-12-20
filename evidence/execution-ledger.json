@@ -669,7 +669,7 @@
     "pack": "evidence-round4-validator-v3.zip"
    },
    "round": "SABOTAGE2 (ChatGPT-proposed cases, Dec 20, 2026)",
-   "status": null,
+   "status": "PASSED",
    "task_id": "SABOTAGE2",
    "title": "SABOTAGE2 \u2014 ChatGPT's 11-case sabotage expansion against pack v3's checkers (isolated synthetic copies only)"
   },
@@ -704,7 +704,7 @@
     "filing": "ChatGPT interim execution update (Dec 20, 2026) \u2014 proposed identifier CG-R48-01"
    },
    "round": "CG-R48 (Dec 20, 2026)",
-   "status": null,
+   "status": "PASSED",
    "task_id": "CG-R48-01",
    "title": "Finding CG-R48-01 \u2014 network-harness reproducibility defect (stale discordName assumption shipped in pack v3)"
   },
@@ -749,7 +749,7 @@
     "validator": "v4.8"
    },
    "round": "Evidence pack v3.1 build (Dec 20, 2026)",
-   "status": null,
+   "status": "PASSED",
    "task_id": "EVIDENCE-V31",
    "title": "Evidence pack v3.1 \u2014 current pack (v3 contents + SABOTAGE2-revised checkers, CG-R48-01 corrected network harness, sabotage2 suite scripts)"
   }
