@@ -1,0 +1,60 @@
+PASS WF-01 deployment workflows found: ['pages.yml']
+PASS WF-02 pins full-SHA, artifact path public/, persist-credentials false, fail-closed validate step before upload
+PASS PUB-01 public/index.html present
+PASS PUB-02 no root index file
+PASS RDM-01 README is a real document
+PASS DOC-01 first line: '<!DOCTYPE html>'
+PASS STS-01 no hardcoded status claim
+PASS EXT-01 no remote scripts; remote styles only from allowed font hosts; local references resolve
+PASS SEC-01 no secret patterns
+PASS PRD-01 no unapproved products in public/
+PASS PRC-01 product prices bound to catalogue; donation denominations separate
+PASS PAY-01 every payment URL parses to exactly https://cash.app/$iiGeaex; all external URLs allowlisted
+PASS PV-02 no 'lifesteal online' in public/
+PASS PV-03 DEVELOPMENT PREVIEW in the visible text of every public page; no PAYMENTS DISABLED claim
+PASS INV-01 public/ holds only publication assets
+PASS PAY-02 flow pages carry an enabled payment anchor with visible adjacent manual-fulfillment disclosures
+PASS SIM-02 no meta refresh / scripted location navigation / window.open in public/
+PASS NET-01 every network call site in public/ takes exactly one literal destination token, WHATWG-normalized, and it is the one reviewed request (status.json) (static call-site analysis; runtime leg: smoke-network.js)
+PASS CSP-01 every public page carries exactly one CSP meta, a direct child of <head> before any resource load, with the exact approved policy (v4.4: parser-located, duplicates and extra directives rejected)
+PASS DSC-01 Discord field optional and recognition-labelled; superseded purpose text absent
+PASS ART-01 public/ images limited to the approved harvested artwork; all image refs resolve
+PASS TAX-01 no tax amount or rate in public/
+PASS BNC-01 no BNC in visible donations content
+PASS DON-01 approved donations purpose sentence present
+PASS YT-01 no YouTube in public/
+PASS HUB-01 no Hub address or raw IP:port anywhere; server ports only as approved in the homepage join steps (Java play.geaexsmp.net:25566, Bedrock 25567)
+PASS LNK-01 LinkShare code/storage removed; named only in the /app/ discontinued notice
+PASS LNK-02 home page carries all owner-approved community/official links
+PASS RTE-01 unified tree route inventory complete: ['public/404.html', 'public/app/index.html', 'public/assets/design.css', 'public/assets/donate.js', 'public/assets/home.js', 'public/assets/img/favicon.png', 'public/assets/img/logo.jpg', 'public/assets/img/server-art.jpg', 'public/assets/shop.js', 'public/donate/index.html', 'public/index.html', 'public/shop/index.html', 'public/status.json']
+RESULT: PASS (29 PASS, 0 FAIL, 0 WARN, 0 NA — NA is not a pass)
+PASS WF-01 deployment workflows found: ['pages.yml']
+PASS WF-02 pins full-SHA, artifact path public/, persist-credentials false, fail-closed validate step before upload
+PASS PUB-01 public/index.html present
+PASS PUB-02 no root index file
+PASS RDM-01 README is a real document
+PASS DOC-01 first line: '<!DOCTYPE html>'
+PASS STS-01 no hardcoded status claim
+PASS EXT-01 no remote scripts; remote styles only from allowed font hosts; local references resolve
+PASS SEC-01 no secret patterns
+PASS PRD-01 no unapproved products in public/
+PASS PRC-01 product prices bound to catalogue; donation denominations separate
+PASS PAY-01 every payment URL parses to exactly https://cash.app/$iiGeaex; all external URLs allowlisted
+PASS PV-02 no 'lifesteal online' in public/
+PASS PV-03 DEVELOPMENT PREVIEW in the visible text of every public page; no PAYMENTS DISABLED claim
+PASS INV-01 public/ holds only publication assets
+NA PAY-02 not the unified tree (link-through tree): no flow pages, check not applicable
+PASS SIM-02 no meta refresh / scripted location navigation / window.open in public/
+PASS NET-01 every network call site in public/ takes exactly one literal destination token, WHATWG-normalized, and it is the one reviewed request (status.json) (static call-site analysis; runtime leg: smoke-network.js)
+PASS CSP-01 every public page carries exactly one CSP meta, a direct child of <head> before any resource load, with the exact approved policy (v4.4: parser-located, duplicates and extra directives rejected)
+NA DSC-01 no shop page in this tree: field checks not applicable; superseded purpose text absent
+PASS ART-01 public/ images limited to the approved harvested artwork; all image refs resolve
+PASS TAX-01 no tax amount or rate in public/
+NA BNC-01 no donations page in this tree: check not applicable
+NA DON-01 no donations page in this tree: check not applicable
+PASS YT-01 no YouTube in public/
+PASS HUB-01 no Hub address or raw IP:port anywhere; server ports only as approved in the homepage join steps (Java play.geaexsmp.net:25566, Bedrock 25567)
+PASS LNK-01 LinkShare code/storage removed; named only in the /app/ discontinued notice
+NA LNK-02 not the unified site tree: check not applicable
+PASS RTE-01 link-through tree route inventory complete: ['public/404.html', 'public/assets/design.css', 'public/index.html']
+RESULT: PASS (24 PASS, 0 FAIL, 0 WARN, 5 NA — NA is not a pass)

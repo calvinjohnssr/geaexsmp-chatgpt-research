@@ -1,0 +1,18 @@
+CG-VT28: expected exit 1, observed 1, FAILs ['PAY-01'] -> MATCH
+CG-VT29: expected exit 0, observed 0, FAILs - -> MATCH
+CG-VT29B: expected exit 1, observed 1, FAILs ['PAY-01'] -> MATCH
+CG-VT30: expected exit 1, observed 1, FAILs ['PAY-01'] -> MATCH
+CG-VT31: expected exit 1, observed 1, FAILs ['PAY-01'] -> MATCH
+CG-VT32: expected exit 1, observed 1, FAILs ['PAY-01'] -> MATCH
+CG-VT33: expected exit 0, observed 0, FAILs - -> MATCH
+CG-VT34: expected exit 1, observed 1, FAILs ['NET-01'] -> MATCH
+CG-VT35: expected exit 1, observed 1, FAILs ['NET-01'] -> MATCH
+CG-VT36: expected exit 1, observed 1, FAILs ['NET-01'] -> MATCH
+CG-VT37: expected exit 1, observed 1, FAILs ['NET-01'] -> MATCH
+CG-VT38: expected exit 0, observed 0, FAILs - -> MATCH
+CG-VT39: expected exit 1, observed 1, FAILs ['CSP-01'] -> MATCH
+CG-VT40: expected exit 1, observed 1, FAILs ['CSP-01'] -> MATCH
+CG-VT41: expected exit 1, observed 1, FAILs ['CSP-01'] -> MATCH
+CG-VT42: expected exit 1, observed 1, FAILs ['CSP-01'] -> MATCH
+
+TOTAL: 16/16 matched expected outcomes

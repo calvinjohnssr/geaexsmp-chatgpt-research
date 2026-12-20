@@ -1,5 +1,122 @@
 #!/usr/bin/env python3
-"""GEAEXSMP deterministic static validator — v4.5 (Round 4 + CG-R4 + CG-R41 + CG-R43 hardening).
+"""GEAEXSMP deterministic static validator — v4.8 (Round 4 + CG-R4 + CG-R41 + CG-R43 hardening + FIX-PACK deployment + decisions batches 2-3).
+
+v4.8 deploys Austin's decisions batch 3 (Dec 20, 2026;
+AUSTIN-DECISIONS-3.md, relayed via Calvin — Austin confirmed
+all five picks):
+  JOIN-01 (new): Pick 3 — the friend-bot gamertags are
+         APPROVED FOR PUBLICATION (owner decision). On the
+         unified tree the homepage join-steps section (the
+         JOIN-STEPS:BEGIN/END span) must name all three bots —
+         GNCJoin, GNetworkConnect, JoinGSN — in VISIBLE text,
+         and the superseded generic line ("bot names are
+         pinned in") must be absent: the placeholder copy the
+         fix-pack round shipped while publication was
+         unconfirmed is now itself a failure. Non-unified
+         tree -> NA (PAY-02 tree logic).
+  CNT-01 (new): standing addition from the same relay —
+         support@geaexsmp.net is an official contact. On the
+         unified tree both flow pages must carry it in VISIBLE
+         text (the FIX-PACK (a) purchase-contact block and the
+         footer variant). A mailto: href is not an external
+         navigation destination under PAY-01 (only ^https?://
+         and protocol-relative URLs are governed), so the
+         block's mailto link needs no allowlist entry; the
+         address itself is what CNT-01 binds. Non-unified
+         tree -> NA.
+  HUB-01 amended (strengthening, not a re-scope): the port
+         scans now cover EVERY JOIN-STEPS span in the homepage
+         (previously only the first match). A second marked
+         section must not become a blind spot; the real page
+         has exactly one. This keeps the fixpack suite's
+         appended-section cases (CG-VT70..77) testing what
+         they tested before the fixture baselines gained the
+         section in this round's recorded modernization.
+Regression fixtures: fixtures/run_fixtures_r48.py
+(CG-VT87..CG-VT93). All six prior fixture runners' compliant
+baselines were modernized to carry the join-steps section
+(with the three gamertags) on the unified homepage and the
+support email in the shared flow panel (the same recorded
+baseline-moves-with-policy treatment as the v4 banner
+wording, the v4.3 CSP meta and the v4.7 visible-text lines);
+every prior mutation and expected outcome is unchanged.
+v4.8 builds directly on v4.7 (Geaex 4ac20e51 / Shop
+0114c213).
+
+v4.7 deploys Austin's decisions batch 2 (Dec 20, 2026;
+AUSTIN-DECISIONS-2.md, relayed via Calvin): D9 order code
+APPROVED (FIX-PACK (d) Variant A — amends decision 7), D7
+ticket-based recognition APPROVED (FIX-PACK (c) Option 1), D14
+purchase-history approach A APPROVED (FIX-PACK (b)), D5
+reconciliation procedure APPROVED. Changes:
+  DSC-01 rewritten for D7 Option 1: the shop page must collect
+         NO Discord username — a discordName input FAILs, closing
+         the silent-collection route by removing the field — and
+         the ticket-recognition line ("Want a thank-you
+         shout-out?") must appear in the shop page's visible
+         text, because recognition now happens when the buyer
+         opens a Discord ticket after paying. The v4.2
+         recognition-label branch (field present + optional +
+         labelled) is RETIRED: the owner has since chosen
+         Option 1, under which the field itself is gone. The
+         superseded Round 4 purpose-text ban is retained
+         unchanged. Recorded honestly: DSC-01's expected end
+         state changed because the owner's decision changed,
+         not because the old check was wrong — under B2d the
+         labelled field was the owner's instruction; under
+         batch-2 Ask 3 the field's removal is.
+  ORD-01 (new): both flow pages must carry the order-reference
+         line ("Your order reference" / "quote it in any
+         support ticket") in VISIBLE text, so the buyer is told
+         at review (and again in the pay panel) to quote the
+         D9 code. The code's generation, freezing and presence
+         as the note's fifth segment are behaviour the static
+         validator cannot see; the jsdom smoke test asserts
+         them (the same static/behaviour split DSC-01 has
+         always used).
+  HIS-01 (new): both flow pages must carry the D14
+         purchase-history sentence ("Your purchase history is
+         kept in a private register" / "transaction ID or
+         order reference") in VISIBLE text — the buyer-facing
+         explanation of the approved private-register + ticket
+         history route.
+  ORD-01 and HIS-01 follow PAY-02's tree logic: on the
+  unified tree both flow pages are REQUIRED (absence FAILs);
+  on a non-unified tree the checks are NA, not PASS.
+Regression fixtures: fixtures/run_fixtures_r47.py
+(CG-VT80..CG-VT86). The five prior fixture runners' compliant
+baselines were modernized to carry the three new visible-text
+lines in their shared flow panel (the same recorded
+baseline-moves-with-policy treatment as the v4 banner wording
+and the v4.3 CSP meta); every prior mutation and expected
+outcome is unchanged. v4.7 builds directly on v4.6
+(Geaex 85c3bf0f / Shop 80b5b3d4).
+
+v4.6 deploys Austin's approved D13 fix pack (FIX-PACK.md items
+(a)/(e)/(f)/(g)/(i); approval via Austin's Muse, Dec 20, 2026),
+recorded in round4/FIXPACK-DEPLOY-REPORT.md. Two checks are
+re-scoped, neither weakened beyond its recorded scope:
+  HUB-01 re-scoped for Calvin's scoped ports relaxation (Dec 20,
+         2026; FIX-PACK (f)): the DEFAULT Java/Bedrock ports may
+         appear ONLY inside the homepage join-steps section
+         (delimited by the JOIN-STEPS:BEGIN/END markers in
+         public/index.html) — the Java address form
+         play.geaexsmp.net:25566 and the Bedrock port number
+         25567. The Hub address and any raw IPv4:port remain
+         banned everywhere including that section; the server
+         address with ANY port outside the section (or with any
+         port other than 25566 inside it) FAILs; any other port
+         number inside the section FAILs.
+  EXT-01 scoped by link type for FIX-PACK (i): a
+         <link rel="canonical"> is metadata, not a loaded
+         resource, so EXT-01 (which governs loaded resources)
+         skips it; the canonical href remains an href attribute
+         and is governed by PAY-01's external-navigation
+         allowlist, which is where its destination is enforced.
+         Every other <link> keeps the exact v4.5 behaviour.
+Regression fixtures: fixtures/run_fixtures_fixpack.py
+(CG-VT69..CG-VT79). Sequencing: v4.5 (CG-R43-02) deployed first
+(Geaex 6e7bf606 / Shop b0e0c188); v4.6 builds directly on it.
 
 v4.5 answers ChatGPT's full-execution-attempt filing
 (MSG-2026-0008, finding CG-R43-02 HIGH), dispositioned in
@@ -237,7 +354,9 @@ Checks:
   EXT-01 external resource policy (CG-V02): remote <script src> always
          rejected; remote <link> rejected except the Google Fonts
          stylesheet hosts; local relative script/style references must
-         resolve to files inside the tree
+         resolve to files inside the tree (v4.6: <link rel="canonical">
+         is metadata, not a loaded resource, and is skipped here —
+         PAY-01's allowlist governs its href)
   SEC-01 no secret patterns (private keys, ghp_/github_pat_ tokens, AWS)
   PRD-01 catalogue denylist (CG-V01): unapproved product names anywhere
          in public/ — "Fly Perk", "Extra Homes", "Server Coins",
@@ -289,17 +408,31 @@ Checks:
          / location.href or window/document.location assignment, and
          no window.open anywhere in public/ — navigation is only
          ever a user-activated link or button
-  DSC-01 Discord field purpose (v4.2, owner correction
-         AUSTIN-CLAUDE-GITHUB-ROUND.md B2d): the superseded Round 4
+  DSC-01 Discord recognition route (v4.2, owner correction
+         AUSTIN-CLAUDE-GITHUB-ROUND.md B2d; rewritten v4.7,
+         decisions batch 2 Ask 3 / D7): the superseded Round 4
          purpose text ("Collected for one purpose only" /
          "contact you about fulfilling your order") appears in no
-         public/ file; and where the shop page collects a Discord
-         username (a discordName input), the input is not marked
-         required and the recognition label "Discord username
-         (optional — so we can thank you)" appears in the shop
-         page's visible text. On a tree with no shop page the
-         check is NA, not PASS (the text ban still applies and is
-         reported through this check)
+         public/ file; and the shop page collects NO Discord
+         username — a discordName input FAILs (FIX-PACK (c)
+         Option 1: the field is removed, so nothing is silently
+         collected) — while the ticket-recognition line "Want a
+         thank-you shout-out?" appears in the shop page's visible
+         text. On a tree with no shop page the check is NA, not
+         PASS (the text ban still applies and is reported
+         through this check)
+  ORD-01 order reference line (v4.7, decisions batch 2 Ask 4 /
+         D9): on the unified tree, both flow pages carry "Your
+         order reference" and "quote it in any support ticket"
+         in VISIBLE text. On a non-unified tree the check is
+         NA, not PASS. (Code generation/freezing and the note's
+         fifth segment are smoke-asserted behaviour.)
+  HIS-01 purchase-history sentence (v4.7, decisions batch 2
+         Ask 5 / D14): on the unified tree, both flow pages
+         carry "Your purchase history is kept in a private
+         register" and "transaction ID or order reference" in
+         VISIBLE text (FIX-PACK (b) primary wording). On a
+         non-unified tree the check is NA, not PASS
   RTE-01 route inventory (v4.1, CG-R4-02): the unified tree must
          contain the home, donate, shop and app routes plus
          status.json; the link-through tree must contain its home
@@ -358,9 +491,13 @@ Checks:
          costs of running GEAEXSMP."
   YT-01  no YouTube (v4; decision 11): no "youtube" anywhere in
          public/ (case-insensitive)
-  HUB-01 no private server addressing (v4; decision 11): no
-         hub.geaexsmp.net, no play.geaexsmp.net with a port, and no
-         raw IPv4:port anywhere in public/
+  HUB-01 no private server addressing (v4; decision 11;
+         re-scoped v4.6 for FIX-PACK (f)): no hub.geaexsmp.net and
+         no raw IPv4:port anywhere in public/; play.geaexsmp.net
+         with a port, and any other port number, only as approved
+         inside the homepage join-steps section (Java
+         play.geaexsmp.net:25566, Bedrock port 25567 — Calvin's
+         scoped relaxation, Dec 20, 2026)
   LNK-01 LinkShare removed (v4; decision 5): the storage key
          "geaexsmp-linkshare" and the link-library code markers
          appear nowhere in public/, and "LinkShare" appears in no
@@ -834,8 +971,22 @@ def main(root):
                 ext_problems.append(f"{f}: remote script {src}")
             elif not resolves(base_dir, src):
                 ext_problems.append(f"{f}: local script does not resolve: {src}")
-        for m in re.finditer(r"<link[^>]+href\s*=\s*[\"']([^\"']+)[\"']", t, re.I):
-            href = m.group(1)
+        for m in re.finditer(r"<link\b[^>]*>", t, re.I):
+            tag = m.group(0)
+            hm = re.search(r"href\s*=\s*[\"']([^\"']+)[\"']", tag, re.I)
+            if not hm:
+                continue
+            href = hm.group(1)
+            rm = re.search(r"rel\s*=\s*[\"']([^\"']+)[\"']", tag, re.I)
+            rel = (rm.group(1) if rm else "").lower()
+            if "canonical" in rel.split():
+                # v4.6 (FIX-PACK (i)): a canonical link is
+                # metadata, not a loaded resource — EXT-01
+                # governs loaded resources only. The canonical
+                # href is still an href attribute, so PAY-01's
+                # external-navigation allowlist governs its
+                # destination (fixture CG-VT79).
+                continue
             if href.startswith(("http://", "https://", "//")):
                 host = re.sub(r"^(https:)?//", "", href).split("/")[0]
                 if host not in ALLOWED_REMOTE_STYLE_HOSTS:
@@ -1222,16 +1373,20 @@ def main(root):
         f"CSP problems: {csp_problems}" if csp_problems else
         "every public page carries exactly one CSP meta, a direct child of <head> before any resource load, with the exact approved policy (v4.4: parser-located, duplicates and extra directives rejected)")
 
-    # ---------- DSC-01 (v4.2, owner correction B2d) ----------
-    # The Round 4 Discord purpose text was superseded by the owner
-    # (AUSTIN-CLAUDE-GITHUB-ROUND.md B2d): the field is for
-    # recognition (thanking the buyer), is optional, and is never a
-    # fulfillment-contact/support requirement. The old text is
-    # banned in every public file; where the shop page collects a
-    # Discord username, the field must be optional in markup and
-    # carry the recognition label in visible text. (Checkout
-    # completing with the field empty is behavioural — the smoke
-    # test asserts it.)
+    # ---------- DSC-01 (v4.2, owner correction B2d; ----------
+    # ---------- rewritten v4.7, decisions batch 2 / D7) ----------
+    # History: under B2d (v4.2) the Shop Discord field's purpose
+    # was RECOGNITION — optional, labelled "so we can thank you" —
+    # and this check enforced exactly that. In decisions batch 2
+    # (AUSTIN-DECISIONS-2.md, Ask 3 / D7) the owner chose FIX-PACK
+    # (c) Option 1: the field is REMOVED from the site, and
+    # recognition happens when the buyer opens a Discord ticket
+    # after paying and gives their username there. The v4.7 form
+    # of this check therefore FAILs a discordName input (the
+    # silent-collection route stays closed because nothing is
+    # collected), requires the ticket-recognition line in the
+    # shop page's visible text, and keeps the superseded Round 4
+    # purpose-text ban unchanged.
     SUPERSEDED_PURPOSE = ("Collected for one purpose only",
                           "contact you about fulfilling your order")
     dsc_text_hits = [f"{f}: superseded Discord purpose text "
@@ -1248,30 +1403,145 @@ def main(root):
             "superseded purpose text absent")
     else:
         shop_t = pub_texts[shop_rel_dsc]
-        input_m = re.search(
-            r"<input[^>]*\bid\s*=\s*[\"']discordName[\"'][^>]*>",
-            shop_t, re.I)
-        if input_m is None:
-            add("PASS", "DSC-01",
-                "superseded purpose text absent; shop page collects "
-                "no Discord username, so no field can be mislabelled")
+        dsc_problems = []
+        if re.search(r"\bid\s*=\s*[\"']discordName[\"']", shop_t, re.I):
+            dsc_problems.append(
+                "shop page collects a Discord username (owner "
+                "decision D7, batch 2: the field is removed — "
+                "recognition happens in a Discord ticket, so the "
+                "site collects nothing)")
+        shop_vis = visible_text(shop_t)
+        if "Want a thank-you shout-out?" not in shop_vis:
+            dsc_problems.append(
+                "ticket-recognition line 'Want a thank-you "
+                "shout-out?' missing from visible shop text "
+                "(FIX-PACK (c) Option 1 copy)")
+        add("FAIL" if dsc_problems else "PASS", "DSC-01",
+            "; ".join(dsc_problems) if dsc_problems else
+            "shop collects no Discord username; ticket-recognition "
+            "line present; superseded purpose text absent")
+
+    # ---------- ORD-01 + HIS-01 (v4.7, decisions batch 2) ----------
+    # ORD-01 (D9): both flow pages tell the buyer their order
+    # reference and to quote it in any support ticket — the static
+    # leg. The code's generation at review, its freeze, and its
+    # presence as the note's fifth segment are behaviour, asserted
+    # by the jsdom smoke test (same split as DSC-01's history).
+    # HIS-01 (D14): both flow pages carry the approved
+    # purchase-history sentence (FIX-PACK (b) primary wording).
+    # Tree logic mirrors PAY-02: unified tree -> both flow pages
+    # REQUIRED; non-unified tree -> NA, not PASS.
+    ord_rel = (os.path.join(pub, "shop", "index.html"),
+               os.path.join(pub, "donate", "index.html"))
+    if os.path.join(pub, "shop", "index.html") not in pub_texts:
+        add("NA", "ORD-01",
+            "not the unified tree (link-through tree): no flow "
+            "pages, check not applicable")
+        add("NA", "HIS-01",
+            "not the unified tree (link-through tree): no flow "
+            "pages, check not applicable")
+    else:
+        ord_missing = []
+        his_missing = []
+        for rel in ord_rel:
+            if rel not in pub_texts:
+                ord_missing.append(
+                    f"{rel}: REQUIRED flow page missing on the "
+                    f"unified tree")
+                his_missing.append(
+                    f"{rel}: REQUIRED flow page missing on the "
+                    f"unified tree")
+                continue
+            vis = visible_text(pub_texts[rel])
+            if "Your order reference" not in vis or \
+               "quote it in any support ticket" not in vis:
+                ord_missing.append(
+                    f"{rel}: order-reference line missing from "
+                    f"VISIBLE text")
+            if "Your purchase history is kept in a private " \
+               "register" not in vis or \
+               "transaction ID or order reference" not in vis:
+                his_missing.append(
+                    f"{rel}: purchase-history sentence missing "
+                    f"from VISIBLE text")
+        add("PASS" if not ord_missing else "FAIL", "ORD-01",
+            f"order-reference problems: {ord_missing}" if ord_missing
+            else "both flow pages carry the order-reference line "
+                 "in visible text")
+        add("PASS" if not his_missing else "FAIL", "HIS-01",
+            f"purchase-history problems: {his_missing}" if his_missing
+            else "both flow pages carry the purchase-history "
+                 "sentence in visible text")
+
+    # ---------- JOIN-01 + CNT-01 (v4.8, decisions batch 3) ----------
+    # JOIN-01 (Pick 3): the owner approved publishing the three
+    # friend-bot gamertags. On the unified tree the homepage
+    # JOIN-STEPS span must name GNCJoin, GNetworkConnect and
+    # JoinGSN in visible text, and the superseded generic line
+    # the fix-pack round shipped while publication was
+    # unconfirmed ("bot names are pinned in") must be absent.
+    # CNT-01 (standing addition, same relay): support@geaexsmp.net
+    # is an official contact; both flow pages must carry it in
+    # visible text (FIX-PACK (a) block + footer variant).
+    # Tree logic mirrors PAY-02/ORD-01: unified -> REQUIRED;
+    # non-unified -> NA, not PASS.
+    if os.path.join(pub, "shop", "index.html") not in pub_texts:
+        add("NA", "JOIN-01",
+            "not the unified tree (link-through tree): no "
+            "homepage join steps, check not applicable")
+        add("NA", "CNT-01",
+            "not the unified tree (link-through tree): no flow "
+            "pages, check not applicable")
+    else:
+        home_rel = os.path.join(pub, "index.html")
+        join_problems = []
+        if home_rel not in pub_texts:
+            join_problems.append(
+                f"{home_rel}: REQUIRED homepage missing on the "
+                f"unified tree")
         else:
-            dsc_problems = []
-            if re.search(r"\brequired\b", input_m.group(0), re.I):
-                dsc_problems.append(
-                    "Discord input is marked required (owner: the "
-                    "field is optional)")
-            shop_vis = visible_text(shop_t)
-            if "Discord username (optional" not in shop_vis or \
-               "so we can thank you" not in shop_vis:
-                dsc_problems.append(
-                    "recognition label 'Discord username (optional "
-                    "— so we can thank you)' missing from visible "
-                    "shop text")
-            add("FAIL" if dsc_problems else "PASS", "DSC-01",
-                "; ".join(dsc_problems) if dsc_problems else
-                "Discord field optional and recognition-labelled; "
-                "superseded purpose text absent")
+            home_t = pub_texts[home_rel]
+            spans = [m.group(1) for m in re.finditer(
+                r"<!--\s*JOIN-STEPS:BEGIN\s*-->(.*?)"
+                r"<!--\s*JOIN-STEPS:END\s*-->", home_t, re.S)]
+            if not spans:
+                join_problems.append(
+                    f"{home_rel}: JOIN-STEPS section missing")
+            else:
+                span_vis = visible_text(" ".join(spans))
+                for tag in ("GNCJoin", "GNetworkConnect", "JoinGSN"):
+                    if tag not in span_vis:
+                        join_problems.append(
+                            f"{home_rel}: approved friend-bot "
+                            f"gamertag {tag} missing from the "
+                            f"join-steps section")
+            if "bot names are pinned in" in visible_text(home_t):
+                join_problems.append(
+                    f"{home_rel}: superseded generic gamertag "
+                    f"line ('bot names are pinned in') still "
+                    f"present after Pick 3 publication approval")
+        add("PASS" if not join_problems else "FAIL", "JOIN-01",
+            f"join-steps problems: {join_problems}" if join_problems
+            else "homepage join steps name all three approved "
+                 "friend-bot gamertags; superseded generic line "
+                 "absent")
+        cnt_missing = []
+        for rel in ord_rel:
+            if rel not in pub_texts:
+                cnt_missing.append(
+                    f"{rel}: REQUIRED flow page missing on the "
+                    f"unified tree")
+                continue
+            if "support@geaexsmp.net" not in visible_text(
+                    pub_texts[rel]):
+                cnt_missing.append(
+                    f"{rel}: official support email "
+                    f"support@geaexsmp.net missing from VISIBLE "
+                    f"text")
+        add("PASS" if not cnt_missing else "FAIL", "CNT-01",
+            f"support-contact problems: {cnt_missing}" if cnt_missing
+            else "both flow pages carry the official support "
+                 "email in visible text")
 
     # ---------- ART-01 (Artwork round, v3.1) ----------
     APPROVED_ARTWORK = {"assets/img/logo.jpg",
@@ -1342,17 +1612,55 @@ def main(root):
     yt_hits = [f for f, t in pub_texts.items() if "youtube" in t.lower()]
     add("PASS" if not yt_hits else "FAIL", "YT-01",
         f"YouTube references in {yt_hits}" if yt_hits else "no YouTube in public/")
+    # v4.6 (FIX-PACK (f) deployment): the port scan is re-scoped
+    # for Calvin's scoped relaxation — the default Java/Bedrock
+    # ports are allowed ONLY inside the homepage join-steps
+    # section (JOIN-STEPS:BEGIN/END markers in public/index.html):
+    # the Java form play.geaexsmp.net:25566 and the Bedrock port
+    # number 25567. Everything else is unchanged in effect: the
+    # Hub address and raw IPv4:port are banned everywhere
+    # (including inside the section), the address with any port
+    # outside the section — or with any port but 25566 inside it —
+    # FAILs, and any other port number inside the section FAILs.
     hub_hits = []
+    home_key = os.path.join(pub, "index.html")
     for f, t in pub_texts.items():
         if "hub.geaexsmp.net" in t.lower():
             hub_hits.append(f"{f}: Hub address present")
-        if re.search(r"play\.geaexsmp\.net\s*:\s*\d", t, re.I):
-            hub_hits.append(f"{f}: server address with port")
         if re.search(r"\b\d{1,3}(\.\d{1,3}){3}\s*:\s*\d{2,5}\b", t):
             hub_hits.append(f"{f}: raw IPv4:port present")
+        # v4.8: EVERY JOIN-STEPS span is scanned, not just the
+        # first — a second marked section must not become a
+        # blind spot (the real homepage has exactly one).
+        sec_spans = []
+        if f == home_key:
+            sec_spans = [m.span(1) for m in re.finditer(
+                r"<!--\s*JOIN-STEPS:BEGIN\s*-->(.*?)"
+                r"<!--\s*JOIN-STEPS:END\s*-->", t, re.S)]
+        for m in re.finditer(r"play\.geaexsmp\.net\s*:\s*(\d+)", t, re.I):
+            allowed = (any(s0 <= m.start() and m.end() <= s1
+                           for s0, s1 in sec_spans)
+                       and m.group(1) == "25566")
+            if not allowed:
+                hub_hits.append(f"{f}: server address with port")
+        for s0, s1 in sec_spans:
+            section = t[s0:s1]
+            for tok in re.findall(r"\b\d{5}\b", section):
+                if tok not in ("25566", "25567"):
+                    hub_hits.append(
+                        f"{f}: unapproved port number {tok} in "
+                        "homepage join steps")
+            for m in re.finditer(r"port\s*(?:to|:)?\s*(\d{2,5})",
+                                 section, re.I):
+                if m.group(1) not in ("25566", "25567"):
+                    hub_hits.append(
+                        f"{f}: unapproved port {m.group(1)} in "
+                        "homepage join steps")
     add("PASS" if not hub_hits else "FAIL", "HUB-01",
         f"private addressing violations: {hub_hits}" if hub_hits else
-        "no Hub address, no server port, no raw IP:port in public/")
+        "no Hub address or raw IP:port anywhere; server ports only "
+        "as approved in the homepage join steps (Java "
+        "play.geaexsmp.net:25566, Bedrock 25567)")
 
     # ---------- LNK-01 (v4, decision 5) ----------
     lnk1_hits = []

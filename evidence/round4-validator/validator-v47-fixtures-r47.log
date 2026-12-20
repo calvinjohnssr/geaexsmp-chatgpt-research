@@ -1,0 +1,8 @@
+CG-VT80: expected exit 0, observed 0, FAILs - -> MATCH
+CG-VT81: expected exit 1, observed 1, FAILs ['DSC-01'] -> MATCH
+CG-VT82: expected exit 1, observed 1, FAILs ['DSC-01'] -> MATCH
+CG-VT83: expected exit 1, observed 1, FAILs ['ORD-01'] -> MATCH
+CG-VT84: expected exit 1, observed 1, FAILs ['ORD-01'] -> MATCH
+CG-VT85: expected exit 1, observed 1, FAILs ['HIS-01'] -> MATCH
+CG-VT86: expected exit 1, observed 1, FAILs ['HIS-01'] -> MATCH
+TOTAL: 7/7 MATCH

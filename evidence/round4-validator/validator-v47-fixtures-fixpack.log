@@ -1,0 +1,12 @@
+CG-VT69: expected exit 0, observed 0, FAILs - -> MATCH
+CG-VT70: expected exit 0, observed 0, FAILs - -> MATCH
+CG-VT71: expected exit 1, observed 1, FAILs ['HUB-01'] -> MATCH
+CG-VT72: expected exit 1, observed 1, FAILs ['HUB-01'] -> MATCH
+CG-VT73: expected exit 1, observed 1, FAILs ['HUB-01'] -> MATCH
+CG-VT74: expected exit 1, observed 1, FAILs ['HUB-01'] -> MATCH
+CG-VT75: expected exit 1, observed 1, FAILs ['HUB-01'] -> MATCH
+CG-VT76: expected exit 1, observed 1, FAILs ['HUB-01'] -> MATCH
+CG-VT77: expected exit 1, observed 1, FAILs ['HUB-01'] -> MATCH
+CG-VT78: expected exit 0, observed 0, FAILs - -> MATCH
+CG-VT79: expected exit 1, observed 1, FAILs ['PAY-01'] -> MATCH
+TOTAL: 11/11 MATCH

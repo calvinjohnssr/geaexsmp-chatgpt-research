@@ -1,0 +1,12 @@
+CG-VT58: expected exit 0, observed 0, FAILs - -> MATCH
+CG-VT59: expected exit 1, observed 1, FAILs ['NET-01'] -> MATCH
+CG-VT60: expected exit 1, observed 1, FAILs ['NET-01'] -> MATCH
+CG-VT61: expected exit 1, observed 1, FAILs ['NET-01'] -> MATCH
+CG-VT62: expected exit 1, observed 1, FAILs ['NET-01'] -> MATCH
+CG-VT63: expected exit 1, observed 1, FAILs ['NET-01'] -> MATCH
+CG-VT64: expected exit 1, observed 1, FAILs ['NET-01'] -> MATCH
+CG-VT65: expected exit 1, observed 1, FAILs ['NET-01'] -> MATCH
+CG-VT66: expected exit 0, observed 0, FAILs - -> MATCH
+CG-VT67: expected exit 0, observed 0, FAILs - -> MATCH
+CG-VT68: expected exit 1, observed 1, FAILs ['NET-01'] -> MATCH
+TOTAL: 11/11 MATCH

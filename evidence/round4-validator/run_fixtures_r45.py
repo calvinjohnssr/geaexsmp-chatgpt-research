@@ -57,13 +57,49 @@ BASE_INDEX = """<!DOCTYPE html>
 </html>
 """
 
+# v4.7 baseline modernization (decisions batch 2, Dec 20, 2026):
+# the compliant flow panel also carries the D9 order-reference
+# line, the D14 purchase-history sentence and the D7
+# ticket-recognition line, because ORD-01 / HIS-01 / DSC-01
+# (v4.7) require them in visible text. Mutations and expected
+# outcomes are unchanged; only the compliant baseline moved with
+# policy (same treatment as the v4 banner wording and the v4.3
+# CSP meta).
+# v4.8 baseline modernization (decisions batch 3): the shared
+# flow panel also carries the official support email
+# (CNT-01) and the unified homepage also carries the
+# join-steps section naming the three owner-approved
+# friend-bot gamertags (JOIN-01). Recorded in the v4.8
+# validator header; no mutation or expectation changed.
 FLOW_PANEL = """<div class="flow-panel">
 <p><strong>Opening Cash App is not a payment.</strong> Fulfillment
 is manual. <strong>No timeframe is promised.</strong> Support is
 through Discord tickets.</p>
+<p>Your order reference: GX-XXXXXX — quote it in any
+support ticket</p>
+<p>Your purchase history is kept in a private register. To see
+your own history, open a Discord ticket with your exact in-game
+name and your payment's transaction ID or order reference.</p>
+<p>Want a thank-you shout-out? Open a ticket in the GEAEXSMP
+Discord after you pay and tell us your Discord username —
+we'll thank you there.</p>
 <a class="btn" href="https://cash.app/$iiGeaex" target="_blank"
    rel="noopener">Open Cash App</a>
+<p>Purchase help: Discord tickets or support@geaexsmp.net.</p>
 </div>
+"""
+
+JOIN_SECTION = """<!-- JOIN-STEPS:BEGIN -->
+<div class="section">
+<div class="section-title">How to join</div>
+<p>Java Edition (PC): set the Server Address to
+<code>play.geaexsmp.net:25566</code>.</p>
+<p>Bedrock: enter play.geaexsmp.net as the address, and set
+the port to 25567.</p>
+<p>Console: add the friend bots GNCJoin, GNetworkConnect and
+JoinGSN as Xbox friends, then join the bot's game.</p>
+</div>
+<!-- JOIN-STEPS:END -->
 """
 
 def write(tree, rel, content, mode="w"):
@@ -95,7 +131,7 @@ def unified_baseline(tree):
             "https://status.geaexsmp.net/",
         ])
     write(tree, "public/index.html", BASE_INDEX.replace(
-        "</body>", links + "\n</body>"))
+        "</body>", links + "\n" + JOIN_SECTION + "</body>"))
     write(tree, "public/shop/index.html", BASE_INDEX.replace(
         "</body>", FLOW_PANEL + "</body>"))
     write(tree, "public/donate/index.html", BASE_INDEX.replace(

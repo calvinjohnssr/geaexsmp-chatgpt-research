@@ -1,0 +1,110 @@
+PASS shop: no crate add buttons
+PASS owner B2a: adding the same rank twice is capped at one
+PASS owner B2a: cap notice explains the repeat-rank rule
+PASS shop: cart total $24.99
+PASS shop: cart rows = 2
+PASS owner B2a: plus button disabled at the per-rank cap
+PASS shop: no tax wording in cart
+PASS shop: review blocked without name
+PASS owner B2d: checkout completes with the Discord field empty
+PASS shop: note VIP line exact
+PASS shop: note MVP line exact
+PASS owner B2b: one combined note lists the whole order
+PASS owner B2b: exactly one Cash App action for the whole order
+PASS shop: disclosure 'not a payment'
+PASS shop: disclosure manual + no timeframe
+PASS shop: disclosure Discord support
+PASS shop: copy fallback text present
+PASS shop: Cash App link exact
+PASS shop: Cash App opens new tab
+PASS shop: copy fallback engages when clipboard unavailable
+PASS shop: pay panel shown after opening Cash App
+PASS shop: pay panel repeats note + total
+PASS shop: VIP removed at qty 0
+PASS donate: BNC toggle gone
+PASS donate: no BNC in visible text
+PASS donate: no Discord field collected
+PASS donate: approved purpose sentence present
+PASS donate: amount buttons enabled
+PASS donate: review blocked without name
+PASS donate: note preview approved format
+PASS donate: selected state
+PASS donate: review panel shown
+PASS donate: review note exact
+PASS donate: disclosure 'not a payment'
+PASS donate: disclosure no timeframe
+PASS donate: copy fallback text present
+PASS donate: Cash App link exact
+PASS donate: copy fallback engages when clipboard unavailable
+PASS donate: pay panel shown
+PASS donate: pay summary repeats note
+PASS app: discontinued notice
+PASS app: no LinkShare storage key
+PASS app: no localStorage code
+PASS app: no scripts at all
+PASS app: links home
+PASS home: approved link https://facebook.com/groups/1826339348418647/
+PASS home: approved link https://facebook.com/profile.php?id=1428018050398989
+PASS home: approved link https://minecraftservers.org/vote/696685
+PASS home: approved link https://minecraft-server-list.com/server/525280/
+PASS home: approved link https://www.minerank.com/geaexsmp/vote
+PASS home: approved link https://rules.geaexsmp.net/
+PASS home: approved link https://geaexsmp.net/legal
+PASS home: approved link https://discord.gg/CfHrTwzwsQ
+PASS home: approved link https://shop.geaexsmp.net/
+PASS home: approved link https://map.geaexsmp.net/
+PASS home: approved link https://status.geaexsmp.net/
+PASS home: no LinkShare card
+PASS home: status last-checked language
+PASS site: no YouTube in index.html
+PASS site: no PAYMENTS DISABLED in index.html
+PASS site: banner current in index.html
+PASS site: no YouTube in shop/index.html
+PASS site: no PAYMENTS DISABLED in shop/index.html
+PASS site: banner current in shop/index.html
+PASS site: no YouTube in donate/index.html
+PASS site: no PAYMENTS DISABLED in donate/index.html
+PASS site: banner current in donate/index.html
+PASS site: no YouTube in app/index.html
+PASS site: no PAYMENTS DISABLED in app/index.html
+PASS site: banner current in app/index.html
+PASS site: no YouTube in 404.html
+PASS site: no PAYMENTS DISABLED in 404.html
+PASS site: banner current in 404.html
+PASS cg03 shop: delimiter in name rejected
+PASS cg03 shop: control character in name rejected
+PASS cg03 shop: spaced Bedrock name reviews fine
+PASS cg03 shop: editing Discord after review invalidates it
+PASS cg03 shop: re-review after edit works
+PASS cg03 shop: cart change after review invalidates it
+PASS cg03 donate: delimiter in name rejected
+PASS cg03 donate: valid review opens
+PASS cg03 donate: editing name after review invalidates it
+PASS owner B2d: recognition label present on shop page
+PASS owner B2d: Discord input is not marked required
+PASS owner B2a: repeat-rank rule stated in the ranks section
+PASS owner B2a: gift guidance present (friend's exact name; gifting coming)
+PASS owner B2d: filled Discord still reviews, handle echoed in summary
+PASS owner B2a: repeat-rank rule repeated in the checkout review
+PASS owner B2d: old purpose text absent from index.html
+PASS owner B2d: old purpose text absent from shop/index.html
+PASS owner B2d: old purpose text absent from donate/index.html
+PASS owner B2d: old purpose text absent from app/index.html
+PASS owner B2d: old purpose text absent from 404.html
+PASS owner B2d: old purpose text absent from assets/design.css
+PASS a11y shop: minecraftName label resolves to the input
+PASS a11y shop: discordName label resolves to the input
+PASS a11y shop: error region is role=alert
+PASS a11y shop: rank buttons have distinct accessible names
+PASS a11y shop: no heading level skip
+PASS a11y shop: flow panels use h2, not h3
+PASS a11y shop: focus moves to the review heading when the panel opens
+PASS a11y shop: focus moves to the pay heading when the panel opens
+PASS a11y donate: minecraftName label resolves to the input
+PASS a11y donate: error region is role=alert
+PASS a11y donate: no heading level skip
+PASS a11y donate: flow panels use h2, not h3
+PASS a11y donate: focus moves to the review heading when the panel opens
+PASS a11y donate: focus moves to the pay heading when the panel opens
+
+SMOKE: ALL PASS

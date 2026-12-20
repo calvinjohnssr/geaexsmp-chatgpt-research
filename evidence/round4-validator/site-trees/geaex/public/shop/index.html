@@ -12,6 +12,9 @@
     content="GEAEXSMP shop — ranks and crate keys. Payments are live via Cash App with manual fulfillment by the server owner."
   >
 
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="canonical" href="https://shop.geaexsmp.net/">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -176,6 +179,33 @@
       </div>
 
 
+      <div class="section">
+
+        <div class="section-title">
+          About GEAEXSMP and purchases on this site
+        </div>
+
+        <p>
+          GEAEXSMP is a community Minecraft server run by its owner,
+          Austin Johns. GEAEXSMP is not affiliated with Mojang
+          Studios or Microsoft, and neither Mojang nor Microsoft
+          endorses this site or its store. &ldquo;Minecraft&rdquo;
+          is a trademark of Mojang Studios.
+        </p>
+
+        <p>
+          When you buy a rank or donate here, you pay Austin Johns
+          directly (Cash App: $iiGeaex). Every order is fulfilled by
+          hand by the owner. Questions about a purchase, or help
+          with an order: open a support ticket in the
+          <a href="https://discord.gg/CfHrTwzwsQ">GEAEXSMP
+          Discord</a>, or email
+          <a href="mailto:support@geaexsmp.net">support@geaexsmp.net</a>.
+        </p>
+
+      </div>
+
+
       <div>
 
         <div class="section-title">
@@ -203,27 +233,6 @@
 
         </div>
 
-        <div class="section">
-
-          <label class="section-title" for="discordName">
-            Discord Username (optional)
-          </label>
-
-          <input
-            id="discordName"
-            type="text"
-            maxlength="50"
-            placeholder="Optional — your Discord username"
-            autocomplete="off"
-          >
-
-          <p class="small-print">
-            Discord username (optional &mdash; so we can thank you).
-            Leave it blank if you prefer; checkout works either way.
-          </p>
-
-        </div>
-
         <div
           class="error"
           id="errorMessage"
@@ -242,6 +251,11 @@
       <div class="flow-panel" id="reviewPanel" hidden>
 
         <h2 tabindex="-1">Review your order</h2>
+
+        <p id="orderRef">
+          Your order reference: <strong id="orderCodeValue"></strong>
+          &mdash; quote it in any support ticket.
+        </p>
 
         <p id="reviewSummary"></p>
 
@@ -277,6 +291,13 @@
         </p>
 
         <p>
+          Your purchase history is kept in a private register. To
+          see your own history, open a Discord ticket with your
+          exact in-game name and your payment&rsquo;s transaction
+          ID or order reference.
+        </p>
+
+        <p>
           One of each rank per order: if you already own a rank in
           this order, don&rsquo;t buy it again for yourself &mdash;
           repeat self-purchases can&rsquo;t be fulfilled. The
@@ -301,6 +322,11 @@
 
         <h2 tabindex="-1">Next steps in Cash App</h2>
 
+        <p id="payOrderRef">
+          Your order reference: <strong id="payOrderCodeValue"></strong>
+          &mdash; quote it in any support ticket.
+        </p>
+
         <p>
           Cash App opened in a new tab. To complete your order:
           send the total shown in your review to <strong>$iiGeaex</strong>,
@@ -315,6 +341,13 @@
           open a support ticket in the
           <a href="https://discord.gg/CfHrTwzwsQ">GEAEXSMP
           Discord</a>.
+        </p>
+
+        <p>
+          Want a thank-you shout-out? Open a ticket in the
+          <a href="https://discord.gg/CfHrTwzwsQ">GEAEXSMP
+          Discord</a> after you pay and tell us your Discord
+          username &mdash; we&rsquo;ll thank you there.
         </p>
 
         <div class="note-box">
@@ -338,7 +371,9 @@
 
 
   <footer>
-    &copy; 2026 GEAEXSMP &bull; Not affiliated with Mojang or Microsoft.
+    &copy; 2026 GEAEXSMP, run by Austin Johns &bull; Not affiliated
+    with Mojang Studios or Microsoft &bull; Purchase help: Discord
+    tickets or support@geaexsmp.net
   </footer>
 
 
