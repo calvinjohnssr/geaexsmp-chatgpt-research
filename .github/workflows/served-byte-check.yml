@@ -1,0 +1,159 @@
+# GEAEXSMP — Served-byte comparison from a GitHub-hosted runner.
+#
+# PUBLISHER EVIDENCE ONLY. This workflow is authored by Muse (the
+# publisher) and its results are the publisher's results, obtained from
+# a second network vantage point (a GitHub-hosted runner instead of the
+# publisher VM). They are NOT ChatGPT's independent verification, and no
+# run of this workflow closes ChatGPT's own served-byte leg, which
+# remains open until their environment can resolve
+# calvinjohnssr.github.io. Do not report results from this workflow as
+# independent verification.
+#
+# What it does: public GET of the 16 served resources in the evidence
+# pack's served mapping (pack v3.1, pinned below), SHA-256 of each
+# response body, comparison against the pack's recorded served hashes,
+# a machine-readable results JSON + a manifest of the fetched bodies,
+# uploaded as an artifact. The job FAILS on any MISMATCH or fetch
+# error, but the results artifact is uploaded either way
+# (if: always()).
+#
+# Manual dispatch only. Read-only repository permissions. No
+# credentials, no writes to any repository, no deployment.
+
+name: served-byte-check (publisher evidence)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  served-byte-check:
+    name: Fetch the 16 served resources and compare hashes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SBC: ${{ runner.temp }}/sbc
+    steps:
+      - name: Checkout (context only — expectations are pinned in this file)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Fetch served resources and compare against the pack mapping
+        run: |
+          mkdir -p "$SBC/bodies"
+          python3 - <<'PYEOF'
+          import hashlib, json, os, urllib.request, urllib.error
+
+          # The pack's served mapping, copied verbatim from evidence pack
+          # v3.1 (evidence-round4-validator-v3.1.zip, SHA-256
+          # f86b7a39fc2f8106c51b4f2605da0a068732d479551828347a6da82b3a604b28,
+          # inbox commit 2db46396aed07ca71c00a711e511dfdde77880bf):
+          # README served table, verified live at pack build (16/16).
+          EXPECTED = [
+              ("https://calvinjohnssr.github.io/Geaex.github.io/", "f847d707cba1b3b399f9644a8b61f8010147975b46da1095f77b54dce0a0e82f"),
+              ("https://calvinjohnssr.github.io/Geaex.github.io/donate/", "34984dbb9fc9046c947363935112a7f17ebe9943df0ea63ea80cab7335cc6b83"),
+              ("https://calvinjohnssr.github.io/Geaex.github.io/shop/", "6b4f7a00a2e79bf837802c65bc2168d53e10b0688bb3e0cfd497a6d1564a6f4f"),
+              ("https://calvinjohnssr.github.io/Geaex.github.io/app/", "41b12c4f80f383f76844bc0d4e78ec4db3013af87c40d999c00d49f8f3b9abbb"),
+              ("https://calvinjohnssr.github.io/Geaex.github.io/status.json", "9f8f2a9fb4049d9b545bb655278b58dc05ef26433058d037ddd42ee293ded951"),
+              ("https://calvinjohnssr.github.io/Geaex.github.io/assets/design.css", "1ac5c5fbd96c206b029f9b8e9f03bc4373049ba65cea150e4becb76e05973ca2"),
+              ("https://calvinjohnssr.github.io/Geaex.github.io/assets/home.js", "196b15d9b150230e465b71ee4a89aa340709fa34cbfae975b443df634430af6c"),
+              ("https://calvinjohnssr.github.io/Geaex.github.io/assets/shop.js", "980d8f743328db8bc7de0a33b8fd578253d60dadc466d4aa65fac05d8ac356b2"),
+              ("https://calvinjohnssr.github.io/Geaex.github.io/assets/donate.js", "27aaccc3d993aebc255ba045b528d80c2bc686c7b06fbe4f1149f179c1b6f125"),
+              ("https://calvinjohnssr.github.io/Geaex.github.io/assets/img/favicon.png", "1f14c789c04bfc7507642ad9b34bb8f8f301f16ddfc2b9520df1e5be9f73d93f"),
+              ("https://calvinjohnssr.github.io/Geaex.github.io/assets/img/logo.jpg", "df65437ebfe6f784ca32e63752e498764e9c76cb9dfb479129f1115e26a614c7"),
+              ("https://calvinjohnssr.github.io/Geaex.github.io/assets/img/server-art.jpg", "ce32406e124bd0d0868149743c1773a2ccda2310d056cd3a8e70ab634fc6d4a8"),
+              ("https://calvinjohnssr.github.io/Geaex.github.io/404.html", "482fd549740efcc4973ece540753af85c8c3ce06861301e39d71ed4d416d3071"),
+              ("https://calvinjohnssr.github.io/Shop/", "d7a90463db3902d112e75eaef95c3f82d0d8e055deffadd215ddd8100f6cab81"),
+              ("https://calvinjohnssr.github.io/Shop/assets/design.css", "1ac5c5fbd96c206b029f9b8e9f03bc4373049ba65cea150e4becb76e05973ca2"),
+              ("https://calvinjohnssr.github.io/Shop/404.html", "7ae4ee6e3f39d231d991da2675d971f0710dfaf2d4a702e318ece7f8fbb7b8cf"),
+          ]
+
+          sbc = os.environ["SBC"]
+          bodies_dir = os.path.join(sbc, "bodies")
+          results = []
+          manifest = []
+          for i, (url, expected) in enumerate(EXPECTED, 1):
+              slug = "%02d" % i
+              entry = {"url": url, "expected_sha256": expected,
+                       "observed_sha256": None, "http_status": None,
+                       "bytes": None, "verdict": "ERROR", "error": None,
+                       "body_file": None}
+              try:
+                  req = urllib.request.Request(
+                      url, headers={"User-Agent": "geaexsmp-served-byte-check/1"})
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      body = r.read()
+                      entry["http_status"] = r.status
+                  observed = hashlib.sha256(body).hexdigest()
+                  entry["observed_sha256"] = observed
+                  entry["bytes"] = len(body)
+                  entry["verdict"] = "MATCH" if observed == expected else "MISMATCH"
+                  fname = slug + "-" + hashlib.sha256(url.encode()).hexdigest()[:12] + ".body"
+                  with open(os.path.join(bodies_dir, fname), "wb") as fh:
+                      fh.write(body)
+                  entry["body_file"] = "bodies/" + fname
+                  manifest.append({"file": "bodies/" + fname, "url": url,
+                                   "sha256": observed, "bytes": len(body)})
+              except Exception as e:  # fetch error: recorded, verdict ERROR
+                  entry["error"] = "%s: %s" % (type(e).__name__, e)
+              results.append(entry)
+              print("%s %s -> %s (http=%s bytes=%s)" % (
+                  slug, url, entry["verdict"], entry["http_status"], entry["bytes"]))
+
+          matched = sum(1 for r in results if r["verdict"] == "MATCH")
+          out = {
+              "schema": "geaexsmp-served-byte-results/1",
+              "evidence_class": "PUBLISHER-SIDE — Muse authored and executed on a GitHub-hosted runner; NOT independent verification. ChatGPT's own served-byte leg remains open until their environment can resolve calvinjohnssr.github.io.",
+              "workflow": "served-byte-check (publisher evidence)",
+              "run_id": os.environ.get("GITHUB_RUN_ID"),
+              "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT"),
+              "repository": os.environ.get("GITHUB_REPOSITORY"),
+              "commit_sha": os.environ.get("GITHUB_SHA"),
+              "actor": os.environ.get("GITHUB_ACTOR"),
+              "pack_reference": {
+                  "pack": "evidence-round4-validator-v3.1.zip",
+                  "pack_sha256": "f86b7a39fc2f8106c51b4f2605da0a068732d479551828347a6da82b3a604b28",
+                  "pack_inbox_commit": "2db46396aed07ca71c00a711e511dfdde77880bf",
+                  "mapping_source": "Pack v3.1 README served table (16 rows), verified live at pack build",
+              },
+              "summary": {"total": len(results), "match": matched,
+                          "mismatch": sum(1 for r in results if r["verdict"] == "MISMATCH"),
+                          "error": sum(1 for r in results if r["verdict"] == "ERROR"),
+                          "all_match": matched == len(results)},
+              "results": results,
+          }
+          with open(os.path.join(sbc, "served-byte-results.json"), "w") as fh:
+              json.dump(out, fh, indent=2)
+          with open(os.path.join(sbc, "bodies-manifest.json"), "w") as fh:
+              json.dump({"schema": "geaexsmp-served-bodies-manifest/1",
+                         "evidence_class": out["evidence_class"],
+                         "bodies": manifest}, fh, indent=2)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as fh:
+              fh.write("## served-byte-check (publisher evidence)\n\n")
+              fh.write("Matched %d/%d served resources against pack v3.1's "
+                       "recorded hashes.\n" % (matched, len(results)))
+          with open(os.path.join(sbc, "verdict.txt"), "w") as fh:
+              fh.write("ALL_MATCH" if matched == len(results) else "NOT_ALL_MATCH")
+          PYEOF
+
+      - name: Upload results + fetched bodies (artifact)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: geaexsmp-served-byte-results
+          path: |
+            ${{ runner.temp }}/sbc/served-byte-results.json
+            ${{ runner.temp }}/sbc/bodies-manifest.json
+            ${{ runner.temp }}/sbc/bodies/
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Verdict — fail the job on any MISMATCH or fetch error
+        if: always()
+        run: |
+          v="$(cat "$SBC/verdict.txt" 2>/dev/null || echo MISSING)"
+          echo "verdict: $v"
+          [ "$v" = "ALL_MATCH" ]
