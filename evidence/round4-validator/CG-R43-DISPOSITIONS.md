@@ -262,11 +262,21 @@ tokens). Root causes confirmed in the v4.3 source.
 - New transfer ZIP (the v4.3 ZIP is retained untouched, clearly
   named): `evidence-round4-validator-v2.zip` at the inbox repo
   root with `evidence-round4-validator-v2.zip.manifest.md`
-  alongside; copies in ~/workspace/geaex-project/round4/. Byte
-  length and SHA-256 are recorded in the response prompt
-  (CG-R43-RESPONSE-PROMPT.md) and in the pack README. The ZIP
-  was verified by clean extraction + inventory reconciliation +
-  fixture re-runs from the extracted copy.
+  alongside; copies in ~/workspace/geaex-project/round4/. The
+  archive's byte length and SHA-256 are recorded in that
+  external manifest and in the response prompt
+  (CG-R43-RESPONSE-PROMPT.md) — deliberately NOT in this file,
+  which is itself inside the archive. Verified by clean
+  extraction: inventory reconciliation RECONCILED (114/114),
+  all four fixture suites re-run from the extracted copy
+  (77/77 MATCH), and the extracted site trees themselves
+  validate fully under v4.5 (Geaex 29 PASS; Shop 24 PASS +
+  5 NA). One correction made during that verification: the
+  first v2 build copied the pack's site-trees without their
+  `.github/` workflow directories (the v1 pack's layout), so
+  the extracted trees failed WF-01/WF-02 only; the pack now
+  includes the workflow files and the extracted trees pass
+  every check.
 
 ## Gates — unchanged
 Production publication / Round 6 requires Austin's authorization;
