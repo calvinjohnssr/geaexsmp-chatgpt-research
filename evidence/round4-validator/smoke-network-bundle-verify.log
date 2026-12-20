@@ -1,0 +1,35 @@
+TypeError: window.Response is not a constructor
+    at window.fetch (/tmp/bundle-verify/smoke-network-bundle.js:73:34)
+    at https://calvinjohnssr.github.io/Geaex.github.io/assets/home.js:48:5
+    at Script.runInContext (node:vm:149:12)
+    at Object.runInContext (node:vm:301:6)
+    at runClassicScript (/tmp/bundle-verify/jsdom-bundle-src/node_modules/jsdom/lib/jsdom/living/nodes/HTMLScriptElement-impl.js:406:8)
+    at #execute (/tmp/bundle-verify/jsdom-bundle-src/node_modules/jsdom/lib/jsdom/living/nodes/HTMLScriptElement-impl.js:295:9)
+    at execute (/tmp/bundle-verify/jsdom-bundle-src/node_modules/jsdom/lib/jsdom/living/nodes/HTMLScriptElement-impl.js:214:71)
+    at #withInsertionPoint (/tmp/bundle-verify/jsdom-bundle-src/node_modules/jsdom/lib/jsdom/browser/parser/html.js:374:16)
+    at execute (/tmp/bundle-verify/jsdom-bundle-src/node_modules/jsdom/lib/jsdom/browser/parser/html.js:459:46)
+    at /tmp/bundle-verify/jsdom-bundle-src/node_modules/jsdom/lib/jsdom/living/nodes/Document-impl.js:937:18
+PASS home: positive control — the same-origin status.json read really happened
+PASS home: no non-allowlisted external requests — 3 requests, all same-origin/font
+PASS home: synthetic identifiers never appear in any request
+PASS home: no WebSocket/EventSource/sendBeacon use
+PASS home: every fetch/XHR destination is same-origin
+PASS home: CSP meta present with connect-src 'self'
+PASS shop: flow completed under interception (review shown)
+PASS shop: note carries the synthetic name locally (DOM only)
+PASS shop: no non-allowlisted external requests — 3 requests, all same-origin/font
+PASS shop: synthetic identifiers never appear in any request
+PASS shop: no WebSocket/EventSource/sendBeacon use
+PASS shop: every fetch/XHR destination is same-origin
+PASS donate: flow completed under interception (review shown)
+PASS donate: no non-allowlisted external requests — 3 requests, all same-origin/font
+PASS donate: synthetic identifiers never appear in any request
+PASS donate: no WebSocket/EventSource/sendBeacon use
+PASS donate: every fetch/XHR destination is same-origin
+PASS csp: meta present in index.html
+PASS csp: meta present in shop/index.html
+PASS csp: meta present in donate/index.html
+PASS csp: meta present in app/index.html
+PASS csp: meta present in 404.html
+
+NETWORK SMOKE: ALL PASS

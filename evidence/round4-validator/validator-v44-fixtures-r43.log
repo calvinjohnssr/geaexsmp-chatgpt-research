@@ -1,0 +1,16 @@
+CG-VT43: expected exit 0, observed 0, FAILs - -> MATCH
+CG-VT44: expected exit 1, observed 1, FAILs ['CSP-01'] -> MATCH
+CG-VT45: expected exit 1, observed 1, FAILs ['CSP-01'] -> MATCH
+CG-VT46: expected exit 1, observed 1, FAILs ['CSP-01'] -> MATCH
+CG-VT47: expected exit 1, observed 1, FAILs ['CSP-01'] -> MATCH
+CG-VT48: expected exit 1, observed 1, FAILs ['EXT-01', 'CSP-01'] -> MATCH
+CG-VT49: expected exit 1, observed 1, FAILs ['CSP-01'] -> MATCH
+CG-VT50: expected exit 1, observed 1, FAILs ['CSP-01'] -> MATCH
+CG-VT51: expected exit 1, observed 1, FAILs ['CSP-01'] -> MATCH
+CG-VT52: expected exit 1, observed 1, FAILs ['CSP-01'] -> MATCH
+CG-VT53: expected exit 1, observed 1, FAILs ['CSP-01'] -> MATCH
+CG-VT54: expected exit 1, observed 1, FAILs ['CSP-01'] -> MATCH
+CG-VT55: expected exit 1, observed 1, FAILs ['CSP-01'] -> MATCH
+CG-VT56: expected exit 1, observed 1, FAILs ['CSP-01'] -> MATCH
+CG-VT57: expected exit 0, observed 0, FAILs - -> MATCH
+TOTAL: 15/15 MATCH
