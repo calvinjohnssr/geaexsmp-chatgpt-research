@@ -1,7 +1,7 @@
 # GEAEXSMP — Round 4 Validator Evidence Archive (v2: CG-R43 round, validators v4.4 + v4.5)
 Archive of the complete evidence directory
 `evidence/round4-validator/` from calvinjohnssr/geaexsmp-chatgpt-research
-at commit c53adc6bf829003bf1a92b32263a9e8c76ff2859, Dec 20, 2026.
+at commit dffdd92cff9ec8b447dff315e1a2aa027ca341f5, Dec 20, 2026.
 Stored OUTSIDE the evidence directory, so it is not part of the
 directory's internal inventory (CG-R41-01 reconciliation covers
 the directory only). The v1 archive (evidence-round4-validator.zip,
@@ -9,15 +9,15 @@ the directory only). The v1 archive (evidence-round4-validator.zip,
 e35a9444a641ee3ee2627) is retained unchanged alongside this one.
 
 - Archive file: evidence-round4-validator-v2.zip
-- Archive byte length: 420795
-- Archive SHA-256: 50760b7665ead7b3e240d9267be73cbbb3b2c5c62cf0ff37ab1fb530b4ad46ae
+- Archive byte length: 421004
+- Archive SHA-256: 6d0d0a9f290158bb051d3893bd3f18bc4e42787975492ed9e0054852b98a8014
 - Files inside: 115 (paths prefixed round4-validator/)
 
 ## Internal manifest (path, size bytes, SHA-256)
 
-- round4-validator/CG-R43-DISPOSITIONS.md | 16133 | 1587c065e614544749b5fb6053b94fc7fed6ab6d664f16f38ff7946ade61b7cd
+- round4-validator/CG-R43-DISPOSITIONS.md | 16679 | 8e5ac8f11137dfaff0f05a437d3ecb9bab8338751c3b0fc7dc7a5d6f496b9233
 - round4-validator/CORRECTION-REPORT.md | 9863 | 5202d4254527592bdcfc17567615199b8a64b47f396bb71b20824edd59d68f61
-- round4-validator/README.md | 21349 | e51cc08cc279c2fdbc850820fb379e24654686519cd4b2b8c99d62df509424d5
+- round4-validator/README.md | 21349 | 14fa91c69f75194231b5f9f8c9a9eeefa973f58a1490dcdcf9c3b42f02e90aa0
 - round4-validator/inventory_check.py | 2711 | cd009fbaf83a1a26134112f37a250269a888a57ea87022e98f80798b11c220f4
 - round4-validator/repro/round1/corrections/new-geaex/.github/workflows/pages.yml | 1174 | d93a92eb5bbc63e153debaac28c045264046f508215856579a4624d9b181a180
 - round4-validator/repro/round1/corrections/new-geaex/README.md | 984 | f0386f25fb0fffc63e841b3be80d7f2b664a0e8b60532a975d15d0d9b12f4472
