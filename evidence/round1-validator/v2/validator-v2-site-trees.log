@@ -1,0 +1,36 @@
+== consolidated geaex tree ==
+PASS WF-01 deployment workflows found: ['pages.yml']
+PASS WF-02 pins full-SHA, artifact path public/, persist-credentials false, fail-closed validate step before upload
+PASS PUB-01 public/index.html present
+PASS PUB-02 no root index file
+PASS RDM-01 README is a real document
+PASS DOC-01 first line: '<!DOCTYPE html>'
+PASS STS-01 no hardcoded status claim
+PASS EXT-01 no remote scripts; remote styles only from allowed font hosts; local references resolve
+PASS SEC-01 no secret patterns
+PASS PRD-01 no unapproved products in public/
+PASS PRC-01 product prices bound to catalogue; donation denominations separate
+PASS PV-01 no cash.app in public/
+PASS PV-02 no 'lifesteal online' in public/
+PASS PV-03 preview marker on every public page
+PASS INV-01 public/ holds only publication assets
+RESULT: PASS
+exit=0
+== consolidated shop (signpost) tree ==
+PASS WF-01 deployment workflows found: ['pages.yml']
+PASS WF-02 pins full-SHA, artifact path public/, persist-credentials false, fail-closed validate step before upload
+PASS PUB-01 public/index.html present
+PASS PUB-02 no root index file
+PASS RDM-01 README is a real document
+PASS DOC-01 first line: '<!DOCTYPE html>'
+PASS STS-01 no hardcoded status claim
+PASS EXT-01 no remote scripts; remote styles only from allowed font hosts; local references resolve
+PASS SEC-01 no secret patterns
+PASS PRD-01 no unapproved products in public/
+PASS PRC-01 product prices bound to catalogue; donation denominations separate
+PASS PV-01 no cash.app in public/
+PASS PV-02 no 'lifesteal online' in public/
+PASS PV-03 preview marker on every public page
+PASS INV-01 public/ holds only publication assets
+RESULT: PASS
+exit=0
