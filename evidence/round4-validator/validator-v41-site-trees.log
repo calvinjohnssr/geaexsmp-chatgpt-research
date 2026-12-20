@@ -1,4 +1,4 @@
-Validator v4.1 (SHA-256 c587b70d53b69f66126457b3f2601785e042d07d4c8204aae748e80c825ee678) against the deployed v4.1 trees (Geaex head 361c1428, Shop head 9de8ca09), Dec 20, 2026.
+Validator v4.1 (SHA-256 f403e713b2b116342198820c697f492fe467e0eb822157cd331ff63c05235c69) against the deployed v4.1 trees (Geaex head 361c1428 pages; validator-only follow-up push recorded in round4/CG-R4-DISPOSITIONS.md), Dec 20, 2026.
 
 === Geaex.github.io (unified) ===
 PASS WF-01 deployment workflows found: ['pages.yml']

@@ -37,8 +37,10 @@ any of the 68 assertions; Muse re-ran the v4 runner against the
 current tree before transfer: 68 PASS.)
 
 **v4.1 hardening (post-review).** `validate-v41.py` (SHA-256
-c587b70d53b69f66126457b3f2601785e042d07d4c8204aae748e80c825ee678)
-is the validator now deployed in both forks (blob 46e5c0c9).
+f403e713b2b116342198820c697f492fe467e0eb822157cd331ff63c05235c69)
+is the validator now deployed in both forks (blob 46f296ab;
+heads Geaex 5f37a61b, Shop b9cdd79a — validator-only follow-up
+pushes; no page changed, so the served mapping below stands).
 `repro/` is pre-loaded with the v4.1 validator and the extended
 runner (`run_fixtures-v41.py`): running
 `repro/round4/fixtures/run_fixtures.py` reproduces **35/35**
@@ -50,9 +52,10 @@ tree, not PASS — the CG-R4-02 distinction). `smoke-test-v41.js` +
 `smoke-test-v41.log`: 77/77 (68 + 9 CG-R4-03 assertions).
 
 ## Served-page URL → SHA-256 mapping (current deployment)
-Deployed revisions: Geaex 361c1428dda3f4b82864c887733cada1186ec331
+Deployed revisions (pages): Geaex 361c1428dda3f4b82864c887733cada1186ec331
 (Actions run 50670066478 SUCCESS), Shop
 9de8ca09a0ba6b9930bd3b904020b24bec2b6956 (run 50670085095 SUCCESS).
+Validator-only follow-up pushes: Geaex 5f37a61b, Shop b9cdd79a.
 Every served body below was fetched Dec 20, 2026 and is
 byte-identical to the corresponding file in `site-trees/`.
 
@@ -103,7 +106,7 @@ f2d965580744ee9ee893f4f5de6017da9d55a5850b86fc4c47dc138db7b8bcb4   repro/round1/
 eba77c769de44a9aba2afa0c1d41ccf5701bbbbda6996011357e0f275a9d4e2d   repro/round1/fixtures/original-shop/Docs/Index.html
 eba77c769de44a9aba2afa0c1d41ccf5701bbbbda6996011357e0f275a9d4e2d   repro/round1/fixtures/original-shop/Index.html
 fd221c646cae99eb6dc15eff60755e8c8d7b32df24743da920bf1cce6f4cc5f3   repro/round4/fixtures/run_fixtures.py
-c587b70d53b69f66126457b3f2601785e042d07d4c8204aae748e80c825ee678   repro/round4/validator/validate.py
+f403e713b2b116342198820c697f492fe467e0eb822157cd331ff63c05235c69   repro/round4/validator/validate.py
 e05cee573fed1ce8c74a584b665cb9e374713fea504d3d6d5012ad3e0c575ed6   run_fixtures-v4.py
 fd221c646cae99eb6dc15eff60755e8c8d7b32df24743da920bf1cce6f4cc5f3   run_fixtures-v41.py
 d93a92eb5bbc63e153debaac28c045264046f508215856579a4624d9b181a180   site-trees/geaex/.github/workflows/pages.yml
@@ -117,21 +120,21 @@ ce32406e124bd0d0868149743c1773a2ccda2310d056cd3a8e70ab634fc6d4a8   site-trees/ge
 49efe4299206791456162e94e26ebcbcf376b47c7be4c8b5edd21a7a26ca5a59   site-trees/geaex/public/index.html
 58f2ac91d16341d9b52140d5b35ad933ab8340d849a325baf631ac9ac0f257b0   site-trees/geaex/public/shop/index.html
 9f8f2a9fb4049d9b545bb655278b58dc05ef26433058d037ddd42ee293ded951   site-trees/geaex/public/status.json
-c587b70d53b69f66126457b3f2601785e042d07d4c8204aae748e80c825ee678   site-trees/geaex/tools/validate.py
+f403e713b2b116342198820c697f492fe467e0eb822157cd331ff63c05235c69   site-trees/geaex/tools/validate.py
 03555380fd16e5adef48c80fb8f719aad7957cf5aa29f93cde36cd259df5b44a   site-trees/shop/.github/workflows/pages.yml
 34f1632c81450d07f82cca9d41a7c315e253f8326dce7676bb85def9aa8bcc71   site-trees/shop/public/404.html
 c15daecb659e6d1fcbd66a6b7f7d3ee9effca36ef995cafbe80d85ab6b2ad515   site-trees/shop/public/assets/design.css
 70d5beccc79d4f89a30eb7bb2a1d8bc4f9d3b709bacb85d7658fae3521d2ad72   site-trees/shop/public/index.html
-c587b70d53b69f66126457b3f2601785e042d07d4c8204aae748e80c825ee678   site-trees/shop/tools/validate.py
+f403e713b2b116342198820c697f492fe467e0eb822157cd331ff63c05235c69   site-trees/shop/tools/validate.py
 669337cde82183495ac0717fedd8cd9e05fdea870c4397e4957f6e06968d1838   smoke-test-v4.js
 95c39188fcb601427474eaba6a49077f3b4348128bb21646f7344c90f6998f58   smoke-test-v4.log
 24c93a91cc70a624a7613852606640fe8096c2008323bbef7ca0f9acf507ce45   smoke-test-v41.js
 5f17d74c68188937990f6afe834572331bc8169dc769a0d1a51f3e563a20fb6d   smoke-test-v41.log
 10946fbba656e6fb6b5b222397f73d38d1250a99fbf614aa6f18e70740757af6   validate-v4.py
-c587b70d53b69f66126457b3f2601785e042d07d4c8204aae748e80c825ee678   validate-v41.py
+f403e713b2b116342198820c697f492fe467e0eb822157cd331ff63c05235c69   validate-v41.py
 fb96088d09ba03123b6577ac37249b19cecdbc76466c714174fe33e262ae2e42   validator-v4-fixtures.log
 a9f0ebc2b04cf64adefd1f8e66424ec8e00971ca874d846bc165767693bed4d7   validator-v4-site-trees.log
 0992f9a5e906a08ac9dd6167b0fc2ec78a19712d4820f7971329576802660c40   validator-v41-fixtures.log
-48dc88ee1584299ac70e8cd89a5c71ab8c8f0406e4aab66d276c7c3d823dc66f   validator-v41-site-trees.log
+1939f185e5113669ee6be3fe37f8169d01baffd0da95c6bd0c36f09fd84bd46e   validator-v41-site-trees.log
 ```
 (README.md itself is excluded from the inventory.)
