@@ -1,7 +1,7 @@
 # GEAEXSMP — Round 4 Validator Evidence Archive (v2: CG-R43 round, validators v4.4 + v4.5)
 Archive of the complete evidence directory
 `evidence/round4-validator/` from calvinjohnssr/geaexsmp-chatgpt-research
-at commit 8ff5a31de844df275c2c69144d009e2820356623, Dec 20, 2026.
+at commit c53adc6bf829003bf1a92b32263a9e8c76ff2859, Dec 20, 2026.
 Stored OUTSIDE the evidence directory, so it is not part of the
 directory's internal inventory (CG-R41-01 reconciliation covers
 the directory only). The v1 archive (evidence-round4-validator.zip,
@@ -9,15 +9,15 @@ the directory only). The v1 archive (evidence-round4-validator.zip,
 e35a9444a641ee3ee2627) is retained unchanged alongside this one.
 
 - Archive file: evidence-round4-validator-v2.zip
-- Archive byte length: 418146
-- Archive SHA-256: cb8b557e6954e8fe3d0e259447778e8e22298867a72626746a48323892a86565
-- Files inside: 113 (paths prefixed round4-validator/)
+- Archive byte length: 420795
+- Archive SHA-256: 50760b7665ead7b3e240d9267be73cbbb3b2c5c62cf0ff37ab1fb530b4ad46ae
+- Files inside: 115 (paths prefixed round4-validator/)
 
 ## Internal manifest (path, size bytes, SHA-256)
 
 - round4-validator/CG-R43-DISPOSITIONS.md | 16133 | 1587c065e614544749b5fb6053b94fc7fed6ab6d664f16f38ff7946ade61b7cd
 - round4-validator/CORRECTION-REPORT.md | 9863 | 5202d4254527592bdcfc17567615199b8a64b47f396bb71b20824edd59d68f61
-- round4-validator/README.md | 21128 | a71ca8e74eebaf77d44b8295188dcd9a399cdbfa3ec9ab818798b560071e70e7
+- round4-validator/README.md | 21349 | e51cc08cc279c2fdbc850820fb379e24654686519cd4b2b8c99d62df509424d5
 - round4-validator/inventory_check.py | 2711 | cd009fbaf83a1a26134112f37a250269a888a57ea87022e98f80798b11c220f4
 - round4-validator/repro/round1/corrections/new-geaex/.github/workflows/pages.yml | 1174 | d93a92eb5bbc63e153debaac28c045264046f508215856579a4624d9b181a180
 - round4-validator/repro/round1/corrections/new-geaex/README.md | 984 | f0386f25fb0fffc63e841b3be80d7f2b664a0e8b60532a975d15d0d9b12f4472
@@ -68,6 +68,7 @@ e35a9444a641ee3ee2627) is retained unchanged alongside this one.
 - round4-validator/run_fixtures_r41.py | 8733 | 4c2f056554d1e232ecba827ce670e0c9202c7d2b1802d894ae545daec39fcd89
 - round4-validator/run_fixtures_r43.py | 8961 | db783c5f34ac28e83fa037d46436aa6b76a26140012d3c94e9b4f232d8af68bc
 - round4-validator/run_fixtures_r45.py | 7707 | 6ef1fd8a9ae4ad5346f0b20995301aee5c4435353ea0362a9b14f38dee18a621
+- round4-validator/site-trees/geaex/.github/workflows/pages.yml | 1174 | d93a92eb5bbc63e153debaac28c045264046f508215856579a4624d9b181a180
 - round4-validator/site-trees/geaex/README.md | 984 | f0386f25fb0fffc63e841b3be80d7f2b664a0e8b60532a975d15d0d9b12f4472
 - round4-validator/site-trees/geaex/public/404.html | 1266 | 35b25f7572b70b37d68ec4a09c971969eaa14d06a00a949b7d52c5b892423dc7
 - round4-validator/site-trees/geaex/public/app/index.html | 2386 | 891073e48d46675efc18b1a5b31ebb88350e91e7adc0877b2d156a5cf114ee59
@@ -83,6 +84,7 @@ e35a9444a641ee3ee2627) is retained unchanged alongside this one.
 - round4-validator/site-trees/geaex/public/shop/index.html | 10121 | 4cb6985c623242f0d209af81682165971210cb0f2d8c815faacf1e4bd8e18783
 - round4-validator/site-trees/geaex/public/status.json | 237 | 9f8f2a9fb4049d9b545bb655278b58dc05ef26433058d037ddd42ee293ded951
 - round4-validator/site-trees/geaex/tools/validate.py | 71308 | e645f138b6bb8bbafebaf523ca920d23da9d469f155298873daebff5490a7803
+- round4-validator/site-trees/shop/.github/workflows/pages.yml | 1163 | 03555380fd16e5adef48c80fb8f719aad7957cf5aa29f93cde36cd259df5b44a
 - round4-validator/site-trees/shop/Docs/README.md | 218 | 08b1223d9d0804d3f28abdb25b1085554449d96ddefeb386f8ecca8a2512d0bb
 - round4-validator/site-trees/shop/README.md | 1233 | 8e6e235d535dde63e5ee03e0c9d7c7ac0400b249eb7292953bcbc471cc1a9a3f
 - round4-validator/site-trees/shop/public/404.html | 1056 | 103b8411e84cfce65cbb75719cff86f9be0c36299dcde05bfe43870d040e959c
