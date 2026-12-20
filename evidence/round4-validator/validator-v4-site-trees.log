@@ -1,0 +1,59 @@
+Validator v4 (SHA-256 10946fbba656e6fb6b5b222397f73d38d1250a99fbf614aa6f18e70740757af6, fork blob e1f25e28) executed Dec 20, 2026 against the CURRENT (v4.1-deployed) local trees, whose served bytes are verified identical to the deployment. The CG-R4-03 script changes alter no v4 check outcome: v4 reports 25/25 PASS on the unified tree and 25 PASS (with its v4 'scoped PASS' wording) on the link-through tree, consistent with the Round 4 report. The original Round 4 v4 site-tree run was recorded in round4/ROUND4-REPORT.md.
+
+=== Geaex.github.io (unified) ===
+PASS WF-01 deployment workflows found: ['pages.yml']
+PASS WF-02 pins full-SHA, artifact path public/, persist-credentials false, fail-closed validate step before upload
+PASS PUB-01 public/index.html present
+PASS PUB-02 no root index file
+PASS RDM-01 README is a real document
+PASS DOC-01 first line: '<!DOCTYPE html>'
+PASS STS-01 no hardcoded status claim
+PASS EXT-01 no remote scripts; remote styles only from allowed font hosts; local references resolve
+PASS SEC-01 no secret patterns
+PASS PRD-01 no unapproved products in public/
+PASS PRC-01 product prices bound to catalogue; donation denominations separate
+PASS PAY-01 only payment destination in public/ is https://cash.app/$iiGeaex
+PASS PV-02 no 'lifesteal online' in public/
+PASS PV-03 DEVELOPMENT PREVIEW on every public page; no PAYMENTS DISABLED claim
+PASS INV-01 public/ holds only publication assets
+PASS PAY-02 flow pages link $iiGeaex and disclose manual fulfillment, no timeframe, Discord support
+PASS SIM-02 no meta refresh / location.replace in public/
+PASS ART-01 public/ images limited to the approved harvested artwork; all image refs resolve
+PASS TAX-01 no tax amount or rate in public/
+PASS BNC-01 no BNC in visible donations content
+PASS DON-01 approved donations purpose sentence present
+PASS YT-01 no YouTube in public/
+PASS HUB-01 no Hub address, no server port, no raw IP:port in public/
+PASS LNK-01 LinkShare code/storage removed; named only in the /app/ discontinued notice
+PASS LNK-02 home page carries all owner-approved community/official links
+RESULT: PASS
+exit=0
+
+=== Shop (link-through) ===
+PASS WF-01 deployment workflows found: ['pages.yml']
+PASS WF-02 pins full-SHA, artifact path public/, persist-credentials false, fail-closed validate step before upload
+PASS PUB-01 public/index.html present
+PASS PUB-02 no root index file
+PASS RDM-01 README is a real document
+PASS DOC-01 first line: '<!DOCTYPE html>'
+PASS STS-01 no hardcoded status claim
+PASS EXT-01 no remote scripts; remote styles only from allowed font hosts; local references resolve
+PASS SEC-01 no secret patterns
+PASS PRD-01 no unapproved products in public/
+PASS PRC-01 product prices bound to catalogue; donation denominations separate
+PASS PAY-01 only payment destination in public/ is https://cash.app/$iiGeaex
+PASS PV-02 no 'lifesteal online' in public/
+PASS PV-03 DEVELOPMENT PREVIEW on every public page; no PAYMENTS DISABLED claim
+PASS INV-01 public/ holds only publication assets
+PASS PAY-02 flow pages link $iiGeaex and disclose manual fulfillment, no timeframe, Discord support
+PASS SIM-02 no meta refresh / location.replace in public/
+PASS ART-01 public/ images limited to the approved harvested artwork; all image refs resolve
+PASS TAX-01 no tax amount or rate in public/
+PASS BNC-01 no donations page in this tree (check scoped to it)
+PASS DON-01 no donations page in this tree (check scoped to it)
+PASS YT-01 no YouTube in public/
+PASS HUB-01 no Hub address, no server port, no raw IP:port in public/
+PASS LNK-01 LinkShare code/storage removed; named only in the /app/ discontinued notice
+PASS LNK-02 not the unified site tree (check scoped to it)
+RESULT: PASS
+exit=0

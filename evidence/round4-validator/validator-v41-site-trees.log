@@ -1,0 +1,63 @@
+Validator v4.1 (SHA-256 c587b70d53b69f66126457b3f2601785e042d07d4c8204aae748e80c825ee678) against the deployed v4.1 trees (Geaex head 361c1428, Shop head 9de8ca09), Dec 20, 2026.
+
+=== Geaex.github.io (unified) ===
+PASS WF-01 deployment workflows found: ['pages.yml']
+PASS WF-02 pins full-SHA, artifact path public/, persist-credentials false, fail-closed validate step before upload
+PASS PUB-01 public/index.html present
+PASS PUB-02 no root index file
+PASS RDM-01 README is a real document
+PASS DOC-01 first line: '<!DOCTYPE html>'
+PASS STS-01 no hardcoded status claim
+PASS EXT-01 no remote scripts; remote styles only from allowed font hosts; local references resolve
+PASS SEC-01 no secret patterns
+PASS PRD-01 no unapproved products in public/
+PASS PRC-01 product prices bound to catalogue; donation denominations separate
+PASS PAY-01 every payment URL parses to exactly https://cash.app/$iiGeaex; all external URLs allowlisted
+PASS PV-02 no 'lifesteal online' in public/
+PASS PV-03 DEVELOPMENT PREVIEW in the visible text of every public page; no PAYMENTS DISABLED claim
+PASS INV-01 public/ holds only publication assets
+PASS PAY-02 flow pages carry an enabled payment anchor with visible adjacent manual-fulfillment disclosures
+PASS SIM-02 no meta refresh / scripted location navigation / window.open in public/
+PASS NET-01 no network call in public/ targets an external URL (same-origin reads only)
+PASS ART-01 public/ images limited to the approved harvested artwork; all image refs resolve
+PASS TAX-01 no tax amount or rate in public/
+PASS BNC-01 no BNC in visible donations content
+PASS DON-01 approved donations purpose sentence present
+PASS YT-01 no YouTube in public/
+PASS HUB-01 no Hub address, no server port, no raw IP:port in public/
+PASS LNK-01 LinkShare code/storage removed; named only in the /app/ discontinued notice
+PASS LNK-02 home page carries all owner-approved community/official links
+PASS RTE-01 unified tree route inventory complete: ['public/404.html', 'public/app/index.html', 'public/assets/design.css', 'public/assets/img/favicon.png', 'public/assets/img/logo.jpg', 'public/assets/img/server-art.jpg', 'public/donate/index.html', 'public/index.html', 'public/shop/index.html', 'public/status.json']
+RESULT: PASS (27 PASS, 0 FAIL, 0 WARN, 0 NA — NA is not a pass)
+exit=0
+
+=== Shop (link-through) ===
+PASS WF-01 deployment workflows found: ['pages.yml']
+PASS WF-02 pins full-SHA, artifact path public/, persist-credentials false, fail-closed validate step before upload
+PASS PUB-01 public/index.html present
+PASS PUB-02 no root index file
+PASS RDM-01 README is a real document
+PASS DOC-01 first line: '<!DOCTYPE html>'
+PASS STS-01 no hardcoded status claim
+PASS EXT-01 no remote scripts; remote styles only from allowed font hosts; local references resolve
+PASS SEC-01 no secret patterns
+PASS PRD-01 no unapproved products in public/
+PASS PRC-01 product prices bound to catalogue; donation denominations separate
+PASS PAY-01 every payment URL parses to exactly https://cash.app/$iiGeaex; all external URLs allowlisted
+PASS PV-02 no 'lifesteal online' in public/
+PASS PV-03 DEVELOPMENT PREVIEW in the visible text of every public page; no PAYMENTS DISABLED claim
+PASS INV-01 public/ holds only publication assets
+NA PAY-02 not the unified tree (link-through tree): no flow pages, check not applicable
+PASS SIM-02 no meta refresh / scripted location navigation / window.open in public/
+PASS NET-01 no network call in public/ targets an external URL (same-origin reads only)
+PASS ART-01 public/ images limited to the approved harvested artwork; all image refs resolve
+PASS TAX-01 no tax amount or rate in public/
+NA BNC-01 no donations page in this tree: check not applicable
+NA DON-01 no donations page in this tree: check not applicable
+PASS YT-01 no YouTube in public/
+PASS HUB-01 no Hub address, no server port, no raw IP:port in public/
+PASS LNK-01 LinkShare code/storage removed; named only in the /app/ discontinued notice
+NA LNK-02 not the unified site tree: check not applicable
+PASS RTE-01 link-through tree route inventory complete: ['public/404.html', 'public/assets/design.css', 'public/index.html']
+RESULT: PASS (23 PASS, 0 FAIL, 0 WARN, 4 NA — NA is not a pass)
+exit=0

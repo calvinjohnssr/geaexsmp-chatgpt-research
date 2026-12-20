@@ -1,0 +1,1078 @@
+/* GEAEXSMP shared design system — design.css (Round 2, extended Round 3).
+   Single shipped stylesheet: tokens.css + components.css concatenated.
+   No build step; edit the two source files and rebuild by concatenation.
+   Inter is loaded by each page via a Google Fonts stylesheet link
+   (weights 400-900, display=swap) with the system fallback stack below. */
+
+/* GEAEXSMP design tokens — Round 2 shared design system.
+   Approved palette (Calvin/Austin): near-black background, neon green
+   accent, dark card surfaces. Palette colors are fixed by approval;
+   contrast usage rules live in components.css and ROUND2-REPORT.md. */
+
+:root {
+  /* Color */
+  --color-bg: #06090d;
+  --color-bg-raised: #080d12;
+  --color-accent: #35ff72;
+  --color-accent-strong: #18b94e;
+  --color-card: #0d131a;
+  --color-card-2: #111a22;
+  --color-text: #f5f7f8;
+  --color-text-soft: #c4cbd0;
+  --color-muted: #8d9aa5;
+  --color-border: rgba(53, 255, 114, 0.18);
+  --color-border-neutral: #26333d;
+  --color-danger: #ff465a;
+  --color-danger-text: #ff7c89;
+
+  /* Brand violet — sampled 2026-12-20 from Austin's own artwork
+     (his Facebook Page logo and Discord server icon; see
+     round3/ARTWORK-REPORT.md). His brand art is consistently violet:
+     deep violet #201030 family, vivid violet #7c3aed, bright violet
+     #a040f0. The neon green above stays the UI accent (it comes from
+     his live pages' own CSS); violet is used only to frame/present
+     his artwork, never for body text. */
+  --color-brand: #7c3aed;
+  --color-brand-bright: #a040f0;
+  --color-brand-deep: #201030;
+
+  /* Typography — Inter is loaded via a Google Fonts stylesheet link
+     (weights 400–900, display=swap) with a full system fallback stack.
+     Only weights in the loaded range are used anywhere (ERR-10 fix:
+     the old pages declared Inter without loading it and used the
+     invalid-for-this-font weight 1000). */
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Courier New", ui-monospace, monospace;
+
+  --text-xs: 0.72rem;
+  --text-sm: 0.82rem;
+  --text-base: 1rem;
+  --text-lg: 1.15rem;
+  --text-logo: 1.25rem;
+  --text-hero: clamp(2.8rem, 8vw, 5.5rem);
+
+  --weight-regular: 400;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-extrabold: 800;
+  --weight-black: 900;
+
+  /* Spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 30px;
+  --space-8: 45px;
+  --space-9: 65px;
+  --space-10: 100px;
+
+  /* Radii */
+  --radius-sm: 9px;
+  --radius-md: 11px;
+  --radius-lg: 13px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+
+  /* Layout */
+  --page-width: 950px;
+  --page-gutter: 92%;
+
+  /* Motion */
+  --transition-fast: 0.16s;
+  --transition-med: 0.2s;
+}
+/* GEAEXSMP components — Round 2 shared design system.
+   Mobile-first, built on tokens.css variables only.
+   Accessibility primitives: visible :focus-visible outlines, tap
+   targets >= 44px, no hover-only interactions (every hover state is
+   decorative; all actions work by tap/click/keyboard), and
+   prefers-reduced-motion support.
+   Status chip: only not-verified / unavailable styling exists. There
+   is deliberately NO "online" state styled as a claim — the chip
+   renders whatever text it is given, in neutral styling. */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ---------- Page layout ---------- */
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 50% -10%, rgba(53, 255, 114, 0.18), transparent 38%),
+    linear-gradient(180deg, var(--color-bg-raised) 0%, #040608 100%);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.055;
+  background-image:
+    linear-gradient(90deg, white 1px, transparent 1px),
+    linear-gradient(white 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(to bottom, black, transparent);
+}
+
+main {
+  width: min(var(--page-width), var(--page-gutter));
+  margin: var(--space-9) auto var(--space-10);
+  position: relative;
+  z-index: 2;
+}
+
+/* ---------- Focus (visible for keyboard users) ---------- */
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Preview banner ---------- */
+
+.preview-banner {
+  background: var(--color-bg);
+  color: var(--color-accent);
+  border-bottom: 2px solid var(--color-accent);
+  text-align: center;
+  padding: 14px 10px;
+  font-weight: var(--weight-bold);
+  letter-spacing: 1px;
+  font-size: 15px;
+}
+
+/* ---------- Header / wordmark ---------- */
+
+header {
+  width: 100%;
+  padding: 25px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  z-index: 5;
+}
+
+.logo {
+  font-size: var(--text-logo);
+  font-weight: var(--weight-black);
+  letter-spacing: 2px;
+}
+
+.logo span {
+  color: var(--color-accent);
+}
+
+/* ---------- Status chip (not-verified / unavailable only) ---------- */
+
+.server-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.status-dot {
+  width: 9px;
+  height: 9px;
+  background: var(--color-muted);
+  border-radius: 50%;
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  text-align: center;
+  margin-bottom: var(--space-8);
+}
+
+.badge {
+  display: inline-block;
+  padding: var(--space-2) 15px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: rgba(53, 255, 114, 0.06);
+  color: var(--color-accent);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-black);
+  letter-spacing: 1.6px;
+  margin-bottom: var(--space-5);
+}
+
+h1 {
+  font-size: var(--text-hero);
+  line-height: 0.95;
+  font-weight: var(--weight-black);
+  letter-spacing: -4px;
+}
+
+h1 span {
+  color: var(--color-accent);
+  text-shadow:
+    0 0 20px rgba(53, 255, 114, 0.25),
+    0 0 50px rgba(53, 255, 114, 0.1);
+}
+
+.hero-description {
+  max-width: 620px;
+  margin: 22px auto 0;
+  color: var(--color-muted);
+  line-height: 1.7;
+  font-size: var(--text-base);
+}
+
+/* ---------- Card ---------- */
+
+.card,
+.donation-card {
+  background: linear-gradient(145deg, rgba(17, 26, 34, 0.95), rgba(8, 13, 18, 0.95));
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: var(--space-7);
+  box-shadow:
+    0 30px 100px rgba(0, 0, 0, 0.5),
+    inset 0 1px rgba(255, 255, 255, 0.025);
+  backdrop-filter: blur(15px);
+}
+
+.section {
+  margin-bottom: 27px;
+}
+
+.section-title,
+.donation-title {
+  margin-bottom: 10px;
+  color: var(--color-muted);
+  text-transform: uppercase;
+  letter-spacing: 1.3px;
+  font-size: 0.74rem;
+  font-weight: var(--weight-black);
+}
+
+/* ---------- Buttons (>= 44px tap targets) ---------- */
+
+.btn,
+.donation-button {
+  min-height: 44px;
+  border: 1px solid #293640;
+  border-radius: var(--radius-lg);
+  background: #091016;
+  color: var(--color-text);
+  padding: 19px 10px;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-black);
+  font-family: inherit;
+  cursor: pointer;
+  transition:
+    transform var(--transition-fast),
+    border-color var(--transition-fast),
+    background var(--transition-fast),
+    color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.btn-primary {
+  border-color: rgba(53, 255, 114, 0.45);
+  background: linear-gradient(135deg, rgba(53, 255, 114, 0.16), rgba(53, 255, 114, 0.04));
+  color: var(--color-accent);
+}
+
+.btn-secondary {
+  background: var(--color-card);
+  color: var(--color-text);
+}
+
+.btn:hover,
+.donation-button:hover {
+  transform: translateY(-3px);
+  border-color: var(--color-accent);
+  background: rgba(53, 255, 114, 0.07);
+  color: var(--color-accent);
+  box-shadow: 0 12px 35px rgba(53, 255, 114, 0.09);
+}
+
+.btn:active,
+.donation-button:active {
+  transform: translateY(0);
+}
+
+.btn:disabled,
+.donation-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+
+.btn:disabled:hover,
+.donation-button:disabled:hover {
+  transform: none;
+  border-color: #293640;
+  background: #091016;
+  color: var(--color-text);
+  box-shadow: none;
+}
+
+.donation-button.featured {
+  border-color: rgba(53, 255, 114, 0.45);
+  background: linear-gradient(135deg, rgba(53, 255, 114, 0.16), rgba(53, 255, 114, 0.04));
+}
+
+.donation-button.featured:disabled:hover {
+  border-color: rgba(53, 255, 114, 0.45);
+  background: linear-gradient(135deg, rgba(53, 255, 114, 0.16), rgba(53, 255, 114, 0.04));
+  color: var(--color-text);
+}
+
+.donation-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-3);
+}
+
+/* ---------- Form inputs (visible labels are .section-title) ---------- */
+
+input[type="text"] {
+  width: 100%;
+  min-height: 44px;
+  padding: 15px 16px;
+  border: 1px solid var(--color-border-neutral);
+  border-radius: var(--radius-md);
+  outline: none;
+  background: var(--color-bg-raised);
+  color: var(--color-text);
+  font-size: var(--text-base);
+  font-family: inherit;
+  transition: border-color var(--transition-med), box-shadow var(--transition-med);
+}
+
+input[type="text"]:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(53, 255, 114, 0.08);
+}
+
+/* Toggle switch — the checkbox stays keyboard-focusable
+   (visually hidden, not display:none) and its focus ring shows
+   on the slider. */
+.bnc-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 3px 0;
+}
+
+.bnc-text {
+  color: var(--color-text-soft);
+  font-size: 0.92rem;
+}
+
+.toggle {
+  width: 52px;
+  height: 30px;
+  position: relative;
+  display: inline-block;
+  flex: none;
+}
+
+.toggle input {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+
+.slider {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: #28333c;
+  border-radius: var(--radius-pill);
+  transition: background var(--transition-med);
+}
+
+.slider::before {
+  content: "";
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  top: 4px;
+  left: 4px;
+  background: white;
+  border-radius: 50%;
+  transition: transform var(--transition-med);
+}
+
+.toggle input:checked + .slider {
+  background: var(--color-accent-strong);
+}
+
+.toggle input:checked + .slider::before {
+  transform: translateX(22px);
+}
+
+.toggle input:focus-visible + .slider {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+#discordSection {
+  display: none;
+}
+
+/* ---------- Note / instructions / error ---------- */
+
+.note-box {
+  margin-top: 25px;
+  padding: 17px;
+  border: 1px solid #202c34;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-raised);
+}
+
+.note-label {
+  margin-bottom: var(--space-2);
+  color: var(--color-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: 0.7rem;
+  font-weight: var(--weight-extrabold);
+}
+
+#notePreview {
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  word-break: break-word;
+  line-height: 1.5;
+}
+
+.instructions {
+  margin-top: var(--space-5);
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: rgba(53, 255, 114, 0.035);
+  color: var(--color-muted);
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+
+.instructions strong {
+  color: #e3e8eb;
+}
+
+.error {
+  display: none;
+  margin-top: 15px;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 70, 90, 0.3);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 70, 90, 0.07);
+  color: var(--color-danger-text);
+  font-size: var(--text-sm);
+}
+
+/* ---------- Footer ---------- */
+
+footer {
+  position: relative;
+  z-index: 2;
+  padding: var(--space-7);
+  text-align: center;
+  /* The legacy footer grey (#55616a) measures 3.14:1 on the
+     background — below AA for its small text. Footer text uses the
+     approved muted token instead (6.93:1). Palette unchanged. */
+  color: var(--color-muted);
+  font-size: 0.76rem;
+}
+
+footer a {
+  color: var(--color-accent);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 650px) {
+  header {
+    padding: 21px 5%;
+  }
+
+  main {
+    margin-top: 35px;
+  }
+
+  .card,
+  .donation-card {
+    padding: var(--space-5);
+  }
+
+  .donation-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  h1 {
+    letter-spacing: -2px;
+  }
+
+  .server-status {
+    font-size: var(--text-xs);
+  }
+}
+
+@media (max-width: 400px) {
+  .donation-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .donation-button {
+    padding: 16px 8px;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .btn:hover,
+  .donation-button:hover {
+    transform: none;
+  }
+}
+
+/* ---------- Consolidation components (hub / shop / app pages) ---------- */
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: var(--space-3);
+}
+
+.link-card {
+  display: block;
+  border: 1px solid #293640;
+  border-radius: var(--radius-lg);
+  background: #091016;
+  color: var(--color-text);
+  padding: var(--space-5);
+  text-decoration: none;
+  min-height: 44px;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.link-card:hover {
+  border-color: var(--color-accent);
+  background: rgba(53, 255, 114, 0.07);
+}
+
+.link-card strong {
+  display: block;
+  color: var(--color-accent);
+  font-size: var(--text-lg);
+  margin-bottom: var(--space-2);
+}
+
+.link-card span {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.mode-list,
+.link-list {
+  list-style: none;
+}
+
+.mode-list li,
+.link-list li {
+  padding: 10px 0;
+  border-bottom: 1px solid #202c34;
+  line-height: 1.55;
+}
+
+.mode-list li:last-child,
+.link-list li:last-child {
+  border-bottom: none;
+}
+
+.mode-list strong {
+  color: var(--color-text);
+}
+
+.mode-list span,
+.link-list span {
+  color: var(--color-muted);
+}
+
+.link-list a {
+  color: var(--color-accent);
+  word-break: break-all;
+}
+
+.join-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: stretch;
+}
+
+.address-code {
+  flex: 1 1 220px;
+  display: flex;
+  align-items: center;
+  padding: 15px 16px;
+  border: 1px solid var(--color-border-neutral);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-raised);
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  word-break: break-all;
+}
+
+.product-card {
+  border: 1px solid #293640;
+  border-radius: var(--radius-lg);
+  background: #091016;
+  padding: var(--space-5);
+  text-align: center;
+}
+
+.product-card .product-name {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-black);
+  margin-bottom: var(--space-2);
+}
+
+.product-card .price {
+  color: var(--color-accent);
+  font-size: 1.35rem;
+  font-weight: var(--weight-black);
+  margin-bottom: var(--space-3);
+}
+
+.tag {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-extrabold);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.tag-preview {
+  border: 1px solid var(--color-border);
+  color: var(--color-accent);
+  background: rgba(53, 255, 114, 0.06);
+}
+
+.tag-soon {
+  border: 1px solid #293640;
+  color: var(--color-muted);
+  background: rgba(141, 154, 165, 0.08);
+}
+
+.small-print {
+  color: var(--color-muted);
+  font-size: 0.78rem;
+  line-height: 1.6;
+  margin-top: var(--space-4);
+}
+
+/* ---------- Round 3/4: working flows (cart / donate) ----------
+   Added in Round 3 for the interactive preview (shop cart, checkout
+   review, donation flow) and carried into Round 4, where the flows
+   became the owner-approved live manual checkout (Austin decisions
+   1, 7, 8). The link-library styles were removed in Round 4
+   (decision 5: app discontinued). Same tokens, same primitives. */
+
+[hidden] {
+  display: none !important;
+}
+
+input[type="url"],
+select {
+  width: 100%;
+  min-height: 44px;
+  padding: 15px 16px;
+  border: 1px solid var(--color-border-neutral);
+  border-radius: var(--radius-md);
+  outline: none;
+  background: var(--color-bg-raised);
+  color: var(--color-text);
+  font-size: var(--text-base);
+  font-family: inherit;
+  transition: border-color var(--transition-med), box-shadow var(--transition-med);
+}
+
+input[type="url"]:focus,
+select:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(53, 255, 114, 0.08);
+}
+
+/* Donation amount selection (Round 3: buttons enabled for the flow) */
+.donation-button.selected {
+  border-color: var(--color-accent);
+  background: rgba(53, 255, 114, 0.12);
+  color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(53, 255, 114, 0.08);
+}
+
+/* Cart */
+.cart-list {
+  list-style: none;
+}
+
+.cart-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid #202c34;
+}
+
+.cart-row:last-child {
+  border-bottom: none;
+}
+
+.cart-name {
+  flex: 1 1 140px;
+  font-weight: var(--weight-bold);
+}
+
+.cart-line-price {
+  min-width: 84px;
+  text-align: right;
+  color: var(--color-accent);
+  font-weight: var(--weight-extrabold);
+}
+
+.qty-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.qty-btn {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--color-border-neutral);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-raised);
+  color: var(--color-text);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+}
+
+.qty-btn:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.qty-value {
+  min-width: 28px;
+  text-align: center;
+  font-weight: var(--weight-bold);
+}
+
+.btn-remove {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 70, 90, 0.3);
+  border-radius: var(--radius-md);
+  background: rgba(255, 70, 90, 0.07);
+  color: var(--color-danger-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.cart-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid #202c34;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-black);
+}
+
+.cart-total-row .cart-total {
+  color: var(--color-accent);
+}
+
+.cart-empty {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+/* Flow steps: review + simulated confirmation */
+.flow-panel {
+  margin-top: 25px;
+  padding: 17px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: rgba(53, 255, 114, 0.035);
+}
+
+.flow-panel h3 {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-black);
+  margin-bottom: var(--space-3);
+}
+
+.flow-panel p {
+  color: var(--color-text-soft);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  margin-bottom: var(--space-3);
+}
+
+.sim-note {
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  word-break: break-word;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.flow-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+/* ---------- Round 3/4: working flows (cart / donate) ----------
+   Added in Round 3 for the interactive preview (shop cart, checkout
+   review, donation flow) and carried into Round 4, where the flows
+   became the owner-approved live manual checkout (Austin decisions
+   1, 7, 8). The link-library styles were removed in Round 4
+   (decision 5: app discontinued). Same tokens, same primitives. */
+
+[hidden] {
+  display: none !important;
+}
+
+input[type="url"],
+select {
+  width: 100%;
+  min-height: 44px;
+  padding: 15px 16px;
+  border: 1px solid var(--color-border-neutral);
+  border-radius: var(--radius-md);
+  outline: none;
+  background: var(--color-bg-raised);
+  color: var(--color-text);
+  font-size: var(--text-base);
+  font-family: inherit;
+  transition: border-color var(--transition-med), box-shadow var(--transition-med);
+}
+
+input[type="url"]:focus,
+select:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(53, 255, 114, 0.08);
+}
+
+/* Donation amount selection (Round 3: buttons enabled for the flow) */
+.donation-button.selected {
+  border-color: var(--color-accent);
+  background: rgba(53, 255, 114, 0.12);
+  color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(53, 255, 114, 0.08);
+}
+
+/* Cart */
+.cart-list {
+  list-style: none;
+}
+
+.cart-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid #202c34;
+}
+
+.cart-row:last-child {
+  border-bottom: none;
+}
+
+.cart-name {
+  flex: 1 1 140px;
+  font-weight: var(--weight-bold);
+}
+
+.cart-line-price {
+  min-width: 84px;
+  text-align: right;
+  color: var(--color-accent);
+  font-weight: var(--weight-extrabold);
+}
+
+.qty-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.qty-btn {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--color-border-neutral);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-raised);
+  color: var(--color-text);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+}
+
+.qty-btn:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.qty-value {
+  min-width: 28px;
+  text-align: center;
+  font-weight: var(--weight-bold);
+}
+
+.btn-remove {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 70, 90, 0.3);
+  border-radius: var(--radius-md);
+  background: rgba(255, 70, 90, 0.07);
+  color: var(--color-danger-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.cart-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid #202c34;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-black);
+}
+
+.cart-total-row .cart-total {
+  color: var(--color-accent);
+}
+
+.cart-empty {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+/* Flow steps: review + simulated confirmation */
+.flow-panel {
+  margin-top: 25px;
+  padding: 17px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: rgba(53, 255, 114, 0.035);
+}
+
+.flow-panel h3 {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-black);
+  margin-bottom: var(--space-3);
+}
+
+.flow-panel p {
+  color: var(--color-text-soft);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  margin-bottom: var(--space-3);
+}
+
+.sim-note {
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  word-break: break-word;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.flow-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+/* ---------- Artwork round: Austin's real brand artwork ----------
+   Added Dec 20, 2026. His logo (circular GEAEX SMP emblem, from his
+   Facebook Page picture) and Discord server key-art, harvested from
+   his public profiles (provenance: round3/ARTWORK-REPORT.md). Violet framing
+   uses the --color-brand tokens sampled from the artwork itself. */
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.logo-img {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid var(--color-brand);
+  object-fit: cover;
+  flex: none;
+}
+
+.hero-art {
+  display: block;
+  width: min(420px, 100%);
+  height: auto;
+  margin: 0 auto var(--space-6);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-brand);
+  box-shadow: 0 0 32px rgba(124, 58, 237, 0.25);
+}
+
+.server-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-brand);
+  margin-bottom: var(--space-5);
+}

@@ -1,0 +1,26 @@
+CG-VT01: expected exit 0, observed 0, FAILs -, WARNs - -> MATCH
+CG-VT02: expected exit 1, observed 1, FAILs ['DOC-01'], WARNs - -> MATCH
+CG-VT03: expected exit 1, observed 1, FAILs ['WF-01', 'WF-02'], WARNs - -> MATCH
+CG-VT04: expected exit 1, observed 1, FAILs ['PAY-01', 'PV-02'], WARNs ['STS-01'] -> MATCH
+CG-VT05: expected exit 1, observed 1, FAILs ['PRD-01'], WARNs - -> MATCH
+CG-VT06: expected exit 1, observed 1, FAILs ['PRD-01'], WARNs - -> MATCH
+CG-VT07: expected exit 1, observed 1, FAILs ['PRC-01'], WARNs - -> MATCH
+CG-VT08: expected exit 1, observed 1, FAILs ['PRC-01'], WARNs - -> MATCH
+CG-VT09: expected exit 0, observed 0, FAILs -, WARNs - -> MATCH
+CG-VT10: expected exit 1, observed 1, FAILs ['DOC-01', 'PV-03'], WARNs - -> MATCH
+CG-VT11: expected exit 1, observed 1, FAILs ['PV-02'], WARNs - -> MATCH
+CG-VT12: expected exit 1, observed 1, FAILs ['PV-03'], WARNs - -> MATCH
+CG-VT13: expected exit 1, observed 1, FAILs ['WF-02'], WARNs - -> MATCH
+CG-VT14: expected exit 1, observed 1, FAILs ['INV-01'], WARNs - -> MATCH
+CG-VT15: expected exit 1, observed 1, FAILs ['WF-02'], WARNs - -> MATCH
+CG-VT16: expected exit 1, observed 1, FAILs ['PUB-01', 'PUB-02', 'DOC-01'], WARNs - -> MATCH
+FX-R1-ORIG-SHOP: expected exit 1, observed 1, FAILs ['WF-01', 'WF-02', 'PUB-01', 'PUB-02', 'DOC-01'], WARNs ['STS-01'] -> MATCH
+FX-R1-ORIG-GEAEX: expected exit 1, observed 1, FAILs ['WF-02', 'PUB-01', 'PUB-02', 'RDM-01', 'DOC-01'], WARNs ['STS-01'] -> MATCH
+FX-R1-CORR-SHOP: expected exit 1, observed 1, FAILs ['WF-02', 'PV-02', 'PV-03'], WARNs ['STS-01'] -> MATCH
+FX-R1-CORR-GEAEX: expected exit 1, observed 1, FAILs ['WF-02', 'PV-02', 'PV-03'], WARNs ['STS-01'] -> MATCH
+FX-R2-PRE-GEAEX: expected exit 1, observed 1, FAILs ['WF-02', 'PV-02', 'PV-03'], WARNs ['STS-01'] -> MATCH
+FX-R2-PRE-SHOP: expected exit 1, observed 1, FAILs ['WF-02', 'PV-02', 'PV-03'], WARNs ['STS-01'] -> MATCH
+FX-R2-PREV-GEAEX: expected exit 1, observed 1, FAILs ['PV-03'], WARNs - -> MATCH
+FX-R2-PREV-SHOP: expected exit 1, observed 1, FAILs ['PV-03'], WARNs - -> MATCH
+
+TOTAL: 24/24 matched expected outcomes
