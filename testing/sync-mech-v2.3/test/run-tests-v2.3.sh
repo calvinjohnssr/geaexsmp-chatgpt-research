@@ -1,0 +1,1241 @@
+#!/usr/bin/env bash
+# run-tests-v2.3.sh — local proof of the HARDENED preview sync (v2.3).
+#
+# Suites:
+#   BASELINE (B-*)   — the same 13 assertions v1 passed, re-run against
+#                      v2.3. (Scenario (c)'s heartbeat adaptation is
+#                      documented in TEST-REPORT-5, as in REPORT-3.)
+#   MAP-39 (M-*)     — the 26 regression/control assertions of the v2
+#                      suite, re-run against v2.3: every v2 fix must
+#                      still hold. With BASELINE: the 39 mapping.
+#   NEW (N-*)        — the 47 assertions of the v2.1 suite (F-D10..F-D16
+#                      regressions, concurrent-push, rollback), re-run
+#                      against v2.3 with the same IDs and semantics.
+#                      Together B+M+N are the 86 v2.1 assertion
+#                      mappings, preserved.
+#   CHATGPT-17 (C-*) — the 17 exact helper scenarios from ChatGPT's
+#                      independent verification of v2.1 (9 expected
+#                      outcomes, 8 unexpected false-successes), now
+#                      first-class fixtures. The 8 false-successes are
+#                      negative controls: each is reproduced against
+#                      v2.1 where the fixture permits (marked in the
+#                      section) and must FAIL (alarm / refuse) on
+#                      v2.3. They map to F-D17 (C-01..C-05, C-15),
+#                      F-D18 (C-06..C-10, C-14, C-17) and
+#                      F-D19 (C-11..C-13, C-16).
+#   V22 (X-*)        — package-level regressions for the v2.2 changes,
+#                      preserved: F-D10a (server route in the manifest
+#                      + removal aborts), F-D13a (two-host verification,
+#                      one stale host), F-D16 binding (nonexistent /
+#                      mismatched / revoked approval entries), and
+#                      monitoring-failure containment (a failing
+#                      ALARM_CMD never turns an alarm into a pass).
+#   V23 (R-*)        — the 25 regressions for ChatGPT's 11 v2.2
+#                      false-successes (MSG-2026-0024): F-D20 host-set
+#                      binding (R-H1..R-H3 + defect proofs R-H1A..R-H3A
+#                      against v2.2 + positive control R-H4), F-D21
+#                      semantic round 2 (R-S1..R-S4 + proofs
+#                      R-S1A..R-S4A), F-D22 complete verdict stream
+#                      (R-V1/R-V2 + proofs R-V1A/R-V2A), F-D23 registry
+#                      strictness (R-A1..R-A3 + proofs R-A1A..R-A3A).
+#                      Every defect proof reproduces the false-success
+#                      against v2.2 itself before the v2.3 correction
+#                      is asserted.
+#
+# Every assertion has a stable ID; results are written to
+# results-v2.3.tsv and compared against expected-results.json by
+# check-expected.py — the run fails if any assertion is missing or
+# disagrees with the machine-readable expectation.
+#
+# The scripts under test are the exact shipped files:
+# ../sync-v2.3.sh, ../verify-deploy-v2.3.sh,
+# ../check-freshness-v2.3.sh; defect proofs additionally exercise
+# ../../v2.2/ (the R-* proofs), ../../v2.1/ (ChatGPT scenarios),
+# ../../v2/ and v1 (extracted from ../../sync-from-calvin.yml),
+# exactly as the earlier harnesses did.
+# Fixtures are synthetic; everything is local.
+set -uo pipefail
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+V23DIR="$(cd "$HERE/.." && pwd)"
+V22DIR="$(cd "$HERE/../../v2.2" && pwd)"
+V21DIR="$(cd "$HERE/../../v2.1" && pwd)"
+V2DIR="$(cd "$HERE/../../v2" && pwd)"
+V1YAML="$(cd "$HERE/../.." && pwd)/sync-from-calvin.yml"
+WORK="$HERE/work"
+RESULTS="$HERE/results-v2.3.tsv"
+TEST_REF="MSG-2026-0000-TEST"
+export GIT_AUTHOR_NAME="sync-test-v22" GIT_AUTHOR_EMAIL="sync-test-v22@localhost"
+export GIT_COMMITTER_NAME="sync-test-v22" GIT_COMMITTER_EMAIL="sync-test-v22@localhost"
+
+PASS=0; FAIL=0; FAILED_NAMES=""
+: > "$RESULTS"
+verdict() { # verdict <id> <rc> <name>
+  local id="$1" rc="$2" name="$3"
+  if [ "$rc" -eq 0 ]; then
+    echo "PASS: [$id] $name"; PASS=$((PASS+1)); printf '%s\tPASS\n' "$id" >> "$RESULTS"
+  else
+    echo "FAIL: [$id] $name"; FAIL=$((FAIL+1)); FAILED_NAMES="$FAILED_NAMES
+  - [$id] $name"; printf '%s\tFAIL\n' "$id" >> "$RESULTS"
+  fi
+}
+manifest() { (cd "$1" && find . -type f -print0 | sort -z | xargs -0 sha256sum); }
+
+# Extract v1's embedded script exactly as v1's harness did.
+V1SCRIPT="$(mktemp)"
+awk '
+  /# === SYNC SCRIPT BEGIN ===/ { inblock = 1 }
+  inblock { line = $0; sub(/^          /, "", line); print line }
+  /# === SYNC SCRIPT END ===/ { inblock = 0 }
+' "$V1YAML" > "$V1SCRIPT"
+echo "[setup] v1 script extracted: $(wc -l < "$V1SCRIPT") lines, sha256 $(sha256sum "$V1SCRIPT" | cut -d' ' -f1)"
+
+run_v1() { # run_v1 <preview_dir> <source_url>
+  (cd "$1" && SOURCE_URL="$2" SOURCE_BRANCH=main bash "$V1SCRIPT") > "$WORK/last-run.log" 2>&1
+  return $?
+}
+run_v2() { # run_v2 <preview_dir> <source_url> <approved_sha> [deploy_base_url]
+  (cd "$1" && SOURCE_URL="$2" SOURCE_BRANCH=main APPROVED_SHA="$3" DEPLOY_BASE_URL="${4-}" \
+     DEPLOY_POLL_ATTEMPTS="${DEPLOY_POLL_ATTEMPTS:-2}" DEPLOY_POLL_INTERVAL="${DEPLOY_POLL_INTERVAL:-1}" \
+     bash "$V2DIR/sync-v2.sh") > "$WORK/last-run.log" 2>&1
+  return $?
+}
+run_v21() { # run_v21 <preview_dir> <source_url> <approved_sha> [deploy_base_url] [approval_ref]
+  (cd "$1" && SOURCE_URL="$2" SOURCE_BRANCH=main APPROVED_SHA="$3" APPROVAL_REF="${5-$TEST_REF}" \
+     DEPLOY_BASE_URL="${4-}" \
+     DEPLOY_POLL_ATTEMPTS="${DEPLOY_POLL_ATTEMPTS:-2}" DEPLOY_POLL_INTERVAL="${DEPLOY_POLL_INTERVAL:-1}" \
+     bash "$V21DIR/sync-v2.1.sh") > "$WORK/last-run.log" 2>&1
+  return $?
+}
+
+# v2.3's sync verifies APPROVAL_REF against an approvals registry
+# (F-D16 binding). The harness plays the approver: before each run it
+# records an entry for the run's ref + approved SHA, exactly as a repo
+# writer would create it from the ledger record. The X-D16 fixtures
+# override the entry (or skip it) to prove the failure modes.
+APPROVALS_DIR_TEST="$WORK/approvals"
+write_approval_entry() { # write_approval_entry <ref> <sha> <status> <approver>
+  mkdir -p "$APPROVALS_DIR_TEST"
+  {
+    printf 'record: %s\n' "$1"
+    printf 'approved_sha: %s\n' "$2"
+    printf 'approver: %s\n' "$4"
+    printf 'status: %s\n' "$3"
+  } > "$APPROVALS_DIR_TEST/$1.approval"
+}
+run_v23() { # run_v23 <preview_dir> <source_url> <approved_sha> [deploy_base_url] [approval_ref] [deploy_base_urls]
+  local ref="${5-$TEST_REF}"
+  if [ -n "$ref" ] && [ "${V23_SKIP_APPROVAL_ENTRY:-0}" != "1" ]; then
+    write_approval_entry "$ref" "${V23_ENTRY_SHA:-$3}" "${V23_ENTRY_STATUS:-ACTIVE}" "${V23_ENTRY_APPROVER:-sync-test-approver}"
+  fi
+  (cd "$1" && SOURCE_URL="$2" SOURCE_BRANCH=main APPROVED_SHA="$3" APPROVAL_REF="$ref" \
+     APPROVALS_DIR="$APPROVALS_DIR_TEST" \
+     DEPLOY_BASE_URL="${4-}" DEPLOY_BASE_URLS="${6-}" \
+     DEPLOY_POLL_ATTEMPTS="${DEPLOY_POLL_ATTEMPTS:-2}" DEPLOY_POLL_INTERVAL="${DEPLOY_POLL_INTERVAL:-1}" \
+     bash "$V23DIR/sync-v2.3.sh") > "$WORK/last-run.log" 2>&1
+  return $?
+}
+
+make_site_tree() { # make_site_tree <dir> <marker> — full route layout under <dir>/public (15 files, incl. qrcode.js + the /server/ route)
+  local d="$1" m="$2"
+  mkdir -p "$d/public/shop" "$d/public/donate" "$d/public/app" "$d/public/server" "$d/public/assets/img"
+  printf '<html><body>HOME %s</body></html>\n' "$m" > "$d/public/index.html"
+  printf '<html><body>SHOP %s</body></html>\n' "$m" > "$d/public/shop/index.html"
+  printf '<html><body>DONATE %s</body></html>\n' "$m" > "$d/public/donate/index.html"
+  printf '<html><body>APP %s</body></html>\n' "$m" > "$d/public/app/index.html"
+  printf '<html><body>SERVER %s</body></html>\n' "$m" > "$d/public/server/index.html"
+  printf '<html><body>404 %s</body></html>\n' "$m" > "$d/public/404.html"
+  printf '{"marker": "%s"}\n' "$m" > "$d/public/status.json"
+  printf '/* css %s */\n' "$m" > "$d/public/assets/design.css"
+  printf '// home js %s\n' "$m" > "$d/public/assets/home.js"
+  printf '// shop js %s\n' "$m" > "$d/public/assets/shop.js"
+  printf '// donate js %s\n' "$m" > "$d/public/assets/donate.js"
+  printf '// qrcode lib %s\n' "$m" > "$d/public/assets/qrcode.js"
+  printf 'FAKEPNG-%s\n' "$m" > "$d/public/assets/img/favicon.png"
+  printf 'FAKEJPG-LOGO-%s\n' "$m" > "$d/public/assets/img/logo.jpg"
+  printf 'FAKEJPG-ART-%s\n' "$m" > "$d/public/assets/img/server-art.jpg"
+}
+
+# fresh_preview <name>: bare remote + clone seeded with a LAST-GOOD full
+# site in public/ (the state a bad sync must never destroy).
+PV_WORK=""; PV_REMOTE=""
+fresh_preview() {
+  PV_REMOTE="$WORK/$1-remote.git"; PV_WORK="$WORK/$1-work"
+  git init --bare --quiet "$PV_REMOTE"
+  git clone --quiet "$PV_REMOTE" "$PV_WORK" 2>/dev/null
+  (cd "$PV_WORK" && git checkout --quiet -b main \
+    && make_site_tree . "LAST-GOOD" \
+    && printf '# geaexsmp-preview (fixture)\n' > README-preview.md \
+    && git add -A && git commit --quiet -m "last good state" \
+    && git push --quiet -u origin main)
+}
+
+# make_source <name> <marker>: a source repo (non-bare) with the full
+# site in public/; prints its HEAD sha on stdout via $SRC_OUT.
+SRC_OUT=""
+make_source() {
+  local d="$WORK/$1"
+  git init --quiet "$d"
+  (cd "$d" && git checkout --quiet -b main && make_site_tree . "$2" \
+    && printf '# calvin fork fixture\n' > README.md \
+    && git add -A && git commit --quiet -m "source fixture $2")
+  SRC_OUT="$(git -C "$d" rev-parse HEAD)"
+}
+
+rm -rf "$WORK"; mkdir -p "$WORK"
+
+# F-D20: the v2.3 checker binds deployment attestations to a trusted
+# host configuration. The harness-wide default names the single host
+# the mk_record fixtures attest (preview.geaexsmp.net); the R-H
+# fixtures override it per call with their own trusted sets. (The
+# shipped default — the package EXPECTED-HOSTS.txt naming BOTH
+# production hosts — is exercised by R-H4's normalization control
+# only through these fixture configs; see TEST-REPORT-5 §5.)
+TRUSTED_HOSTS_MAIN="$WORK/trusted-hosts-main.txt"
+printf 'https://preview.geaexsmp.net\n' > "$TRUSTED_HOSTS_MAIN"
+export EXPECTED_HOSTS_FILE="$TRUSTED_HOSTS_MAIN"
+
+echo
+echo "=================================================================="
+echo "BASELINE — v1's 13 assertions, re-run against v2.3"
+echo "=================================================================="
+
+git init --quiet "$WORK/calvin-work"
+(cd "$WORK/calvin-work" && git checkout --quiet -b main && make_site_tree . "BASE-V1" \
+  && printf '# calvin fork fixture\n' > README.md \
+  && git add -A && git commit --quiet -m "baseline source v1")
+git clone --bare --quiet "$WORK/calvin-work" "$WORK/calvin.git"
+SRC_SHA_A="$(git -C "$WORK/calvin.git" rev-parse HEAD)"
+
+git init --bare --quiet "$WORK/preview-remote.git"
+git clone --quiet "$WORK/preview-remote.git" "$WORK/preview-work" 2>/dev/null
+(cd "$WORK/preview-work" && git checkout --quiet -b main && mkdir -p public \
+  && printf '<html><body>STALE PREVIEW</body></html>\n' > public/index.html \
+  && printf 'preview-only stale file\n' > public/stale-only.txt \
+  && printf '# geaexsmp-preview (import copy, divergent history)\n' > README-preview.md \
+  && git add -A && git commit --quiet -m "Import copy snapshot (divergent history)" \
+  && git push --quiet -u origin main)
+PV="$WORK/preview-work"
+
+echo "--- (a) first sync ---"
+run_v23 "$PV" "$WORK/calvin.git" "$SRC_SHA_A"; RC=$?
+[ $RC -eq 0 ]; verdict B-A1 $? "baseline(a1) run exits 0"
+diff <(manifest "$WORK/calvin-work/public") <(manifest "$PV/public") > /dev/null
+verdict B-A2 $? "baseline(a2) public/ byte-identical to source tree (sha256 manifest)"
+[ ! -e "$PV/public/stale-only.txt" ]; verdict B-A3 $? "baseline(a3) stale preview-only file removed by wholesale replace"
+
+echo "--- (b) upstream change + deletion propagate ---"
+git clone --quiet "$WORK/calvin.git" "$WORK/calvin-edit"
+(cd "$WORK/calvin-edit" && git checkout --quiet main \
+  && sed -i 's|</body>|<!-- sync-test change b -->\n</body>|' public/index.html \
+  && rm public/status.json && printf 'brand new file\n' > public/brand-new.txt \
+  && git add -A && git commit --quiet -m "test: change index, add brand-new.txt" \
+  && git push --quiet origin main)
+# NOTE: status.json is a REQUIRED asset since v2.1 (F-D10) — deleting it
+# upstream must now ABORT, so scenario (b) deletes an OPTIONAL file
+# instead. The deletion-propagation property is what is asserted; the
+# required-asset deletion case is covered by N-D10*. The source edit
+# above therefore re-adds status.json before pushing:
+(cd "$WORK/calvin-edit" && printf '{"marker": "BASE-V1"}\n' > public/status.json \
+  && git add -A && git commit --quiet -m "test: restore status.json (required asset)" \
+  && git push --quiet origin main)
+SRC_SHA_B="$(git -C "$WORK/calvin.git" rev-parse HEAD)"
+run_v23 "$PV" "$WORK/calvin.git" "$SRC_SHA_B"; RC=$?
+[ $RC -eq 0 ]; verdict B-B1 $? "baseline(b1) run exits 0"
+diff <(manifest "$WORK/calvin-edit/public") <(manifest "$PV/public") > /dev/null
+verdict B-B2 $? "baseline(b2) public/ byte-identical to updated source tree"
+[ -f "$PV/public/brand-new.txt" ]; verdict B-B4 $? "baseline(b4) upstream addition (brand-new.txt) propagated"
+grep -q "sync-test change b" "$PV/public/index.html"; verdict B-B5 $? "baseline(b5) upstream edit present in index.html"
+# (b3) deletion propagation is asserted on an optional file, since
+# status.json is now a required asset whose deletion aborts (F-D10):
+(cd "$WORK/calvin-edit" && rm public/brand-new.txt \
+  && git add -A && git commit --quiet -m "test: delete optional brand-new.txt" \
+  && git push --quiet origin main)
+SRC_SHA_B2="$(git -C "$WORK/calvin.git" rev-parse HEAD)"
+run_v23 "$PV" "$WORK/calvin.git" "$SRC_SHA_B2"; RC=$?
+{ [ $RC -eq 0 ] && [ ! -e "$PV/public/brand-new.txt" ]; }
+verdict B-B3 $? "baseline(b3) upstream deletion of an optional file propagated (status.json deletion now aborts by design — F-D10; see N-D10)"
+
+echo "--- (c) no changes -> no site commit (F-D5 heartbeat adaptation, see report) ---"
+BEFORE="$(git -C "$PV" rev-parse HEAD)"
+BEFORE_MANIFEST="$(manifest "$PV/public")"
+run_v23 "$PV" "$WORK/calvin.git" "$SRC_SHA_B2"; RC=$?
+AFTER="$(git -C "$PV" rev-parse HEAD)"
+[ $RC -eq 0 ]; verdict B-C1 $? "baseline(c1) run exits 0"
+CHANGED_FILES="$(git -C "$PV" diff --name-only "$BEFORE" "$AFTER")"
+{ [ "$BEFORE_MANIFEST" = "$(manifest "$PV/public")" ] \
+  && ! printf '%s\n' "$CHANGED_FILES" | grep -q '^public/'; }
+verdict B-C2 $? "baseline(c2) no commit touches public/ (heartbeat may touch sync-status.json only); public/ manifest identical"
+
+echo "--- (d) broken source tree -> guard trips, nothing committed ---"
+git init --quiet "$WORK/broken-work"
+(cd "$WORK/broken-work" && git checkout --quiet -b main \
+  && printf 'no site here at all\n' > notes.txt \
+  && git add -A && git commit --quiet -m "broken: no public/ tree")
+BROKEN_SHA="$(git -C "$WORK/broken-work" rev-parse HEAD)"
+BEFORE="$(git -C "$PV" rev-parse HEAD)"
+BEFORE_MANIFEST="$(manifest "$PV/public")"
+run_v23 "$PV" "$WORK/broken-work" "$BROKEN_SHA"; RC=$?
+AFTER="$(git -C "$PV" rev-parse HEAD)"
+[ $RC -ne 0 ]; verdict B-D1 $? "baseline(d1) run fails loudly (non-zero exit)"
+[ "$BEFORE" = "$AFTER" ]; verdict B-D2 $? "baseline(d2) HEAD unchanged — nothing committed (aborted runs write no heartbeat)"
+[ "$BEFORE_MANIFEST" = "$(manifest "$PV/public")" ]; verdict B-D3 $? "baseline(d3) public/ untouched by the failed run"
+
+echo
+echo "=================================================================="
+echo "MAP-39 — v2's 26 regression/control assertions, re-run against v2.3"
+echo "=================================================================="
+
+echo "--- M-D1 (HIGH): ambiguous root — root index.html + public/ tree ---"
+make_source src-d1 "REAL-SITE"
+(cd "$WORK/src-d1" && printf '<html><body>WRONG ROOT HOMEPAGE</body></html>\n' > index.html \
+  && git add -A && git commit --quiet -m "ambiguous root fixture")
+D1_SHA="$(git -C "$WORK/src-d1" rev-parse HEAD)"
+fresh_preview d1-v1
+run_v1 "$PV_WORK" "$WORK/src-d1"; RC=$?
+{ [ $RC -eq 0 ] && grep -q "WRONG ROOT HOMEPAGE" "$PV_WORK/public/index.html"; }
+verdict M-D1A $? "M-D1 v1 exhibits defect: exit 0 and the WRONG root homepage was published"
+fresh_preview d1-v21
+HB="$(git -C "$PV_WORK" rev-parse HEAD)"; HM="$(manifest "$PV_WORK/public")"
+run_v23 "$PV_WORK" "$WORK/src-d1" "$D1_SHA"; RC=$?
+[ $RC -ne 0 ]; verdict M-D1B $? "M-D1 v2.3 aborts on ambiguous root (F-D1 fix carried)"
+{ [ "$HB" = "$(git -C "$PV_WORK" rev-parse HEAD)" ] && [ "$HM" = "$(manifest "$PV_WORK/public")" ]; }
+verdict M-D1C $? "M-D1 v2.3 leaves target HEAD + public/ untouched"
+
+echo "--- M-D2 (HIGH): incomplete tree — homepage only ---"
+git init --quiet "$WORK/src-d2"
+(cd "$WORK/src-d2" && git checkout --quiet -b main && mkdir -p public \
+  && printf '<html><body>ONLY HOMEPAGE</body></html>\n' > public/index.html \
+  && git add -A && git commit --quiet -m "incomplete tree fixture")
+D2_SHA="$(git -C "$WORK/src-d2" rev-parse HEAD)"
+fresh_preview d2-v1
+run_v1 "$PV_WORK" "$WORK/src-d2"; RC=$?
+{ [ $RC -eq 0 ] && [ ! -e "$PV_WORK/public/shop/index.html" ]; }
+verdict M-D2A $? "M-D2 v1 exhibits defect: exit 0 and /shop/ was DELETED from the preview"
+fresh_preview d2-v21
+HB="$(git -C "$PV_WORK" rev-parse HEAD)"; HM="$(manifest "$PV_WORK/public")"
+run_v23 "$PV_WORK" "$WORK/src-d2" "$D2_SHA"; RC=$?
+[ $RC -ne 0 ]; verdict M-D2B $? "M-D2 v2.3 aborts on missing mandatory routes (F-D2 fix carried)"
+{ [ "$HB" = "$(git -C "$PV_WORK" rev-parse HEAD)" ] && [ "$HM" = "$(manifest "$PV_WORK/public")" ]; }
+verdict M-D2C $? "M-D2 v2.3 leaves target HEAD + public/ untouched (last good preserved)"
+
+echo "--- M-D3 (HIGH): export-ignore silently omits a tracked file ---"
+make_source src-d3 "D3"
+(cd "$WORK/src-d3" && printf 'this file is required\n' > public/required.txt \
+  && printf 'required.txt export-ignore\n' > .gitattributes \
+  && git add -A && git commit --quiet -m "export-ignore fixture")
+D3_SHA="$(git -C "$WORK/src-d3" rev-parse HEAD)"
+fresh_preview d3-v1
+run_v1 "$PV_WORK" "$WORK/src-d3"; RC=$?
+{ [ $RC -eq 0 ] && [ ! -e "$PV_WORK/public/required.txt" ]; }
+verdict M-D3A $? "M-D3 v1 exhibits defect: exit 0 but required.txt silently omitted by git archive"
+fresh_preview d3-v21
+run_v23 "$PV_WORK" "$WORK/src-d3" "$D3_SHA"; RC=$?
+{ [ $RC -eq 0 ] && [ -f "$PV_WORK/public/required.txt" ] \
+  && grep -q "this file is required" "$PV_WORK/public/required.txt"; }
+verdict M-D3B $? "M-D3 v2.3 publishes required.txt (blob extraction + manifest verification, F-D3 fix carried)"
+
+echo "--- M-D4 (HIGH): symlink homepage (+ gitlink entry) ---"
+make_source src-d4 "D4"
+(cd "$WORK/src-d4" && printf '<html><body>REAL TARGET</body></html>\n' > public/real.html \
+  && rm public/index.html && ln -s real.html public/index.html \
+  && git add -A \
+  && git update-index --add --cacheinfo 160000,1111111111111111111111111111111111111111,public/fake-module \
+  && git commit --quiet -m "symlink homepage + gitlink fixture")
+D4_SHA="$(git -C "$WORK/src-d4" rev-parse HEAD)"
+fresh_preview d4-v1
+run_v1 "$PV_WORK" "$WORK/src-d4"
+[ -L "$PV_WORK/public/index.html" ]
+verdict M-D4A $? "M-D4 v1 exhibits defect: the published public/index.html is a SYMLINK"
+fresh_preview d4-v21
+HB="$(git -C "$PV_WORK" rev-parse HEAD)"; HM="$(manifest "$PV_WORK/public")"
+run_v23 "$PV_WORK" "$WORK/src-d4" "$D4_SHA"; RC=$?
+[ $RC -ne 0 ]; verdict M-D4B $? "M-D4 v2.3 aborts on symlink/gitlink modes (F-D4 fix carried)"
+{ [ "$HB" = "$(git -C "$PV_WORK" rev-parse HEAD)" ] && [ "$HM" = "$(manifest "$PV_WORK/public")" ]; }
+verdict M-D4C $? "M-D4 v2.3 leaves target HEAD + public/ untouched"
+
+echo "--- M-D5 (HIGH): freshness heartbeat + alarm ---"
+fresh_preview d5-v1
+run_v1 "$PV_WORK" "$WORK/calvin.git"
+[ ! -e "$PV_WORK/sync-status.json" ]
+verdict M-D5A $? "M-D5 v1 exhibits gap: a completed v1 run leaves NO status/heartbeat record at all"
+fresh_preview d5-v21
+run_v23 "$PV_WORK" "$WORK/calvin.git" "$SRC_SHA_B2"; RC=$?
+{ [ $RC -eq 0 ] && [ -f "$PV_WORK/sync-status.json" ] \
+  && grep -q "\"source_sha\": \"$SRC_SHA_B2\"" "$PV_WORK/sync-status.json" \
+  && grep -q '"pushed_commit":' "$PV_WORK/sync-status.json" \
+  && grep -q '"run_utc":' "$PV_WORK/sync-status.json"; }
+verdict M-D5B $? "M-D5 v2.3 writes a committed heartbeat (source SHA + pushed commit + UTC time)"
+bash "$V23DIR/check-freshness-v2.3.sh" "$PV_WORK/sync-status.json" > /dev/null 2>&1
+verdict M-D5C $? "M-D5 checker passes on a fresh heartbeat (exit 0)"
+STALE_REC="$(mktemp)"
+python3 - "$PV_WORK/sync-status.json" "$STALE_REC" <<'PYEOF'
+import json, sys
+from datetime import datetime, timedelta, timezone
+d = json.load(open(sys.argv[1]))
+for k, v in d.items():
+    if k.endswith("_utc") and isinstance(v, str):
+        t = datetime.strptime(v, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc) - timedelta(hours=7)
+        d[k] = t.strftime("%Y-%m-%dT%H:%M:%SZ")
+json.dump(d, open(sys.argv[2], "w"), indent=2)
+PYEOF
+bash "$V23DIR/check-freshness-v2.3.sh" "$STALE_REC" > /dev/null 2>&1; RC=$?
+[ $RC -eq 1 ]; verdict M-D5D $? "M-D5 checker ALARMS on a >6h-old heartbeat (exit 1)"
+bash "$V23DIR/check-freshness-v2.3.sh" "$WORK/does-not-exist.json" > /dev/null 2>&1; RC=$?
+[ $RC -eq 1 ]; verdict M-D5E $? "M-D5 checker ALARMS when the status file is missing (exit 1)"
+
+echo "--- M-D6 (HIGH): unapproved commit must not publish ---"
+make_source src-d6 "UNAPPROVED"
+D6_SHA="$SRC_OUT"
+WRONG_SHA="0000000000000000000000000000000000000000"
+fresh_preview d6-v1
+(cd "$PV_WORK" && SOURCE_URL="$WORK/src-d6" SOURCE_BRANCH=main APPROVED_SHA="$WRONG_SHA" bash "$V1SCRIPT") > "$WORK/last-run.log" 2>&1; RC=$?
+{ [ $RC -eq 0 ] && grep -q "UNAPPROVED" "$PV_WORK/public/index.html"; }
+verdict M-D6A $? "M-D6 v1 exhibits defect: it published a commit nobody approved (no gate exists)"
+fresh_preview d6-v21
+HB="$(git -C "$PV_WORK" rev-parse HEAD)"; HM="$(manifest "$PV_WORK/public")"
+run_v23 "$PV_WORK" "$WORK/src-d6" "$WRONG_SHA"; RC=$?
+{ [ $RC -ne 0 ] && [ "$HB" = "$(git -C "$PV_WORK" rev-parse HEAD)" ] && [ "$HM" = "$(manifest "$PV_WORK/public")" ]; }
+verdict M-D6B $? "M-D6 v2.3 aborts when HEAD != APPROVED_SHA, target untouched (F-D6 fix carried)"
+run_v23 "$PV_WORK" "$WORK/src-d6" ""; RC=$?
+[ $RC -ne 0 ]; verdict M-D6C $? "M-D6 v2.3 aborts when APPROVED_SHA is empty"
+
+echo "--- M-D7 (MEDIUM): push success != deployment ---"
+make_source src-d7 "D7-NEW"
+D7_SHA="$SRC_OUT"
+fresh_preview d7-v1
+run_v1 "$PV_WORK" "$WORK/src-d7"
+[ ! -e "$PV_WORK/sync-status.json" ]
+verdict M-D7A $? "M-D7 v1 exhibits gap: no pushed-vs-deployed attestation exists after a v1 run"
+fresh_preview d7-v21
+mkdir -p "$WORK/stale-serve" && cp -r "$PV_WORK/public/." "$WORK/stale-serve/"
+python3 -m http.server 18099 --directory "$WORK/stale-serve" > /dev/null 2>&1 &
+MOCK_PID=$!
+sleep 1
+DEPLOY_POLL_ATTEMPTS=2 DEPLOY_POLL_INTERVAL=1 \
+  run_v23 "$PV_WORK" "$WORK/src-d7" "$D7_SHA" "http://127.0.0.1:18099"; RC=$?
+{ grep -q '"deploy_status": "DEPLOY-UNVERIFIED"' "$PV_WORK/sync-status.json" \
+  && grep -q '"deployed_source_sha": null' "$PV_WORK/sync-status.json" \
+  && grep -q "\"pushed_commit\": \"$(git -C "$PV_WORK" log --format=%H -1 -- public)\"" "$PV_WORK/sync-status.json"; }
+verdict M-D7B $? "M-D7 v2.3 records DEPLOY-UNVERIFIED (pushed != served) instead of claiming deployment"
+kill $MOCK_PID 2>/dev/null; wait $MOCK_PID 2>/dev/null
+python3 -m http.server 18099 --directory "$PV_WORK/public" > /dev/null 2>&1 &
+MOCK_PID=$!
+sleep 1
+DEPLOY_POLL_ATTEMPTS=3 DEPLOY_POLL_INTERVAL=1 \
+  run_v23 "$PV_WORK" "$WORK/src-d7" "$D7_SHA" "http://127.0.0.1:18099"; RC=$?
+kill $MOCK_PID 2>/dev/null; wait $MOCK_PID 2>/dev/null
+{ [ $RC -eq 0 ] \
+  && grep -q '"deploy_status": "VERIFIED"' "$PV_WORK/sync-status.json" \
+  && grep -q "\"deployed_source_sha\": \"$D7_SHA\"" "$PV_WORK/sync-status.json"; }
+verdict M-D7C $? "M-D7 v2.3 records VERIFIED + deployed_source_sha once served bytes match the pushed tree"
+
+echo "--- M-D9 (MEDIUM): mutable action references ---"
+grep -Eq 'uses:\s*actions/checkout@v[0-9]' "$V1YAML"
+verdict M-D9A $? "M-D9 v1 exhibits gap: actions/checkout referenced by mutable tag (@v4)"
+{ grep -E '^\s*uses:' "$V23DIR/sync-from-calvin-v2.3.yml" | grep -Evq '@[0-9a-f]{40}\b'; }
+[ $? -ne 0 ]; verdict M-D9B $? "M-D9 v2.3 pins every action to a full 40-char commit SHA (F-D9 fix carried)"
+
+echo "--- M-D8 (control): failed fetch stays safe on both versions ---"
+fresh_preview d8-v21
+HB="$(git -C "$PV_WORK" rev-parse HEAD)"; HM="$(manifest "$PV_WORK/public")"
+run_v23 "$PV_WORK" "$WORK/no-such-repo.git" "$D7_SHA"; RC=$?
+{ [ $RC -ne 0 ] && [ "$HB" = "$(git -C "$PV_WORK" rev-parse HEAD)" ] && [ "$HM" = "$(manifest "$PV_WORK/public")" ]; }
+verdict M-D8A $? "M-D8 v2.3 failed fetch aborts, target untouched (control holds)"
+fresh_preview d8-v1
+HB="$(git -C "$PV_WORK" rev-parse HEAD)"
+run_v1 "$PV_WORK" "$WORK/no-such-repo.git"; RC=$?
+{ [ $RC -ne 0 ] && [ "$HB" = "$(git -C "$PV_WORK" rev-parse HEAD)" ]; }
+verdict M-D8B $? "M-D8 v1 failed fetch aborts, target untouched (control, as the audit found)"
+
+echo
+echo "=================================================================="
+echo "NEW — F-D10..F-D16 regressions (defect on v2 where applicable, fix on v2.3), the v2.1 suite's 47 assertions preserved"
+echo "=================================================================="
+
+echo "--- N-D10 (HIGH): independent mandatory asset manifest ---"
+make_source src-d10 "D10-FULL"
+(cd "$WORK/src-d10" && rm public/assets/shop.js && git add -A && git commit --quiet -m "remove required payment script")
+D10_SHA="$(git -C "$WORK/src-d10" rev-parse HEAD)"
+fresh_preview d10-v2
+run_v2 "$PV_WORK" "$WORK/src-d10" "$D10_SHA"; RC=$?
+{ [ $RC -eq 0 ] && [ ! -e "$PV_WORK/public/assets/shop.js" ]; }
+verdict N-D10A $? "N-D10 v2 exhibits defect: source missing assets/shop.js PASSED its gate and the asset was deleted from the preview"
+fresh_preview d10-v21
+HB="$(git -C "$PV_WORK" rev-parse HEAD)"; HM="$(manifest "$PV_WORK/public")"
+run_v23 "$PV_WORK" "$WORK/src-d10" "$D10_SHA"; RC=$?
+[ $RC -ne 0 ]; verdict N-D10B $? "N-D10 v2.3 aborts when a required asset (assets/shop.js) is missing (F-D10 fix)"
+{ [ "$HB" = "$(git -C "$PV_WORK" rev-parse HEAD)" ] && [ "$HM" = "$(manifest "$PV_WORK/public")" ]; }
+verdict N-D10C $? "N-D10 v2.3 leaves target HEAD + public/ untouched (last good preserved)"
+make_source src-d10css "D10-CSS"
+(cd "$WORK/src-d10css" && rm public/assets/design.css && git add -A && git commit --quiet -m "remove required stylesheet")
+D10CSS_SHA="$(git -C "$WORK/src-d10css" rev-parse HEAD)"
+fresh_preview d10css-v21
+HB="$(git -C "$PV_WORK" rev-parse HEAD)"
+run_v23 "$PV_WORK" "$WORK/src-d10css" "$D10CSS_SHA"; RC=$?
+{ [ $RC -ne 0 ] && [ "$HB" = "$(git -C "$PV_WORK" rev-parse HEAD)" ]; }
+verdict N-D10D $? "N-D10 v2.3 aborts when the required stylesheet (assets/design.css) is missing"
+make_source src-d10img "D10-IMG"
+(cd "$WORK/src-d10img" && rm public/assets/img/logo.jpg && git add -A && git commit --quiet -m "remove required image")
+D10IMG_SHA="$(git -C "$WORK/src-d10img" rev-parse HEAD)"
+fresh_preview d10img-v21
+HB="$(git -C "$PV_WORK" rev-parse HEAD)"
+run_v23 "$PV_WORK" "$WORK/src-d10img" "$D10IMG_SHA"; RC=$?
+{ [ $RC -ne 0 ] && [ "$HB" = "$(git -C "$PV_WORK" rev-parse HEAD)" ]; }
+verdict N-D10E $? "N-D10 v2.3 aborts when a required media asset (assets/img/logo.jpg) is missing"
+make_source src-d10opt "D10-OPT"
+(cd "$WORK/src-d10opt" && printf 'optional extra\n' > public/extra.css \
+  && git add -A && git commit --quiet -m "add optional file")
+D10OPT_SHA1="$(git -C "$WORK/src-d10opt" rev-parse HEAD)"
+fresh_preview d10opt-v21
+run_v23 "$PV_WORK" "$WORK/src-d10opt" "$D10OPT_SHA1"; RC=$?
+{ [ $RC -eq 0 ] && [ -f "$PV_WORK/public/extra.css" ]; } || { echo "setup for N-D10F/G failed"; }
+(cd "$WORK/src-d10opt" && rm public/extra.css && git add -A && git commit --quiet -m "delete optional file")
+D10OPT_SHA2="$(git -C "$WORK/src-d10opt" rev-parse HEAD)"
+run_v23 "$PV_WORK" "$WORK/src-d10opt" "$D10OPT_SHA2"; RC=$?
+[ $RC -eq 0 ]; verdict N-D10F $? "N-D10 v2.3 still syncs when an OPTIONAL (non-required) file is deleted — the manifest gates required assets only"
+[ ! -e "$PV_WORK/public/extra.css" ]; verdict N-D10G $? "N-D10 v2.3 propagated the optional file's deletion"
+
+echo "--- N-D11 (HIGH): exact path-key route matching (no substring spoofing) ---"
+make_source src-d11 "D11"
+(cd "$WORK/src-d11" && rm public/shop/index.html \
+  && mkdir -p "public/zz shop" && printf '<html><body>SPOOF</body></html>\n' > "public/zz shop/index.html" \
+  && git add -A && git commit --quiet -m "spoof path fixture: 'zz shop/index.html', real shop route absent")
+D11_SHA="$(git -C "$WORK/src-d11" rev-parse HEAD)"
+fresh_preview d11-v2
+run_v2 "$PV_WORK" "$WORK/src-d11" "$D11_SHA"; RC=$?
+{ [ $RC -eq 0 ] && [ ! -e "$PV_WORK/public/shop/index.html" ] && [ -e "$PV_WORK/public/zz shop/index.html" ]; }
+verdict N-D11A $? "N-D11 v2 exhibits defect: the space-delimited route check accepted the spoof path and published a tree with NO real /shop/ route"
+fresh_preview d11-v21
+HB="$(git -C "$PV_WORK" rev-parse HEAD)"; HM="$(manifest "$PV_WORK/public")"
+run_v23 "$PV_WORK" "$WORK/src-d11" "$D11_SHA"; RC=$?
+[ $RC -ne 0 ]; verdict N-D11B $? "N-D11 v2.3 aborts: exact-key lookup finds no shop/index.html despite the spoof path (F-D11 fix)"
+{ [ "$HB" = "$(git -C "$PV_WORK" rev-parse HEAD)" ] && [ "$HM" = "$(manifest "$PV_WORK/public")" ]; }
+verdict N-D11C $? "N-D11 v2.3 leaves target HEAD + public/ untouched"
+
+echo "--- N-D12 (HIGH): four-stage blob identity (attributes / modes / commit-time tamper) ---"
+make_source src-d12 "D12"
+(cd "$WORK/src-d12" && printf '// shop js line1\r\n// shop js line2\r\n' > public/assets/shop.js \
+  && git add -A && git commit --quiet -m "CRLF shop.js fixture")
+D12_SHA="$(git -C "$WORK/src-d12" rev-parse HEAD)"
+D12_SRC_BLOB="$(git -C "$WORK/src-d12" rev-parse "HEAD:public/assets/shop.js")"
+# target variant whose .gitattributes would normalize JS line endings on add
+fresh_preview d12-v2
+(cd "$PV_WORK" && printf '*.js text eol=lf\n' > .gitattributes \
+  && git add -A && git commit --quiet -m "target attributes: eol normalization" && git push --quiet)
+run_v2 "$PV_WORK" "$WORK/src-d12" "$D12_SHA"; RC=$?
+D12_V2_BLOB="$(git -C "$PV_WORK" rev-parse "HEAD:public/assets/shop.js")"
+{ [ $RC -eq 0 ] && [ "$D12_V2_BLOB" != "$D12_SRC_BLOB" ]; }
+verdict N-D12A $? "N-D12 v2 exhibits defect: exit 0, but the COMMITTED shop.js blob differs from the approved blob (git attributes transformed it at add time)"
+fresh_preview d12-v21
+(cd "$PV_WORK" && printf '*.js text eol=lf\n' > .gitattributes \
+  && git add -A && git commit --quiet -m "target attributes: eol normalization" && git push --quiet)
+run_v23 "$PV_WORK" "$WORK/src-d12" "$D12_SHA"; RC=$?
+D12_V21_BLOB="$(git -C "$PV_WORK" rev-parse "HEAD:public/assets/shop.js")"
+{ [ $RC -eq 0 ] && [ "$D12_V21_BLOB" = "$D12_SRC_BLOB" ]; }
+verdict N-D12B $? "N-D12 v2.3 publishes the EXACT approved blob despite target .gitattributes (byte-preserving staging + stage-2/3 blob gates)"
+D12_REMOTE_HEAD="$(git -C "$PV_REMOTE" rev-parse refs/heads/main)"
+D12_REMOTE_BLOB="$(git -C "$PV_REMOTE" rev-parse "refs/heads/main:public/assets/shop.js")"
+{ [ "$D12_REMOTE_BLOB" = "$D12_SRC_BLOB" ] \
+  && git -C "$PV_REMOTE" log --format=%s refs/heads/main | grep -q "Sync preview from Calvin's fork ($D12_SHA)"; }
+verdict N-D12C $? "N-D12 stage 4: the REMOTE committed revision carries the exact approved blob for shop.js"
+make_source src-d12mode "D12M"
+(cd "$WORK/src-d12mode" && chmod +x public/assets/shop.js \
+  && git add -A && git commit --quiet -m "shop.js executable mode fixture")
+D12M_SHA="$(git -C "$WORK/src-d12mode" rev-parse HEAD)"
+fresh_preview d12mode-v21
+run_v23 "$PV_WORK" "$WORK/src-d12mode" "$D12M_SHA"; RC=$?
+D12M_MODE="$(git -C "$PV_WORK" ls-tree HEAD -- public/assets/shop.js | awk '{print $1}')"
+{ [ $RC -eq 0 ] && [ "$D12M_MODE" = "100755" ]; }
+verdict N-D12D $? "N-D12 v2.3 propagates and verifies git MODE exactly (100755 source file stays 100755 in the target commit)"
+fresh_preview d12hook-v21
+# Adversarial fixture: a commit-time mutation of the staged tree (what a
+# pre-commit hook would do). NOTE: this VM's git is a platform wrapper
+# (hatch-git) that pins core.hooksPath=/dev/null, so real hooks can
+# never fire here — verified directly during development. The mutation
+# is therefore performed by a `git` test double (PATH shim) that makes
+# exactly the same index change a hook would, immediately before the
+# sync's commit, and delegates everything else to the real git.
+SHIM_TAMPER="$WORK/shim-tamper"; mkdir -p "$SHIM_TAMPER"
+cat > "$SHIM_TAMPER/git" <<'SHIMEOF'
+#!/usr/bin/env bash
+if [ "${1:-}" = "commit" ]; then
+  for a in "$@"; do
+    case "$a" in
+      "Sync preview from"*)
+        printf 'TAMPERED BY COMMIT-TIME MUTATION\n' >> public/index.html
+        /usr/bin/git add public/index.html
+        ;;
+    esac
+  done
+fi
+exec /usr/bin/git "$@"
+SHIMEOF
+chmod +x "$SHIM_TAMPER/git"
+HB="$(git -C "$PV_WORK" rev-parse HEAD)"
+PATH="$SHIM_TAMPER:$PATH" run_v23 "$PV_WORK" "$WORK/src-d12" "$D12_SHA"; RC=$?
+[ $RC -eq 1 ]; verdict N-D12E $? "N-D12 v2.3 aborts BEFORE push when staged content is mutated at commit time (stage-3 gate; hook vector simulated — platform git disables hooks, see TEST-REPORT-5)"
+[ "$(git -C "$PV_REMOTE" rev-parse refs/heads/main)" = "$HB" ]
+verdict N-D12F $? "N-D12 remote HEAD unchanged after the stage-3 abort — nothing was published"
+
+echo "--- N-D13 (HIGH): full-tree deploy verification ---"
+make_source src-d13 "D13-NEW"
+D13_SHA="$SRC_OUT"
+mkdir -p "$WORK/mixed-serve" && cp -r "$WORK/src-d13/public/." "$WORK/mixed-serve/"
+printf '// shop js OLD STALE\n' > "$WORK/mixed-serve/assets/shop.js"
+fresh_preview d13-v2
+python3 -m http.server 18098 --directory "$WORK/mixed-serve" > /dev/null 2>&1 &
+MOCK_PID=$!
+sleep 1
+DEPLOY_POLL_ATTEMPTS=2 DEPLOY_POLL_INTERVAL=1 \
+  run_v2 "$PV_WORK" "$WORK/src-d13" "$D13_SHA" "http://127.0.0.1:18098"; RC=$?
+kill $MOCK_PID 2>/dev/null; wait $MOCK_PID 2>/dev/null
+grep -q '"deploy_status": "VERIFIED"' "$PV_WORK/sync-status.json"
+verdict N-D13A $? "N-D13 v2 exhibits defect: it attested deploy VERIFIED while assets/shop.js served STALE bytes (routes-only check)"
+fresh_preview d13-v21
+python3 -m http.server 18098 --directory "$WORK/mixed-serve" > /dev/null 2>&1 &
+MOCK_PID=$!
+sleep 1
+DEPLOY_POLL_ATTEMPTS=2 DEPLOY_POLL_INTERVAL=1 \
+  run_v23 "$PV_WORK" "$WORK/src-d13" "$D13_SHA" "http://127.0.0.1:18098"; RC=$?
+kill $MOCK_PID 2>/dev/null; wait $MOCK_PID 2>/dev/null
+D13_RC="$RC"
+grep -q '"deploy_status": "DEPLOY-UNVERIFIED"' "$PV_WORK/sync-status.json"
+verdict N-D13B $? "N-D13 v2.3 records DEPLOY-UNVERIFIED when one asset is stale, even with all HTML fresh (F-D13 fix)"
+{ [ "$D13_RC" -eq 3 ] && grep -q '"result": "PARTIAL"' "$PV_WORK/sync-status.json"; }
+verdict N-D13C $? "N-D13 v2.3 reports the run as PARTIAL with exit code 3 — never success (F-D15)"
+grep -q '"assets/shop.js"' "$PV_WORK/sync-status.json"
+verdict N-D13D $? "N-D13 v2.3 names the mismatched asset (assets/shop.js) in the status record"
+fresh_preview d13pos-v21
+python3 -m http.server 18098 --directory "$WORK/src-d13/public" > /dev/null 2>&1 &
+MOCK_PID=$!
+sleep 1
+DEPLOY_POLL_ATTEMPTS=3 DEPLOY_POLL_INTERVAL=1 \
+  run_v23 "$PV_WORK" "$WORK/src-d13" "$D13_SHA" "http://127.0.0.1:18098"; RC=$?
+kill $MOCK_PID 2>/dev/null; wait $MOCK_PID 2>/dev/null
+{ [ $RC -eq 0 ] && grep -q '"deploy_status": "VERIFIED"' "$PV_WORK/sync-status.json" \
+  && grep -q '"deploy_files_checked": 15' "$PV_WORK/sync-status.json" \
+  && grep -q '"deploy_scope": "FULL_TREE"' "$PV_WORK/sync-status.json"; }
+verdict N-D13E $? "N-D13 positive control: full fresh tree served -> VERIFIED with all 15 files checked (FULL_TREE scope)"
+
+echo "--- N-D14 (HIGH): strict freshness schema + tested alarm delivery ---"
+# A genuine v2.3 record from a real run is the base for all mutations.
+fresh_preview d14-v21
+run_v23 "$PV_WORK" "$WORK/calvin.git" "$SRC_SHA_B2" > /dev/null 2>&1
+GOOD_REC="$WORK/good-record.json"; cp "$PV_WORK/sync-status.json" "$GOOD_REC"
+mutate() { # mutate <out> <python-expr-on-d>
+  python3 - "$GOOD_REC" "$1" "$2" <<'PYEOF'
+import json, sys
+d = json.load(open(sys.argv[1]))
+exec(sys.argv[3])
+json.dump(d, open(sys.argv[2], "w"), indent=2)
+PYEOF
+}
+bash "$V23DIR/check-freshness-v2.3.sh" "$GOOD_REC" > /dev/null 2>&1
+verdict N-D14A $? "N-D14 checker accepts a valid, fresh, schema-/5 record (exit 0)"
+head -c 120 "$GOOD_REC" > "$WORK/bad-json.json"
+bash "$V23DIR/check-freshness-v2.3.sh" "$WORK/bad-json.json" > /dev/null 2>&1; RC=$?
+[ $RC -eq 1 ]; verdict N-D14B $? "N-D14 checker ALARMS on malformed JSON (strict parse, not grep)"
+mutate "$WORK/missing-field.json" "del d['approval_ref']"
+bash "$V23DIR/check-freshness-v2.3.sh" "$WORK/missing-field.json" > /dev/null 2>&1; RC=$?
+[ $RC -eq 1 ]; verdict N-D14C $? "N-D14 checker ALARMS when a required field (approval_ref) is missing"
+mutate "$WORK/partial-rec.json" "d['result'] = 'PARTIAL'"
+bash "$V23DIR/check-freshness-v2.3.sh" "$WORK/partial-rec.json" > /dev/null 2>&1; RC=$?
+[ $RC -eq 1 ]; verdict N-D14D $? "N-D14 checker ALARMS on a PARTIAL result record"
+mutate "$WORK/unverified-rec.json" "d['deploy_status'] = 'DEPLOY-UNVERIFIED'"
+bash "$V23DIR/check-freshness-v2.3.sh" "$WORK/unverified-rec.json" > /dev/null 2>&1; RC=$?
+[ $RC -eq 1 ]; verdict N-D14E $? "N-D14 checker ALARMS on a DEPLOY-UNVERIFIED record"
+mutate "$WORK/future-rec.json" "
+from datetime import datetime, timedelta, timezone
+t = datetime.now(timezone.utc) + timedelta(hours=1)
+d['last_successful_push_utc'] = t.strftime('%Y-%m-%dT%H:%M:%SZ')"
+bash "$V23DIR/check-freshness-v2.3.sh" "$WORK/future-rec.json" > /dev/null 2>&1; RC=$?
+[ $RC -eq 1 ]; verdict N-D14F $? "N-D14 checker ALARMS on a future-dated success timestamp"
+STALE3="$WORK/stale3.json"
+python3 - "$GOOD_REC" "$STALE3" <<'PYEOF'
+import json, sys
+from datetime import datetime, timedelta, timezone
+d = json.load(open(sys.argv[1]))
+for k, v in d.items():
+    if k.endswith("_utc") and isinstance(v, str):
+        t = datetime.strptime(v, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc) - timedelta(hours=7)
+        d[k] = t.strftime("%Y-%m-%dT%H:%M:%SZ")
+json.dump(d, open(sys.argv[2], "w"), indent=2)
+PYEOF
+bash "$V23DIR/check-freshness-v2.3.sh" "$STALE3" > /dev/null 2>&1; RC=$?
+[ $RC -eq 1 ]; verdict N-D14G $? "N-D14 checker ALARMS on a stale (>6h) record"
+cat > "$WORK/v2-format.json" <<'EOF'
+{
+  "version": 2,
+  "run_utc": "2026-12-20T00:00:00Z",
+  "result": "SUCCESS",
+  "source_sha": "0123456789012345678901234567890123456789",
+  "deploy_status": "VERIFIED"
+}
+EOF
+bash "$V23DIR/check-freshness-v2.3.sh" "$WORK/v2-format.json" > /dev/null 2>&1; RC=$?
+[ $RC -eq 1 ]; verdict N-D14H $? "N-D14 checker REJECTS a v2-format record (schema is versioned; old records cannot pass silently)"
+OUT="$(bash "$V23DIR/check-freshness-v2.3.sh" "$GOOD_REC" 2>&1)"
+{ printf '%s' "$OUT" | grep -q 'last attempt:' \
+  && printf '%s' "$OUT" | grep -q 'last successful push:' \
+  && printf '%s' "$OUT" | grep -q 'last verified deploy:'; }
+verdict N-D14I $? "N-D14 checker reports the three ages SEPARATELY (attempt / successful push / verified deploy)"
+SINK_M="$WORK/alarm-malformed.txt"; SINK_S="$WORK/alarm-stale.txt"; SINK_V="$WORK/alarm-valid.txt"
+ALARM_CMD="echo \"\$ALARM_REASON\" >> $SINK_M" \
+  bash "$V23DIR/check-freshness-v2.3.sh" "$WORK/bad-json.json" > /dev/null 2>&1
+[ -s "$SINK_M" ]; verdict N-D14J $? "N-D14 alarm DELIVERY fires on a malformed record (ALARM_CMD sink received the reason)"
+ALARM_CMD="echo \"\$ALARM_REASON\" >> $SINK_S" \
+  bash "$V23DIR/check-freshness-v2.3.sh" "$STALE3" > /dev/null 2>&1
+[ -s "$SINK_S" ]; verdict N-D14K $? "N-D14 alarm DELIVERY fires on a stale record"
+ALARM_CMD="echo \"\$ALARM_REASON\" >> $SINK_V" \
+  bash "$V23DIR/check-freshness-v2.3.sh" "$GOOD_REC" > /dev/null 2>&1
+[ ! -s "$SINK_V" ]; verdict N-D14L $? "N-D14 alarm does NOT fire on a valid fresh record (no false alarms)"
+
+echo "--- N-D15 (MEDIUM): honest partials, heartbeat rejection, verified rollback ---"
+# A remote that accepts the content push but REJECTS the heartbeat push.
+# Server-side hooks cannot fire in this VM (the platform git wrapper
+# pins core.hooksPath=/dev/null — see N-D12 note), so the rejection is
+# simulated by a `git` test double that fails the run's SECOND push —
+# exactly the interface event the sync scripts must handle.
+SHIM_PUSHFAIL="$WORK/shim-pushfail"; mkdir -p "$SHIM_PUSHFAIL"
+cat > "$SHIM_PUSHFAIL/git" <<'SHIMEOF'
+#!/usr/bin/env bash
+if [ "${1:-}" = "push" ]; then
+  STATE="${SHIM_PUSH_STATE:?shim state file not set}"
+  n="$(cat "$STATE" 2>/dev/null || echo 0)"; n=$((n+1)); echo "$n" > "$STATE"
+  if [ "$n" -ge 2 ]; then
+    echo "shim: simulated remote rejection of push #$n (heartbeat)" >&2
+    exit 1
+  fi
+fi
+exec /usr/bin/git "$@"
+SHIMEOF
+chmod +x "$SHIM_PUSHFAIL/git"
+fresh_preview d15-v2
+SHIM_PUSH_STATE="$WORK/pushstate-v2" PATH="$SHIM_PUSHFAIL:$PATH" \
+  run_v2 "$PV_WORK" "$WORK/src-d13" "$D13_SHA"; RC=$?
+[ $RC -eq 0 ]; verdict N-D15A $? "N-D15 v2 exhibits defect: heartbeat push REJECTED, yet v2 exited 0 (warning only)"
+fresh_preview d15-v21
+SHIM_PUSH_STATE="$WORK/pushstate-v21" PATH="$SHIM_PUSHFAIL:$PATH" \
+  run_v23 "$PV_WORK" "$WORK/src-d13" "$D13_SHA"; RC=$?
+{ [ $RC -eq 1 ] && grep -q 'HEARTBEAT PUSH REJECTED' "$WORK/last-run.log"; }
+verdict N-D15B $? "N-D15 v2.3 exits 1 when the heartbeat push is rejected, and says plainly the attestation did not land (F-D15 fix)"
+# Rollback: two syncs, then a non-destructive revert of the second.
+# ORDER MATTERS: the RB-1 sync must run while the source branch HEAD is
+# still RB-1 — the approval gate (correctly) refuses to publish an old
+# commit once the branch has moved past it.
+make_source src-rb1 "RB-1"
+RB1_SHA="$SRC_OUT"
+fresh_preview rb-v21
+run_v23 "$PV_WORK" "$WORK/src-rb1" "$RB1_SHA" > /dev/null 2>&1
+(cd "$WORK/src-rb1" && sed -i 's/RB-1/RB-2/' public/index.html \
+  && git add -A && git commit --quiet -m "RB-2 content")
+RB2_SHA="$(git -C "$WORK/src-rb1" rev-parse HEAD)"
+run_v23 "$PV_WORK" "$WORK/src-rb1" "$RB2_SHA" > /dev/null 2>&1
+SYNC2_COMMIT="$(git -C "$PV_WORK" log -1 --format=%H -- public)"
+(cd "$PV_WORK" && git revert --no-edit "$SYNC2_COMMIT" > /dev/null 2>&1 && git push --quiet origin main); RC=$?
+[ $RC -eq 0 ]; verdict N-D15C $? "N-D15 rollback by git revert + push succeeds (no force-push, no history rewrite)"
+# src-rb1's working tree is at RB-2; compare against the RB-1 tree:
+RB1_MANIFEST="$(cd "$WORK" && rm -rf rb1-tree && git clone --quiet src-rb1 rb1-tree && git -C rb1-tree checkout --quiet "$RB1_SHA" && manifest rb1-tree/public)"
+{ [ "$RB1_MANIFEST" = "$(manifest "$PV_WORK/public")" ]; }
+verdict N-D15D $? "N-D15 after rollback the preview tree is byte-identical to the FIRST synced source (RB-1)"
+# Measurement note (v2.3 harness, attempt 2): the log is written to a
+# file and the file is grepped, instead of piping git log into
+# grep -q. Attempt 1 of this harness failed THIS assertion while the
+# saved state satisfied both greps: under `set -o pipefail`, a
+# grep -q that matches mid-stream closes the pipe while the platform
+# git wrapper is still producing output, and the wrapper's resulting
+# SIGPIPE exit (141) fails the pipeline despite the match. The
+# assertion's claim is unchanged — same log, same two subjects.
+git -C "$PV_WORK" log --format=%s > "$WORK/rb-log.txt"
+{ grep -q "Sync preview from Calvin's fork ($RB2_SHA)" "$WORK/rb-log.txt" \
+  && grep -qi '^Revert "Sync preview' "$WORK/rb-log.txt"; }
+verdict N-D15E $? "N-D15 history is non-destructive: the reverted sync commit AND its revert are both in the log"
+
+echo "--- N-D16 (OBSERVATION): approval receipt bound to publication ---"
+fresh_preview d16-v21
+run_v23 "$PV_WORK" "$WORK/src-d13" "$D13_SHA" "" ""; RC=$?
+[ $RC -ne 0 ]; verdict N-D16A $? "N-D16 v2.3 refuses to run with an EMPTY approval reference (a bare SHA is not an approval)"
+run_v23 "$PV_WORK" "$WORK/src-d13" "$D13_SHA"; RC=$?
+{ [ $RC -eq 0 ] && grep -q "\"approval_ref\": \"$TEST_REF\"" "$PV_WORK/sync-status.json"; }
+verdict N-D16B $? "N-D16 the approval reference is recorded in sync-status.json for every published run"
+sed -n '/approval_ref:/,/type:/p' "$V23DIR/sync-from-calvin-v2.3.yml" | grep -q 'required: true'
+verdict N-D16C $? "N-D16 the v2.3 workflow declares approval_ref as a REQUIRED dispatch input"
+! grep -q 'approval_ref' "$V2DIR/sync-from-calvin-v2.yml"
+verdict N-D16D $? "N-D16 v2 context: its workflow has no approval reference at all (the gap F-D16 names)"
+
+echo "--- N-CC: concurrent push / non-fast-forward ---"
+fresh_preview cc-v21
+git clone --quiet "$PV_REMOTE" "$WORK/cc-other" 2>/dev/null
+(cd "$WORK/cc-other" && git checkout --quiet main \
+  && printf 'external change by another actor\n' > OTHER.md \
+  && git add -A && git commit --quiet -m "external commit" && git push --quiet origin main)
+EXT_SHA="$(git -C "$PV_REMOTE" rev-parse refs/heads/main)"
+run_v23 "$PV_WORK" "$WORK/src-d13" "$D13_SHA"; RC=$?
+[ $RC -eq 1 ]; verdict N-CCA $? "N-CC a sync from a STALE clone is rejected non-fast-forward and exits 1 (never force-pushed)"
+[ "$(git -C "$PV_REMOTE" rev-parse refs/heads/main)" = "$EXT_SHA" ]
+verdict N-CCB $? "N-CC the remote HEAD is still exactly the external commit after the rejected sync"
+! git -C "$PV_REMOTE" log --format=%s refs/heads/main | grep -q 'Sync preview'
+verdict N-CCC $? "N-CC no sync commit reached the remote"
+# Two runners, same starting point, different approved sources: the
+# first wins; the second must fail rather than overwrite.
+RACE_REMOTE="$WORK/race-remote.git"; git init --bare -b main --quiet "$RACE_REMOTE"
+for side in a b; do
+  git clone --quiet "$RACE_REMOTE" "$WORK/race-$side" 2>/dev/null
+  (cd "$WORK/race-$side" && git checkout --quiet -b main \
+    && make_site_tree . "LAST-GOOD" \
+    && git add -A && git commit --quiet -m "last good state")
+done
+(cd "$WORK/race-a" && git push --quiet -u origin main)
+(cd "$WORK/race-b" && git push --quiet origin main) 2>/dev/null || true
+make_source src-ccx "CC-X"; CCX_SHA="$SRC_OUT"
+make_source src-ccy "CC-Y"; CCY_SHA="$SRC_OUT"
+run_v23 "$WORK/race-a" "$WORK/src-ccx" "$CCX_SHA"; RC_A=$?
+run_v23 "$WORK/race-b" "$WORK/src-ccy" "$CCY_SHA"; RC_B=$?
+[ $RC_B -ne 0 ]; verdict N-CCD $? "N-CC second concurrent runner (stale base, different approved source) FAILS instead of overwriting the winner"
+RACE_TREE="$(cd "$WORK" && rm -rf race-check && git clone -b main --quiet "$RACE_REMOTE" race-check && manifest race-check/public)"
+{ [ "$RC_A" -eq 0 ] && [ "$RACE_TREE" = "$(manifest "$WORK/src-ccx/public")" ]; }
+verdict N-CCE $? "N-CC the remote tree is exactly the WINNER's approved source — no interleaved or partial state"
+
+echo
+echo "=================================================================="
+echo "CHATGPT-17 — the 17 independent scenarios against v2.1, as fixtures"
+echo "=================================================================="
+
+# Record builders: a fully self-consistent status record, /4 (v2.3)
+# or /3 (v2.1 twin for defect proofs), fresh timestamps throughout.
+# Mutations break exactly one property at a time.
+mk_record() { # mk_record <version:3|4> <out> [python-mutation]
+  python3 - "$1" "$2" "${3:-}" <<'PYEOF'
+import json, sys
+from datetime import datetime, timezone
+ver, out, mut = int(sys.argv[1]), sys.argv[2], sys.argv[3]
+now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+SHA = "a" * 40
+d = {
+    "tool": "geaexsmp-preview-sync",
+    "version": ver,
+    "schema": f"geaexsmp-sync-status/{ver}",
+    "run_utc": now,
+    "last_attempt_utc": now,
+    "last_successful_push_utc": now,
+    "last_verified_deploy_utc": now,
+    "result": "SUCCESS",
+    "source_url": "https://github.com/calvinjohnssr/Geaex.github.io.git",
+    "source_branch": "main",
+    "source_sha": SHA,
+    "approved_sha": SHA,
+    "approval_ref": "MSG-2026-0000-TEST",
+    "pushed_commit": SHA,
+    "deployed_source_sha": SHA,
+    "deploy_status": "VERIFIED",
+    "deploy_scope": "FULL_TREE",
+    "deploy_files_checked": 15,
+    "deploy_mismatches": [],
+    "tree_verification": "PASS",
+    "deploy_base_url": "https://preview.geaexsmp.net",
+}
+if ver >= 4:
+    d["approval_verified"] = True
+    d["deploy_expected_files"] = 15
+    d["deploy_hosts"] = [{
+        "base_url": "https://preview.geaexsmp.net",
+        "deploy_status": "VERIFIED",
+        "files_checked": 15,
+        "mismatches": [],
+    }]
+if mut:
+    exec(mut)
+json.dump(d, open(out, "w"), indent=2)
+PYEOF
+}
+
+echo "--- C-01..C-05, C-15 (F-D17): deploy-verifier fetch discipline ---"
+mkdir -p "$WORK/c-serve"
+printf 'hello world\n' > "$WORK/c-serve/full.txt"
+: > "$WORK/c-serve/empty.txt"
+FULL_HASH="$(sha256sum "$WORK/c-serve/full.txt" | cut -d' ' -f1)"
+EMPTY_HASH="e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+printf '%s  %s\n%s  %s\n' "$FULL_HASH" "full.txt" "$EMPTY_HASH" "empty.txt" > "$WORK/c-manifest.txt"
+# A serve dir WITHOUT empty.txt: the file 404s.
+mkdir -p "$WORK/c-serve-missing" && cp "$WORK/c-serve/full.txt" "$WORK/c-serve-missing/"
+python3 -m http.server 18095 --directory "$WORK/c-serve-missing" > /dev/null 2>&1 &
+MOCK_PID=$!
+sleep 1
+DEPLOY_POLL_ATTEMPTS=1 DEPLOY_POLL_INTERVAL=0 \
+  bash "$V21DIR/verify-deploy-v2.1.sh" "http://127.0.0.1:18095" "$WORK/c-manifest.txt" > /dev/null 2>&1; RC=$?
+[ $RC -eq 0 ]; verdict C-01A $? "C-01 v2.1 exhibits F-D17 defect: a MISSING file (HTTP 404) 'matched' the zero-byte hash and the verifier exited 0"
+DEPLOY_POLL_ATTEMPTS=1 DEPLOY_POLL_INTERVAL=0 \
+  bash "$V23DIR/verify-deploy-v2.3.sh" "http://127.0.0.1:18095" "$WORK/c-manifest.txt" "$WORK/c01-mismatch.txt" > /dev/null 2>&1; RC=$?
+{ [ $RC -eq 1 ] && grep -q 'empty.txt (HTTP 404)' "$WORK/c01-mismatch.txt"; }
+verdict C-01 $? "C-01 v2.3 verifier REJECTS the missing file: exit 1, named as HTTP 404 — a failed fetch is never hashed (F-D17 fix)"
+kill $MOCK_PID 2>/dev/null; wait $MOCK_PID 2>/dev/null
+python3 -m http.server 18095 --directory "$WORK/c-serve" > /dev/null 2>&1 &
+MOCK_PID=$!
+sleep 1
+DEPLOY_POLL_ATTEMPTS=1 DEPLOY_POLL_INTERVAL=0 \
+  bash "$V23DIR/verify-deploy-v2.3.sh" "http://127.0.0.1:18095" "$WORK/c-manifest.txt" > /dev/null 2>&1; RC=$?
+kill $MOCK_PID 2>/dev/null; wait $MOCK_PID 2>/dev/null
+[ $RC -eq 0 ]; verdict C-02 $? "C-02 v2.3 verifier ACCEPTS a genuine zero-byte file served with HTTP 200 — valid-empty-200 is not missing-404 (F-D17)"
+# Lines that LOOK like manifest lines (hash + separator) but carry
+# NO path: v2.1's loose parse silently skipped every one and then
+# "verified" the resulting zero files.
+printf '%s  \n%s  \n' "$EMPTY_HASH" "$FULL_HASH" > "$WORK/c-bad-manifest.txt"
+bash "$V21DIR/verify-deploy-v2.1.sh" "http://127.0.0.1:18095" "$WORK/c-bad-manifest.txt" > /dev/null 2>&1; RC=$?
+[ $RC -eq 0 ]; verdict C-03A $? "C-03 v2.1 exhibits F-D17 defect: a manifest whose lines carry NO valid path 'verified' zero files and exited 0"
+bash "$V23DIR/verify-deploy-v2.3.sh" "http://127.0.0.1:18095" "$WORK/c-bad-manifest.txt" > /dev/null 2>&1; RC=$?
+[ $RC -eq 2 ]; verdict C-03 $? "C-03 v2.3 verifier refuses a manifest with no valid path entries (exit 2, nothing verified) (F-D17 fix)"
+printf '%s  %s\n%s  %s\n' "$FULL_HASH" "full.txt" "$FULL_HASH" "full.txt" > "$WORK/c-dup-manifest.txt"
+bash "$V23DIR/verify-deploy-v2.3.sh" "http://127.0.0.1:18095" "$WORK/c-dup-manifest.txt" > /dev/null 2>&1; RC=$?
+[ $RC -eq 2 ]; verdict C-04 $? "C-04 v2.3 verifier refuses a manifest with DUPLICATE path entries (exit 2) (F-D17)"
+bash "$V23DIR/verify-deploy-v2.3.sh" "http://127.0.0.1:18095" "$WORK/c-manifest.txt" "" 3 > /dev/null 2>&1; RC=$?
+[ $RC -eq 2 ]; verdict C-05 $? "C-05 v2.3 verifier refuses when the manifest count (2) != the expected count (3) — the check cannot silently shrink (F-D17)"
+python3 -m http.server 18095 --directory "$WORK/c-serve" > /dev/null 2>&1 &
+MOCK_PID=$!
+sleep 1
+OUT="$(DEPLOY_POLL_ATTEMPTS=1 DEPLOY_POLL_INTERVAL=0 \
+  bash "$V23DIR/verify-deploy-v2.3.sh" "http://127.0.0.1:18095" "$WORK/c-manifest.txt" "" 2 2>&1)"; RC=$?
+kill $MOCK_PID 2>/dev/null; wait $MOCK_PID 2>/dev/null
+{ [ $RC -eq 0 ] && printf '%s' "$OUT" | grep -q 'all 2 files byte-match'; }
+verdict C-15 $? "C-15 v2.3 verifier passes a complete manifest at the expected count and REPORTS the checked count (2 files) (F-D17)"
+
+echo "--- C-06..C-10, C-14, C-17 (F-D18): freshness semantic consistency ---"
+mk_record 5 "$WORK/c14.json"
+bash "$V23DIR/check-freshness-v2.3.sh" "$WORK/c14.json" > /dev/null 2>&1
+verdict C-14 $? "C-14 v2.3 checker accepts a fully self-consistent VERIFIED /5 record (positive control for the F-D18 rules)"
+mk_record 5 "$WORK/c06.json" "d['deployed_source_sha'] = None"
+bash "$V23DIR/check-freshness-v2.3.sh" "$WORK/c06.json" > /dev/null 2>&1; RC=$?
+[ $RC -eq 1 ]; verdict C-06 $? "C-06 v2.3 checker ALARMS: deploy VERIFIED with a NULL deployed revision identity (F-D18 fix)"
+mk_record 3 "$WORK/c06-v3.json" "d['deployed_source_sha'] = None"
+bash "$V21DIR/check-freshness-v2.1.sh" "$WORK/c06-v3.json" > /dev/null 2>&1; RC=$?
+[ $RC -eq 0 ]; verdict C-06A $? "C-06 v2.1 exhibits F-D18 defect: the same null-identity VERIFIED record passed its checker (exit 0)"
+mk_record 5 "$WORK/c07.json" "d['deployed_source_sha'] = 'b' * 40"
+bash "$V23DIR/check-freshness-v2.3.sh" "$WORK/c07.json" > /dev/null 2>&1; RC=$?
+[ $RC -eq 1 ]; verdict C-07 $? "C-07 v2.3 checker ALARMS: deployed SHA disagrees with source/approved SHA (F-D18 fix)"
+mk_record 3 "$WORK/c07-v3.json" "d['deployed_source_sha'] = 'b' * 40"
+bash "$V21DIR/check-freshness-v2.1.sh" "$WORK/c07-v3.json" > /dev/null 2>&1; RC=$?
+[ $RC -eq 0 ]; verdict C-07A $? "C-07 v2.1 exhibits F-D18 defect: disagreeing SHAs passed (it never compared them)"
+mk_record 5 "$WORK/c08.json" "d['deploy_status'] = 'SKIPPED'; d['deployed_source_sha'] = None; d['deploy_hosts'] = []; d['deploy_files_checked'] = 0"
+bash "$V23DIR/check-freshness-v2.3.sh" "$WORK/c08.json" 21600 --require-deploy > /dev/null 2>&1; RC=$?
+[ $RC -eq 1 ]; verdict C-08 $? "C-08 v2.3 checker ALARMS: deploy SKIPPED under --require-deploy, despite a fresh carried-forward verified-deploy timestamp (F-D18 fix)"
+mk_record 3 "$WORK/c08-v3.json" "d['deploy_status'] = 'SKIPPED'; d['deployed_source_sha'] = None; d['deploy_files_checked'] = 0"
+bash "$V21DIR/check-freshness-v2.1.sh" "$WORK/c08-v3.json" 21600 --require-deploy > /dev/null 2>&1; RC=$?
+[ $RC -eq 0 ]; verdict C-08A $? "C-08 v2.1 exhibits F-D18 defect: the SKIPPED record passed even with --require-deploy (the historical timestamp satisfied it)"
+mk_record 5 "$WORK/c09.json" "d['deploy_files_checked'] = 0; d['deploy_hosts'][0]['files_checked'] = 0"
+bash "$V23DIR/check-freshness-v2.3.sh" "$WORK/c09.json" > /dev/null 2>&1; RC=$?
+[ $RC -eq 1 ]; verdict C-09 $? "C-09 v2.3 checker ALARMS: deploy VERIFIED with ZERO files checked (F-D18 fix)"
+mk_record 3 "$WORK/c09-v3.json" "d['deploy_files_checked'] = 0"
+bash "$V21DIR/check-freshness-v2.1.sh" "$WORK/c09-v3.json" > /dev/null 2>&1; RC=$?
+[ $RC -eq 0 ]; verdict C-09A $? "C-09 v2.1 exhibits F-D18 defect: a zero-file VERIFIED claim passed"
+mk_record 5 "$WORK/c10.json" "d['run_utc'] = None"
+bash "$V23DIR/check-freshness-v2.3.sh" "$WORK/c10.json" > /dev/null 2>&1; RC=$?
+[ $RC -eq 1 ]; verdict C-10 $? "C-10 v2.3 checker ALARMS: null run_utc (F-D18 fix)"
+mk_record 3 "$WORK/c10-v3.json" "d['run_utc'] = None"
+bash "$V21DIR/check-freshness-v2.1.sh" "$WORK/c10-v3.json" > /dev/null 2>&1; RC=$?
+[ $RC -eq 0 ]; verdict C-10A $? "C-10 v2.1 exhibits F-D18 defect: a null run timestamp passed"
+mk_record 5 "$WORK/c17.json" "
+from datetime import datetime, timedelta, timezone
+t = datetime.now(timezone.utc) + timedelta(hours=1)
+d['last_verified_deploy_utc'] = t.strftime('%Y-%m-%dT%H:%M:%SZ')"
+bash "$V23DIR/check-freshness-v2.3.sh" "$WORK/c17.json" > /dev/null 2>&1; RC=$?
+[ $RC -eq 1 ]; verdict C-17 $? "C-17 v2.3 checker ALARMS: last_verified_deploy_utc POSTDATES the run attesting it — invalid timestamp relationship (F-D18)"
+
+echo "--- C-11..C-13, C-16 (F-D19): the monitor fails closed ---"
+SHIM_PY7="$WORK/shim-py7"; mkdir -p "$SHIM_PY7"
+printf '#!/usr/bin/env bash\nexit 7\n' > "$SHIM_PY7/python3"; chmod +x "$SHIM_PY7/python3"
+SINK19="$WORK/alarm-fd19.txt"
+mk_record 3 "$WORK/c11-v3.json"
+PATH="$SHIM_PY7:$PATH" \
+  bash "$V21DIR/check-freshness-v2.1.sh" "$WORK/c11-v3.json" > /dev/null 2>&1; RC=$?
+[ $RC -eq 0 ]; verdict C-11A $? "C-11 v2.1 exhibits F-D19 defect: validator subprocess exits 7, checker still exits 0 (dead monitor, green light)"
+PATH="$SHIM_PY7:$PATH" ALARM_CMD="echo \"\$ALARM_REASON\" >> $SINK19" \
+  bash "$V23DIR/check-freshness-v2.3.sh" "$WORK/c14.json" > /dev/null 2>&1; RC=$?
+{ [ $RC -eq 1 ] && [ -s "$SINK19" ] && grep -q 'F-D19' "$SINK19"; }
+verdict C-11 $? "C-11 v2.3 checker ALARMS + delivers when its validator subprocess dies (exit 7) — fail closed (F-D19 fix)"
+SHIM_PYG="$WORK/shim-pygarbage"; mkdir -p "$SHIM_PYG"
+printf '#!/usr/bin/env bash\necho "total garbage, no verdict"\nexit 0\n' > "$SHIM_PYG/python3"; chmod +x "$SHIM_PYG/python3"
+PATH="$SHIM_PYG:$PATH" \
+  bash "$V23DIR/check-freshness-v2.3.sh" "$WORK/c14.json" > /dev/null 2>&1; RC=$?
+[ $RC -eq 1 ]; verdict C-12 $? "C-12 v2.3 checker ALARMS on validator output that is not a verdict stream (garbage) (F-D19)"
+SHIM_PY2V="$WORK/shim-py2verdicts"; mkdir -p "$SHIM_PY2V"
+printf '#!/usr/bin/env bash\nprintf "OK|fine\\nALARM|also\\n"\nexit 3\n' > "$SHIM_PY2V/python3"; chmod +x "$SHIM_PY2V/python3"
+PATH="$SHIM_PY2V:$PATH" \
+  bash "$V23DIR/check-freshness-v2.3.sh" "$WORK/c14.json" > /dev/null 2>&1; RC=$?
+[ $RC -eq 1 ]; verdict C-13 $? "C-13 v2.3 checker ALARMS on contradictory validator output (two terminal verdicts) (F-D19)"
+SINK16="$WORK/alarm-fd19-valid.txt"
+ALARM_CMD="echo \"\$ALARM_REASON\" >> $SINK16" \
+  bash "$V23DIR/check-freshness-v2.3.sh" "$WORK/c14.json" > /dev/null 2>&1; RC=$?
+{ [ $RC -eq 0 ] && [ ! -s "$SINK16" ]; }
+verdict C-16 $? "C-16 v2.3 checker + genuine validator: valid record passes, alarm does NOT fire (no false alarms) (F-D19)"
+
+echo
+echo "=================================================================="
+echo "V22 — package regressions for the v2.3 changes"
+echo "=================================================================="
+
+echo "--- X-D10a (HIGH): the /server/ route is a required asset ---"
+grep -qx 'server/index.html' "$V23DIR/REQUIRED-ASSETS.txt"
+verdict X-D10aB $? "X-D10a REQUIRED-ASSETS.txt lists server/index.html (F-D10a)"
+make_source src-d10a "D10A-FULL"
+(cd "$WORK/src-d10a" && rm public/server/index.html && git add -A && git commit --quiet -m "remove the server route")
+D10A_SHA="$(git -C "$WORK/src-d10a" rev-parse HEAD)"
+fresh_preview d10a-v22
+HB="$(git -C "$PV_WORK" rev-parse HEAD)"; HM="$(manifest "$PV_WORK/public")"
+run_v23 "$PV_WORK" "$WORK/src-d10a" "$D10A_SHA"; RC=$?
+{ [ $RC -ne 0 ] && [ "$HB" = "$(git -C "$PV_WORK" rev-parse HEAD)" ] && [ "$HM" = "$(manifest "$PV_WORK/public")" ]; }
+verdict X-D10aA $? "X-D10a v2.3 ABORTS when the source lacks server/index.html — its removal prevents publication, last good preserved (F-D10a regression)"
+
+echo "--- X-D13a (MEDIUM): per-host verification, both hosts explicit ---"
+make_source src-d13a "D13A-NEW"
+D13A_SHA="$SRC_OUT"
+fresh_preview d13a-v22
+python3 -m http.server 18096 --directory "$WORK/src-d13a/public" > /dev/null 2>&1 &
+MOCK_PID_A=$!
+python3 -m http.server 18097 --directory "$WORK/src-d13a/public" > /dev/null 2>&1 &
+MOCK_PID_B=$!
+sleep 1
+DEPLOY_POLL_ATTEMPTS=3 DEPLOY_POLL_INTERVAL=1 \
+  run_v23 "$PV_WORK" "$WORK/src-d13a" "$D13A_SHA" "" "$TEST_REF" "http://127.0.0.1:18096 http://127.0.0.1:18097"; RC=$?
+kill $MOCK_PID_A $MOCK_PID_B 2>/dev/null; wait $MOCK_PID_A $MOCK_PID_B 2>/dev/null
+python3 - "$PV_WORK/sync-status.json" <<'PYEOF' > /dev/null 2>&1
+import json, sys
+d = json.load(open(sys.argv[1]))
+hosts = d.get("deploy_hosts", [])
+assert d["deploy_status"] == "VERIFIED", d["deploy_status"]
+assert len(hosts) == 2, hosts
+assert all(h["deploy_status"] == "VERIFIED" for h in hosts), hosts
+assert all(h["files_checked"] == 15 for h in hosts), hosts
+PYEOF
+{ [ $RC -eq 0 ] && [ $? -eq 0 ]; }
+verdict X-D13aA $? "X-D13a v2.3 verifies BOTH hosts and attests each separately (deploy_hosts: 2 x VERIFIED, 15 files each) (F-D13a)"
+mkdir -p "$WORK/d13a-stale-b" && cp -r "$WORK/src-d13a/public/." "$WORK/d13a-stale-b/"
+printf '// shop js OLD STALE\n' > "$WORK/d13a-stale-b/assets/shop.js"
+fresh_preview d13a2-v22
+python3 -m http.server 18096 --directory "$WORK/src-d13a/public" > /dev/null 2>&1 &
+MOCK_PID_A=$!
+python3 -m http.server 18097 --directory "$WORK/d13a-stale-b" > /dev/null 2>&1 &
+MOCK_PID_B=$!
+sleep 1
+DEPLOY_POLL_ATTEMPTS=2 DEPLOY_POLL_INTERVAL=1 \
+  run_v23 "$PV_WORK" "$WORK/src-d13a" "$D13A_SHA" "" "$TEST_REF" "http://127.0.0.1:18096 http://127.0.0.1:18097"; RC=$?
+kill $MOCK_PID_A $MOCK_PID_B 2>/dev/null; wait $MOCK_PID_A $MOCK_PID_B 2>/dev/null
+python3 - "$PV_WORK/sync-status.json" <<'PYEOF' > /dev/null 2>&1
+import json, sys
+d = json.load(open(sys.argv[1]))
+hosts = {h["base_url"]: h["deploy_status"] for h in d.get("deploy_hosts", [])}
+assert d["result"] == "PARTIAL", d["result"]
+assert d["deploy_status"] == "DEPLOY-UNVERIFIED", d["deploy_status"]
+assert hosts.get("http://127.0.0.1:18096") == "VERIFIED", hosts
+assert hosts.get("http://127.0.0.1:18097") == "DEPLOY-UNVERIFIED", hosts
+PYEOF
+{ [ $RC -eq 3 ] && [ $? -eq 0 ]; }
+verdict X-D13aB $? "X-D13a one stale host -> aggregate DEPLOY-UNVERIFIED + PARTIAL (exit 3); the FRESH host's VERIFIED is attested as its own fact, never as evidence about the stale one (F-D13a)"
+
+echo "--- X-D16: approval references bound to authorization records ---"
+make_source src-d16x "D16X"
+D16X_SHA="$SRC_OUT"
+fresh_preview d16a-v22
+HB="$(git -C "$PV_WORK" rev-parse HEAD)"; HM="$(manifest "$PV_WORK/public")"
+V23_SKIP_APPROVAL_ENTRY=1 \
+  run_v23 "$PV_WORK" "$WORK/src-d16x" "$D16X_SHA" "" "MSG-2026-9999-NOPE"; RC=$?
+{ [ $RC -ne 0 ] && [ "$HB" = "$(git -C "$PV_WORK" rev-parse HEAD)" ] && [ "$HM" = "$(manifest "$PV_WORK/public")" ] \
+  && grep -q 'F-D16' "$WORK/last-run.log"; }
+verdict X-D16A $? "X-D16 v2.3 refuses a NONEXISTENT approval reference (no registry entry) — target untouched (F-D16 binding)"
+fresh_preview d16b-v22
+HB="$(git -C "$PV_WORK" rev-parse HEAD)"
+V23_ENTRY_SHA="$SRC_SHA_A" \
+  run_v23 "$PV_WORK" "$WORK/src-d16x" "$D16X_SHA" "" "MSG-2026-9998-MISMATCH"; RC=$?
+{ [ $RC -ne 0 ] && [ "$HB" = "$(git -C "$PV_WORK" rev-parse HEAD)" ]; }
+verdict X-D16B $? "X-D16 v2.3 refuses a MISMATCHED approval reference (registry entry approves a different SHA) (F-D16 binding)"
+fresh_preview d16c-v22
+HB="$(git -C "$PV_WORK" rev-parse HEAD)"
+V23_ENTRY_STATUS="REVOKED" \
+  run_v23 "$PV_WORK" "$WORK/src-d16x" "$D16X_SHA" "" "MSG-2026-9997-REVOKED"; RC=$?
+{ [ $RC -ne 0 ] && [ "$HB" = "$(git -C "$PV_WORK" rev-parse HEAD)" ]; }
+verdict X-D16C $? "X-D16 v2.3 refuses a REVOKED approval entry — a withdrawn authorization authorizes nothing (F-D16 binding)"
+fresh_preview d16d-v22
+run_v23 "$PV_WORK" "$WORK/src-d16x" "$D16X_SHA"; RC=$?
+{ [ $RC -eq 0 ] && grep -q '"approval_verified": true' "$PV_WORK/sync-status.json"; }
+verdict X-D16D $? "X-D16 a verified approval is recorded as approval_verified: true in the /5 status record"
+
+echo "--- X-MON: monitoring-failure containment ---"
+mk_record 5 "$WORK/xmon-stale.json" "
+from datetime import datetime, timedelta, timezone
+t = datetime.now(timezone.utc) - timedelta(hours=7)
+s = t.strftime('%Y-%m-%dT%H:%M:%SZ')
+d['run_utc'] = s; d['last_attempt_utc'] = s
+d['last_successful_push_utc'] = s; d['last_verified_deploy_utc'] = s"
+OUT="$(ALARM_CMD="false" bash "$V23DIR/check-freshness-v2.3.sh" "$WORK/xmon-stale.json" 2>&1)"; RC=$?
+{ [ $RC -eq 1 ] && printf '%s' "$OUT" | grep -q 'ALARM_CMD FAILED'; }
+verdict X-MON1 $? "X-MON a FAILING alarm delivery is reported and the alarm still stands (exit 1) — monitoring failure never converts to a pass"
+
+echo
+echo "=================================================================="
+echo "V23 — regressions for ChatGPT's 11 v2.2 false-successes (MSG-2026-0024)"
+echo "=================================================================="
+
+echo "--- R-H (F-D20): the attested host set is bound to a trusted configuration ---"
+TRUSTED_PAIR="$WORK/trusted-hosts-pair.txt"
+printf 'https://geaexsmp-preview.pages.dev\nhttps://preview.geaexsmp.net\n' > "$TRUSTED_PAIR"
+# Finding 1: the second required host is simply absent.
+mk_record 5 "$WORK/rh1.json" "d['deploy_hosts'] = [d['deploy_hosts'][0]]"
+EXPECTED_HOSTS_FILE="$TRUSTED_PAIR" \
+  bash "$V23DIR/check-freshness-v2.3.sh" "$WORK/rh1.json" > /dev/null 2>&1; RC=$?
+[ $RC -eq 1 ]; verdict R-H1 $? "R-H1 v2.3 checker ALARMS: the record omits the second REQUIRED host — the expected set comes from the trusted configuration, not the attestation (F-D20 fix)"
+mk_record 4 "$WORK/rh1-v4.json" "d['deploy_hosts'] = [d['deploy_hosts'][0]]"
+bash "$V22DIR/check-freshness-v2.2.sh" "$WORK/rh1-v4.json" > /dev/null 2>&1; RC=$?
+[ $RC -eq 0 ]; verdict R-H1A $? "R-H1 v2.2 exhibits F-D20 defect: the same one-host VERIFIED record passed (the expected set was read out of the attestation itself)"
+# Finding 2: the first host duplicated in place of the second.
+mk_record 5 "$WORK/rh2.json" "d['deploy_hosts'] = [d['deploy_hosts'][0], dict(d['deploy_hosts'][0])]"
+EXPECTED_HOSTS_FILE="$TRUSTED_PAIR" \
+  bash "$V23DIR/check-freshness-v2.3.sh" "$WORK/rh2.json" > /dev/null 2>&1; RC=$?
+[ $RC -eq 1 ]; verdict R-H2 $? "R-H2 v2.3 checker ALARMS: the first host is attested TWICE in place of the second required host — a duplicate cannot substitute (F-D20 fix)"
+mk_record 4 "$WORK/rh2-v4.json" "d['deploy_hosts'] = [d['deploy_hosts'][0], dict(d['deploy_hosts'][0])]"
+bash "$V22DIR/check-freshness-v2.2.sh" "$WORK/rh2-v4.json" > /dev/null 2>&1; RC=$?
+[ $RC -eq 0 ]; verdict R-H2A $? "R-H2 v2.2 exhibits F-D20 defect: the duplicated-host record passed"
+# Finding 3: an unknown host substituted for a required one.
+mk_record 5 "$WORK/rh3.json" "d['deploy_hosts'] = [d['deploy_hosts'][0], {'base_url': 'https://evil.example', 'deploy_status': 'VERIFIED', 'files_checked': 15, 'mismatches': []}]"
+EXPECTED_HOSTS_FILE="$TRUSTED_PAIR" \
+  bash "$V23DIR/check-freshness-v2.3.sh" "$WORK/rh3.json" > /dev/null 2>&1; RC=$?
+[ $RC -eq 1 ]; verdict R-H3 $? "R-H3 v2.3 checker ALARMS: an UNAUTHORIZED host is substituted for a required one (F-D20 fix)"
+mk_record 4 "$WORK/rh3-v4.json" "d['deploy_hosts'] = [d['deploy_hosts'][0], {'base_url': 'https://evil.example', 'deploy_status': 'VERIFIED', 'files_checked': 15, 'mismatches': []}]"
+bash "$V22DIR/check-freshness-v2.2.sh" "$WORK/rh3-v4.json" > /dev/null 2>&1; RC=$?
+[ $RC -eq 0 ]; verdict R-H3A $? "R-H3 v2.2 exhibits F-D20 defect: the substituted-host record passed"
+# Positive control: exactly the trusted pair, attested against the
+# SHIPPED package configuration itself (EXPECTED_HOSTS_FILE unset ->
+# the checker resolves EXPECTED-HOSTS.txt beside itself), with a
+# trailing-slash variant on the record side to prove normalization.
+mk_record 5 "$WORK/rh4.json" "d['deploy_hosts'] = [{'base_url': 'https://geaexsmp-preview.pages.dev', 'deploy_status': 'VERIFIED', 'files_checked': 15, 'mismatches': []}, {'base_url': 'https://preview.geaexsmp.net/', 'deploy_status': 'VERIFIED', 'files_checked': 15, 'mismatches': []}]"
+env -u EXPECTED_HOSTS_FILE \
+  bash "$V23DIR/check-freshness-v2.3.sh" "$WORK/rh4.json" > /dev/null 2>&1; RC=$?
+[ $RC -eq 0 ]; verdict R-H4 $? "R-H4 positive control: a record attesting EXACTLY the trusted pair passes against the SHIPPED EXPECTED-HOSTS.txt (record-side trailing slash normalized) (F-D20)"
+
+echo "--- R-S (F-D21): semantic consistency, round 2 ---"
+# Finding 4: VERIFIED while mismatches are named (aggregate + host,
+# exactly as a real record of a mismatched host would carry them).
+mk_record 5 "$WORK/rs1.json" "d['deploy_mismatches'] = ['assets/shop.js']; d['deploy_hosts'][0]['mismatches'] = ['assets/shop.js']"
+bash "$V23DIR/check-freshness-v2.3.sh" "$WORK/rs1.json" > /dev/null 2>&1; RC=$?
+[ $RC -eq 1 ]; verdict R-S1 $? "R-S1 v2.3 checker ALARMS: VERIFIED attested while mismatches are named — a verification claim with named mismatches is a contradiction (F-D21 fix)"
+mk_record 4 "$WORK/rs1-v4.json" "d['deploy_mismatches'] = ['assets/shop.js']; d['deploy_hosts'][0]['mismatches'] = ['assets/shop.js']"
+bash "$V22DIR/check-freshness-v2.2.sh" "$WORK/rs1-v4.json" > /dev/null 2>&1; RC=$?
+[ $RC -eq 0 ]; verdict R-S1A $? "R-S1 v2.2 exhibits F-D21 defect: the VERIFIED-with-mismatches record passed (the mismatch lists were never read)"
+# Finding 5: JSON booleans in place of the integer counts.
+mk_record 5 "$WORK/rs2.json" "d['deploy_files_checked'] = True; d['deploy_expected_files'] = True; d['deploy_hosts'][0]['files_checked'] = True"
+bash "$V23DIR/check-freshness-v2.3.sh" "$WORK/rs2.json" > /dev/null 2>&1; RC=$?
+[ $RC -eq 1 ]; verdict R-S2 $? "R-S2 v2.3 checker ALARMS: JSON booleans used for all three integer counts — strict typing rejects them (F-D21 fix)"
+mk_record 4 "$WORK/rs2-v4.json" "d['deploy_files_checked'] = True; d['deploy_expected_files'] = True; d['deploy_hosts'][0]['files_checked'] = True"
+bash "$V22DIR/check-freshness-v2.2.sh" "$WORK/rs2-v4.json" > /dev/null 2>&1; RC=$?
+[ $RC -eq 0 ]; verdict R-S2A $? "R-S2 v2.2 exhibits F-D21 defect: the boolean-count record passed (bool subclasses int and isinstance waved it through)"
+# Finding 6: explicit tree_verification FAIL.
+mk_record 5 "$WORK/rs3.json" "d['tree_verification'] = 'FAIL'"
+bash "$V23DIR/check-freshness-v2.3.sh" "$WORK/rs3.json" > /dev/null 2>&1; RC=$?
+[ $RC -eq 1 ]; verdict R-S3 $? "R-S3 v2.3 checker ALARMS: the record attests tree_verification FAIL (F-D21 fix)"
+mk_record 4 "$WORK/rs3-v4.json" "d['tree_verification'] = 'FAIL'"
+bash "$V22DIR/check-freshness-v2.2.sh" "$WORK/rs3-v4.json" > /dev/null 2>&1; RC=$?
+[ $RC -eq 0 ]; verdict R-S3A $? "R-S3 v2.2 exhibits F-D21 defect: the tree_verification FAIL record passed (the field was never read)"
+# Companion control: tree_verification missing entirely (ChatGPT's
+# exploratory case in MSG-2026-0024, promoted to a required-field
+# regression — the field is mandatory in schema /5).
+mk_record 5 "$WORK/rs4.json" "del d['tree_verification']"
+bash "$V23DIR/check-freshness-v2.3.sh" "$WORK/rs4.json" > /dev/null 2>&1; RC=$?
+[ $RC -eq 1 ]; verdict R-S4 $? "R-S4 v2.3 checker ALARMS: tree_verification is MISSING — the field is required in schema /5 (F-D21)"
+mk_record 4 "$WORK/rs4-v4.json" "del d['tree_verification']"
+bash "$V22DIR/check-freshness-v2.2.sh" "$WORK/rs4-v4.json" > /dev/null 2>&1; RC=$?
+[ $RC -eq 0 ]; verdict R-S4A $? "R-S4 v2.2 exhibits F-D21 defect: the record without tree_verification passed"
+
+echo "--- R-V (F-D22): the verdict stream is consumed completely ---"
+SHIM_PYOKALARM="$WORK/shim-pyok-unterminated-alarm"; mkdir -p "$SHIM_PYOKALARM"
+printf '#!/usr/bin/env bash\nprintf "OK|fine\\n"\nprintf "ALARM|late verdict, unterminated"\nexit 0\n' > "$SHIM_PYOKALARM/python3"; chmod +x "$SHIM_PYOKALARM/python3"
+PATH="$SHIM_PYOKALARM:$PATH" \
+  bash "$V23DIR/check-freshness-v2.3.sh" "$WORK/rh4.json" > /dev/null 2>&1; RC=$?
+[ $RC -eq 1 ]; verdict R-V1 $? "R-V1 v2.3 checker ALARMS: validator printed OK then an UNTERMINATED ALARM — the partial final line is consumed and validated, never discarded (F-D22 fix)"
+mk_record 4 "$WORK/rv-v4.json"
+PATH="$SHIM_PYOKALARM:$PATH" \
+  bash "$V22DIR/check-freshness-v2.2.sh" "$WORK/rv-v4.json" > /dev/null 2>&1; RC=$?
+[ $RC -eq 0 ]; verdict R-V1A $? "R-V1 v2.2 exhibits F-D22 defect: the unterminated ALARM was discarded by the read loop and the checker exited 0"
+SHIM_PYOKGARB="$WORK/shim-pyok-unterminated-garbage"; mkdir -p "$SHIM_PYOKGARB"
+printf '#!/usr/bin/env bash\nprintf "OK|fine\\n"\nprintf "unterminated garbage"\nexit 0\n' > "$SHIM_PYOKGARB/python3"; chmod +x "$SHIM_PYOKGARB/python3"
+PATH="$SHIM_PYOKGARB:$PATH" \
+  bash "$V23DIR/check-freshness-v2.3.sh" "$WORK/rh4.json" > /dev/null 2>&1; RC=$?
+[ $RC -eq 1 ]; verdict R-V2 $? "R-V2 v2.3 checker ALARMS: validator printed OK then UNTERMINATED GARBAGE (F-D22 fix)"
+PATH="$SHIM_PYOKGARB:$PATH" \
+  bash "$V22DIR/check-freshness-v2.2.sh" "$WORK/rv-v4.json" > /dev/null 2>&1; RC=$?
+[ $RC -eq 0 ]; verdict R-V2A $? "R-V2 v2.2 exhibits F-D22 defect: the unterminated garbage was discarded and the checker exited 0"
+
+echo "--- R-A (F-D23): the approvals registry — strict grammar, real containment ---"
+# A v2.2 runner for the defect proofs. It never writes registry
+# entries: the fixtures below place their own crafted entries.
+run_v22_proof() { # run_v22_proof <preview_dir> <source_url> <approved_sha> <approval_ref>
+  (cd "$1" && SOURCE_URL="$2" SOURCE_BRANCH=main APPROVED_SHA="$3" APPROVAL_REF="$4" \
+     APPROVALS_DIR="$APPROVALS_DIR_TEST" \
+     DEPLOY_BASE_URL="" \
+     DEPLOY_POLL_ATTEMPTS=2 DEPLOY_POLL_INTERVAL=1 \
+     bash "$V22DIR/sync-v2.2.sh") > "$WORK/last-run.log" 2>&1
+  return $?
+}
+write_raw_entry() { # write_raw_entry <ref> <content (\n / \t escapes via %b)>
+  mkdir -p "$APPROVALS_DIR_TEST"
+  printf '%b' "$2" > "$APPROVALS_DIR_TEST/$1.approval"
+}
+# Finding 9: duplicate status fields — ACTIVE first, REVOKED second.
+make_source src-ra1 "RA1"
+RA1_SHA="$SRC_OUT"
+RA1_REF="MSG-2026-9020-DUPSTATUS"
+write_raw_entry "$RA1_REF" "record: $RA1_REF\napproved_sha: $RA1_SHA\napprover: sync-test-approver\nstatus: ACTIVE\nstatus: REVOKED\n"
+fresh_preview ra1-v23
+HB="$(git -C "$PV_WORK" rev-parse HEAD)"; HM="$(manifest "$PV_WORK/public")"
+V23_SKIP_APPROVAL_ENTRY=1 \
+  run_v23 "$PV_WORK" "$WORK/src-ra1" "$RA1_SHA" "" "$RA1_REF"; RC=$?
+{ [ $RC -ne 0 ] && [ "$HB" = "$(git -C "$PV_WORK" rev-parse HEAD)" ] && [ "$HM" = "$(manifest "$PV_WORK/public")" ] \
+  && grep -q 'F-D23' "$WORK/last-run.log"; }
+verdict R-A1 $? "R-A1 v2.3 refuses an entry with a DUPLICATE status field (ACTIVE then REVOKED) — target untouched (F-D23 fix)"
+fresh_preview ra1-v22
+run_v22_proof "$PV_WORK" "$WORK/src-ra1" "$RA1_SHA" "$RA1_REF"; RC=$?
+[ $RC -eq 0 ]; verdict R-A1A $? "R-A1 v2.2 exhibits F-D23 defect: the duplicate-status entry passed as ACTIVE (first-match parse) and the sync published"
+# Finding 10: whitespace-only approver (a lone tab).
+make_source src-ra2 "RA2"
+RA2_SHA="$SRC_OUT"
+RA2_REF="MSG-2026-9021-TABAPPROVER"
+write_raw_entry "$RA2_REF" "record: $RA2_REF\napproved_sha: $RA2_SHA\napprover: \t\nstatus: ACTIVE\n"
+fresh_preview ra2-v23
+HB="$(git -C "$PV_WORK" rev-parse HEAD)"; HM="$(manifest "$PV_WORK/public")"
+V23_SKIP_APPROVAL_ENTRY=1 \
+  run_v23 "$PV_WORK" "$WORK/src-ra2" "$RA2_SHA" "" "$RA2_REF"; RC=$?
+{ [ $RC -ne 0 ] && [ "$HB" = "$(git -C "$PV_WORK" rev-parse HEAD)" ] && [ "$HM" = "$(manifest "$PV_WORK/public")" ] \
+  && grep -q 'names no approver' "$WORK/last-run.log"; }
+verdict R-A2 $? "R-A2 v2.3 refuses a WHITESPACE-ONLY approver (a lone tab trims to empty — an anonymous approval) — target untouched (F-D23 fix)"
+fresh_preview ra2-v22
+run_v22_proof "$PV_WORK" "$WORK/src-ra2" "$RA2_SHA" "$RA2_REF"; RC=$?
+[ $RC -eq 0 ]; verdict R-A2A $? "R-A2 v2.2 exhibits F-D23 defect: the tab-only approver counted as a named approver and the sync published"
+# Finding 11: the reference escapes the registry root to a planted file.
+make_source src-ra3 "RA3"
+RA3_SHA="$SRC_OUT"
+RA3_REF="MSG-ESC/../../outside"
+mkdir -p "$APPROVALS_DIR_TEST/MSG-ESC"
+printf 'record: %s\napproved_sha: %s\napprover: sync-test-approver\nstatus: ACTIVE\n' "$RA3_REF" "$RA3_SHA" > "$WORK/outside.approval"
+fresh_preview ra3-v23
+HB="$(git -C "$PV_WORK" rev-parse HEAD)"; HM="$(manifest "$PV_WORK/public")"
+V23_SKIP_APPROVAL_ENTRY=1 \
+  run_v23 "$PV_WORK" "$WORK/src-ra3" "$RA3_SHA" "" "$RA3_REF"; RC=$?
+{ [ $RC -ne 0 ] && [ "$HB" = "$(git -C "$PV_WORK" rev-parse HEAD)" ] && [ "$HM" = "$(manifest "$PV_WORK/public")" ] \
+  && grep -q 'F-D23' "$WORK/last-run.log"; }
+verdict R-A3 $? "R-A3 v2.3 refuses an approval reference that resolves OUTSIDE the registry root (canonical containment) — target untouched (F-D23 fix)"
+fresh_preview ra3-v22
+run_v22_proof "$PV_WORK" "$WORK/src-ra3" "$RA3_SHA" "$RA3_REF"; RC=$?
+[ $RC -eq 0 ]; verdict R-A3A $? "R-A3 v2.2 exhibits F-D23 defect: the escaping reference resolved to the planted outside file and the sync published"
+
+echo
+echo "=================================================================="
+echo "RESULTS: $PASS passed, $FAIL failed"
+if [ "$FAIL" -gt 0 ]; then
+  echo "Failed assertions:$FAILED_NAMES"
+fi
+echo "Machine-readable comparison against expected-results.json:"
+if python3 "$HERE/check-expected.py" "$RESULTS" "$HERE/expected-results.json"; then
+  echo "EXPECTED-RESULTS: MATCH"
+else
+  echo "EXPECTED-RESULTS: MISMATCH"
+  FAIL=$((FAIL+1))
+fi
+rm -f "$V1SCRIPT"
+[ "$FAIL" -eq 0 ]
