@@ -1,0 +1,98 @@
+# Sync preview from Calvin's fork — GEAEXSMP preview mirror maintenance.
+#
+# Installs at: .github/workflows/sync-from-calvin.yml in
+# dgzrhb7f67-commits/geaexsmp-preview (Austin's import-copy preview repo).
+#
+# Why not a merge: the preview repo is an IMPORT COPY with an independent
+# git history, so Calvin's fork can never be merged into it. This workflow
+# instead copies Calvin's site TREE over the preview's public/ directory
+# on a schedule. Calvin's fork is public — the fetch needs no credentials.
+# Cloudflare Pages auto-deploys on every push to the preview repo, so a
+# sync commit is all it takes to refresh preview.geaexsmp.net.
+#
+# WARNING: public/ in the preview repo is a MIRROR. Hand-edits inside
+# public/ are overwritten by the next sync. Edit the site in Calvin's
+# fork, never here.
+
+name: Sync preview from Calvin's fork
+
+on:
+  schedule:
+    # Every 3 hours, at :17 past the hour (offset minute, off the :00 rush).
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-from-calvin
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout preview repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Copy Calvin's site tree into public/
+        shell: bash
+        run: |
+          # === SYNC SCRIPT BEGIN ===
+          set -euo pipefail
+          SOURCE_URL="${SOURCE_URL:-https://github.com/calvinjohnssr/Geaex.github.io.git}"
+          SOURCE_BRANCH="${SOURCE_BRANCH:-main}"
+          TARGET_DIR="public"
+
+          git config user.name "geaexsmp-preview-sync"
+          git config user.email "geaexsmp-preview-sync@users.noreply.github.com"
+
+          echo "Fetching Calvin's fork: $SOURCE_URL (branch $SOURCE_BRANCH)"
+          if ! git fetch --no-tags "$SOURCE_URL" "$SOURCE_BRANCH"; then
+            echo "::error::Fetch from Calvin's fork failed — aborting. The live preview is untouched."
+            exit 1
+          fi
+          SRC_HASH="$(git rev-parse --short FETCH_HEAD)"
+          echo "Source commit: $SRC_HASH"
+
+          STAGE="$(mktemp -d)"
+          git archive FETCH_HEAD | tar -x -C "$STAGE"
+
+          # Calvin's fork keeps the deployable site in public/; a root-level
+          # layout is also accepted. Anything else is a broken source tree.
+          if [ -f "$STAGE/index.html" ]; then
+            SITE_SRC="$STAGE"
+          elif [ -f "$STAGE/public/index.html" ]; then
+            SITE_SRC="$STAGE/public"
+          else
+            echo "::error::Source tree has no index.html at its root or in public/ — refusing to sync a broken tree. The live preview is untouched."
+            rm -rf "$STAGE"
+            exit 1
+          fi
+
+          # Replace public/ wholesale so upstream deletions propagate too;
+          # nothing stale survives a sync.
+          rm -rf "$TARGET_DIR"
+          mkdir -p "$TARGET_DIR"
+          cp -a "$SITE_SRC/." "$TARGET_DIR/"
+          rm -rf "$STAGE"
+
+          # Guard: never commit a tree that cannot serve the homepage.
+          if [ ! -f "$TARGET_DIR/index.html" ]; then
+            echo "::error::Staged public/index.html is missing — aborting before commit. Nothing was pushed."
+            exit 1
+          fi
+
+          git add -A -- "$TARGET_DIR"
+          if git diff --cached --quiet -- "$TARGET_DIR"; then
+            echo "No changes — preview already matches Calvin's fork ($SRC_HASH)."
+            exit 0
+          fi
+
+          git commit -m "Sync preview from Calvin's fork ($SRC_HASH)"
+          git push
+          echo "Synced preview to Calvin's fork commit $SRC_HASH. Cloudflare Pages will redeploy on this push."
+          # === SYNC SCRIPT END ===
