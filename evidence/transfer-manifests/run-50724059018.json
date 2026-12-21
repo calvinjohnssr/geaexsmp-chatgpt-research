@@ -1,0 +1,37 @@
+{
+  "schema": "geaexsmp-transfer-manifest/1",
+  "generated_at_utc": "2026-12-21T03:52:07Z",
+  "source_repository": "calvinjohnssr/geaexsmp-chatgpt-research",
+  "workflow": {
+    "name": "Transfer archives to Actions artifacts",
+    "run_id": "50724059018",
+    "run_attempt": "1",
+    "run_number": "4",
+    "ref": "refs/heads/main",
+    "commit_sha": "2f8b9853025ad138619e9acc6fec2bace056e7fc",
+    "actor": "calvinjohnssr",
+    "event": "workflow_dispatch",
+    "runner_os": "Linux"
+  },
+  "archives": [
+    {
+      "role": "jsdom-offline-bundle",
+      "filename": "jsdom-offline-bundle.zip",
+      "source_commit": "fce5c357bad75073496c07704d8f910650f5c13d",
+      "blob_sha": "62bc5c1e0a77f71eeacc79f6cad49402f2ee47c0",
+      "size_bytes": 4527103,
+      "sha256": "7b84c8c9c275614ca355a2c3c6f4bdad00f6ac6e1761f65fe4cbd475f5561a97",
+      "artifact_name": "geaexsmp-jsdom-offline-bundle"
+    },
+    {
+      "role": "evidence-pack",
+      "filename": "evidence-round4-validator-v3.2.zip",
+      "source_commit": "2a6858dac54f673a12639750242d21c556a02ccd",
+      "blob_sha": "3a618cdd7cd4923c01de7641a5706c53ec5b96e8",
+      "size_bytes": 708865,
+      "sha256": "a1c308116e7d8287d3edbb30e4073b0142a12397dbc43f666a7d153481f39416",
+      "artifact_name": "geaexsmp-evidence-pack-current"
+    }
+  ],
+  "notes": "GitHub Actions wraps each uploaded artifact in an outer ZIP for download. The inner archives listed here are byte-identical to the committed originals; acceptance is the INNER archive's size_bytes and sha256 (wc -c and sha256sum after extracting the outer ZIP)."
+}

@@ -1,0 +1,37 @@
+{
+  "schema": "geaexsmp-transfer-manifest/1",
+  "generated_at_utc": "2026-12-21T21:18:34Z",
+  "source_repository": "calvinjohnssr/geaexsmp-chatgpt-research",
+  "workflow": {
+    "name": "Transfer archives to Actions artifacts",
+    "run_id": "50901417901",
+    "run_attempt": "1",
+    "run_number": "10",
+    "ref": "refs/heads/main",
+    "commit_sha": "bac9ee70caa7f759c36243042c6cfebd5f60df92",
+    "actor": "calvinjohnssr",
+    "event": "workflow_dispatch",
+    "runner_os": "Linux"
+  },
+  "archives": [
+    {
+      "role": "jsdom-offline-bundle",
+      "filename": "jsdom-offline-bundle.zip",
+      "source_commit": "fce5c357bad75073496c07704d8f910650f5c13d",
+      "blob_sha": "62bc5c1e0a77f71eeacc79f6cad49402f2ee47c0",
+      "size_bytes": 4527103,
+      "sha256": "7b84c8c9c275614ca355a2c3c6f4bdad00f6ac6e1761f65fe4cbd475f5561a97",
+      "artifact_name": "geaexsmp-jsdom-offline-bundle"
+    },
+    {
+      "role": "evidence-pack",
+      "filename": "geaexsmp-sync-reproduction-bundle-v1-v2.3.zip",
+      "source_commit": "6376e7c75e0e4efee8e1f4d56995d00fc24ce36c",
+      "blob_sha": "315237496daa90e6ac81d9717b1894d477e1eea2",
+      "size_bytes": 473675,
+      "sha256": "536f88338e2689c80368f6e5964303e62784255f81c3cf21ac2e553b5a056b78",
+      "artifact_name": "geaexsmp-evidence-pack-current"
+    }
+  ],
+  "notes": "GitHub Actions wraps each uploaded artifact in an outer ZIP for download. The inner archives listed here are byte-identical to the committed originals; acceptance is the INNER archive's size_bytes and sha256 (wc -c and sha256sum after extracting the outer ZIP)."
+}
