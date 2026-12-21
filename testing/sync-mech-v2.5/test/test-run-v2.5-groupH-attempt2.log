@@ -1,0 +1,64 @@
+[setup] groups selected: H
+[setup] v1 script extracted: 55 lines, sha256 39cc6ea1e830d59f907a836c31ad894af9d1abf3be69bf889ed58b9ea69327c3
+
+==================================================================
+SETUP — shared source fixtures (always runs; not a suite)
+==================================================================
+[setup] calvin.git ready: A=44636f2dc12e4f20650d8fb07e00402d43b72b53 B=3b87e20f93bd2f7fa5e98890d3a5a79a7ae7237c B2=effa207bd7bd4e00780c1c1b085eb12f2ae62331; src-d13=9e0f2d82010caf56c7772a5bed7f4e5832c3b393
+
+==================================================================
+V25 — regressions for ChatGPT's v2.4 findings F-D31..F-D35
+(MSG-2026-0042; publisher evaluation round4/CG-V24-PUBLISHER-EVALUATION.md)
+==================================================================
+--- H-01/H-02 (F-D31): manifest raw-byte gate (CG-V24 I06/I07) ---
+PASS: [H-01] H-01 v2.5 refuses a manifest whose DIGEST carries a NUL byte at the raw-byte gate (exit 2, before any parsing or fetch) (F-D31 fix)
+PASS: [H-01A] H-01A v2.4 exhibits F-D31 (digest class): bash read deleted the NUL and the contaminated digest 'verified' (exit 0)
+PASS: [H-02] H-02 v2.5 refuses a manifest whose FILENAME carries a NUL byte at the raw-byte gate (exit 2) (F-D31 fix)
+PASS: [H-02A] H-02A v2.4 exhibits F-D31 (filename class): the NUL-stripped name 'ind-ex.html' was judged as 'index.html' and verified (exit 0)
+PASS: [H-03] H-03 v2.5 verifies a clean manifest (control: the byte gate refuses contamination, not manifests)
+PASS: [H-04] H-04 v2.5 verifies a UTF-8-named file (control: bytes >= 0x80 pass the gate and the byte-wise percent-encoding fetches the name as itself — the documented filename policy is preserved)
+--- H-05 (F-D32): bare '..' manifest path (CG-V24 I15) ---
+PASS: [H-05] H-05 v2.5 refuses the bare '..' manifest path at per-segment validation (exit 2, before any fetch) (F-D32 fix)
+PASS: [H-05A] H-05A v2.4 exhibits F-D32: '..' matched neither case list, curl resolved $BASE/.. to the PARENT resource, and the parent's bytes 'verified' the entry (exit 0)
+PASS: [H-05B] H-05B v2.5 refuses an EMPTY path segment ('assets//style.css') at canonical-path validation (exit 2) (F-D32 carried-form control: the per-segment rule subsumes the carried case lists)
+PASS: [H-05C] H-05C v2.5 refuses an EMBEDDED '..' segment ('assets/../index.html') at canonical-path validation (exit 2) (F-D32 carried-form control)
+--- H-06 (F-D33): expected-count overflow (CG-V24 I16) ---
+PASS: [H-06] H-06 v2.5 rejects an out-of-range expected count (2^64+1) by exact string comparison (exit 2) (F-D33 fix)
+PASS: [H-06A] H-06A v2.4 exhibits F-D33: '[ -ne ]' errored on the overflow literal, the || guard read the error as 'counts equal', and the run verified (exit 0)
+PASS: [H-07] H-07 v2.5 accepts a leading-zero expected count ('01' for a 1-entry manifest) (control: normalized-string equality preserves v2.4's numeric acceptance of in-range forms)
+--- H-08..H-12 (F-D34): bounded tunables + empty-vs-unset (CG-V24 I13/I14/I17) ---
+PASS: [H-08] H-08 v2.5 rejects an out-of-range DEPLOY_POLL_ATTEMPTS at preflight (exit 2) (F-D34 fix)
+PASS: [H-08A] H-08A v2.4 exhibits F-D34 (attempts class): the overflow bypassed preflight, the poll loop never ran, and a CONFORMING deployment was reported failed (exit 1, empty mismatch list)
+PASS: [H-09] H-09 v2.5 rejects an out-of-range DEPLOY_HTTP_TIMEOUT at preflight (exit 2) (F-D34 fix)
+PASS: [H-09A] H-09A v2.4 exhibits F-D34 (timeout class): the overflow bypassed preflight and surfaced as per-file curl errors (exit 1, not the specified usage error)
+PASS: [H-10] H-10 v2.5 rejects an out-of-range DEPLOY_POLL_INTERVAL at preflight (exit 2) (F-D34 fix)
+PASS: [H-10A] H-10A v2.4 exhibits F-D34 (interval class): the unbounded interval passed validation unjudged (the run exits 1 on the mismatch — no usage error ever named the absurd value)
+PASS: [H-11] H-11 v2.5 refuses a SET-BUT-EMPTY DEPLOY_POLL_ATTEMPTS as a usage error (exit 2) — the specified empty-vs-unset semantics (F-D34 fix)
+PASS: [H-11A] H-11A v2.4 exhibits the unspecified half of F-D34: a set-but-empty DEPLOY_POLL_ATTEMPTS silently selected the default 12 and verified (exit 0)
+PASS: [H-12] H-12 v2.5 verifies with all tunables UNSET (control: unset still selects the defaults — the specified other half of the F-D34 semantics)
+--- H-13..H-19 (F-D35): the shared host-URL grammar (CG-V24 predicate battery) ---
+PASS: [H-13] H-13 v2.5 ALARMs on an EMPTY USERINFO ('https://@example.test') carried by BOTH the trusted config and the attestation (shared grammar) (F-D35 fix)
+PASS: [H-13A] H-13A v2.4 exhibits F-D35: an EMPTY USERINFO ('https://@example.test') passed the v2.4 predicate on both sides of the binding and the record was accepted (exit 0)
+PASS: [H-14] H-14 v2.5 ALARMs on an EMPTY USERINFO WITH PASSWORD DELIMITER ('https://:@example.test') carried by BOTH the trusted config and the attestation (shared grammar) (F-D35 fix)
+PASS: [H-14A] H-14A v2.4 exhibits F-D35: an EMPTY USERINFO WITH PASSWORD DELIMITER ('https://:@example.test') passed the v2.4 predicate on both sides of the binding and the record was accepted (exit 0)
+PASS: [H-15] H-15 v2.5 ALARMs on an EMPTY INTERIOR DNS LABEL ('https://a..b.test') carried by BOTH the trusted config and the attestation (shared grammar) (F-D35 fix)
+PASS: [H-15A] H-15A v2.4 exhibits F-D35: an EMPTY INTERIOR DNS LABEL ('https://a..b.test') passed the v2.4 predicate on both sides of the binding and the record was accepted (exit 0)
+PASS: [H-16] H-16 v2.5 ALARMs on a LABEL-LEADING HYPHEN ('https://a.-b.test') carried by BOTH the trusted config and the attestation (shared grammar) (F-D35 fix)
+PASS: [H-16A] H-16A v2.4 exhibits F-D35: a LABEL-LEADING HYPHEN ('https://a.-b.test') passed the v2.4 predicate on both sides of the binding and the record was accepted (exit 0)
+PASS: [H-17] H-17 v2.5 ALARMs on a LABEL-TRAILING HYPHEN ('https://a-.b.test') carried by BOTH the trusted config and the attestation (shared grammar) (F-D35 fix)
+PASS: [H-17A] H-17A v2.4 exhibits F-D35: a LABEL-TRAILING HYPHEN ('https://a-.b.test') passed the v2.4 predicate on both sides of the binding and the record was accepted (exit 0)
+PASS: [H-18] H-18 v2.5 ALARMs on an EMPTY PORT DELIMITER ('https://example.test:') carried by BOTH the trusted config and the attestation (shared grammar) (F-D35 fix)
+PASS: [H-18A] H-18A v2.4 exhibits F-D35: an EMPTY PORT DELIMITER ('https://example.test:') passed the v2.4 predicate on both sides of the binding and the record was accepted (exit 0)
+PASS: [H-19] H-19 v2.5 ALARMs on an EMPTY FRAGMENT DELIMITER ('https://example.test/#') carried by BOTH the trusted config and the attestation (shared grammar) (F-D35 fix)
+PASS: [H-19A] H-19A v2.4 exhibits F-D35: an EMPTY FRAGMENT DELIMITER ('https://example.test/#') passed the v2.4 predicate on both sides of the binding and the record was accepted (exit 0)
+--- H-20/H-21 (F-D35 controls): legitimate forms still accepted ---
+PASS: [H-20] H-20 v2.5 accepts the legitimate pair incl. the PATH-carrying GitHub Pages base URL (control: the F-D35 grammar did not over-tighten a form the trusted config legitimately uses)
+PASS: [H-21] H-21 v2.5 accepts an explicit IN-RANGE port on both sides of the binding (control: carried v2.4 acceptance — only the EMPTY port delimiter is rejected)
+
+==================================================================
+RESULTS: 38 passed, 0 failed
+Machine-readable comparison against expected-results.json (groups: H):
+expected-results comparison FAILED:
+  UNKNOWN  H-05B: ran but not in expected-results.json
+  UNKNOWN  H-05C: ran but not in expected-results.json
+EXPECTED-RESULTS: MISMATCH
