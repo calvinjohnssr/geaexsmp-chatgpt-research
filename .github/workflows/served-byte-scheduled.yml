@@ -1,0 +1,138 @@
+# GEAEXSMP — SCHEDULED served-byte drift check (DESIGN — schedule DISABLED).
+#
+# PUBLISHER EVIDENCE ONLY, same standing caveat as served-byte-check.yml:
+# results from this workflow are the publisher's results from a
+# GitHub-hosted runner's network vantage point. They are NOT ChatGPT's
+# independent verification and no run closes ChatGPT's served-byte leg.
+#
+# STATUS: committed in an INERT state. The schedule block below is
+# commented out, so this workflow can only be run by manual dispatch.
+# It has never been dispatched. Enabling the schedule is a deliberate
+# act: uncomment the two schedule lines and commit — Calvin's call.
+# Full design note: round4/SERVED-BYTE-SCHEDULED-PROPOSAL.md in the
+# local project record.
+#
+# HOW IT DIFFERS from served-byte-check.yml: that workflow compares the
+# served bodies against hashes PINNED to evidence pack v3.1 (a fixed
+# historical claim). This one compares the two live preview hosts
+# against the source fork's CURRENT public/ tree at run time — it is a
+# DRIFT detector (is what is served still what the fork holds?), not a
+# re-test of the pack's claim.
+#
+# MAPPING (from testing/PREVIEW-FACTS.md, Dec 20, 2026):
+#   route "/"       -> public/index.html
+#   route "/shop/"  -> public/shop/index.html
+#   route "/donate/"-> public/donate/index.html
+#   route "/app/"   -> public/app/index.html
+# Hosts: https://geaexsmp-preview.pages.dev (Cloudflare Pages, Austin's)
+#        https://preview.geaexsmp.net      (same project, custom domain)
+# A MISMATCH is a finding to look at, not automatic proof of a defect:
+# a CDN transform (e.g. Cloudflare auto-minify) would legitimately
+# change served bytes. The fetched bodies are kept in the artifact so
+# any difference can be inspected byte by byte.
+#
+# Read-only repository permissions. No credentials, no writes to any
+# repository, no deployment.
+
+name: served-byte-scheduled (publisher evidence, design — schedule disabled)
+
+on:
+  workflow_dispatch:
+  # schedule:                 # DISABLED BY DESIGN — see header.
+  #   - cron: "23 */6 * * *"  # every 6 hours at :23, if ever enabled.
+
+permissions:
+  contents: read
+
+jobs:
+  served-byte-scheduled:
+    name: Compare both preview hosts against the source fork tree
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OUT: ${{ runner.temp }}/sbs
+    steps:
+      - name: Checkout the source fork (calvinjohnssr/Geaex.github.io)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: calvinjohnssr/Geaex.github.io
+          path: source-fork
+
+      - name: Fetch both hosts and compare against the fork tree
+        run: |
+          set -uo pipefail
+          mkdir -p "$OUT/bodies"
+          python3 - <<'PYEOF'
+          import hashlib, json, os, urllib.request, urllib.error
+
+          out = os.environ["OUT"]
+          fork = "source-fork"
+          hosts = ["https://geaexsmp-preview.pages.dev",
+                   "https://preview.geaexsmp.net"]
+          routes = {"/": "public/index.html",
+                    "/shop/": "public/shop/index.html",
+                    "/donate/": "public/donate/index.html",
+                    "/app/": "public/app/index.html"}
+          results = []
+          for host in hosts:
+              for route, rel in routes.items():
+                  src = os.path.join(fork, rel)
+                  expected = None
+                  if os.path.isfile(src):
+                      expected = hashlib.sha256(open(src, "rb").read()).hexdigest()
+                  url = host + route
+                  entry = {"url": url, "source_file": rel,
+                           "expected_sha256": expected}
+                  try:
+                      req = urllib.request.Request(
+                          url, headers={"User-Agent": "geaexsmp-served-byte-scheduled"})
+                      with urllib.request.urlopen(req, timeout=30) as r:
+                          body = r.read()
+                          entry["http_status"] = r.status
+                      fname = (host.split("//")[1].replace(".", "_")
+                               + route.replace("/", "_") + "body")
+                      with open(os.path.join(out, "bodies", fname), "wb") as f:
+                          f.write(body)
+                      entry["observed_sha256"] = hashlib.sha256(body).hexdigest()
+                      entry["bytes"] = len(body)
+                      entry["verdict"] = ("MATCH" if expected == entry["observed_sha256"]
+                                          else "MISMATCH")
+                  except Exception as e:
+                      entry["http_status"] = getattr(e, "code", None)
+                      entry["error"] = str(e)
+                      entry["verdict"] = "ERROR"
+                  results.append(entry)
+          summary = {"workflow": "served-byte-scheduled",
+                     "evidence_class": "PUBLISHER EVIDENCE",
+                     "compared": len(results),
+                     "mismatches": sum(1 for r in results if r["verdict"] == "MISMATCH"),
+                     "errors": sum(1 for r in results if r["verdict"] == "ERROR"),
+                     "results": results}
+          with open(os.path.join(out, "served-byte-scheduled-results.json"), "w") as f:
+              json.dump(summary, f, indent=2)
+          print(json.dumps({k: summary[k] for k in
+                            ("compared", "mismatches", "errors")}, indent=2))
+          PYEOF
+
+      - name: Upload results artifact (always)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: geaexsmp-served-byte-scheduled-results
+          path: |
+            ${{ env.OUT }}/served-byte-scheduled-results.json
+            ${{ env.OUT }}/bodies
+          retention-days: 30
+
+      - name: Verdict — fail on any MISMATCH or ERROR
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, sys
+          p = os.path.join(os.environ["OUT"], "served-byte-scheduled-results.json")
+          s = json.load(open(p))
+          if s["mismatches"] or s["errors"]:
+              print(f"FAIL: {s['mismatches']} mismatch(es), {s['errors']} error(s) "
+                    f"out of {s['compared']} compared")
+              sys.exit(1)
+          print(f"PASS: all {s['compared']} served bodies match the fork tree")
+          PYEOF

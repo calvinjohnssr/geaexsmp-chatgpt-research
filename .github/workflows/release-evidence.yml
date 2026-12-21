@@ -1,0 +1,117 @@
+# GEAEXSMP — Package a named evidence pack into a permanent GitHub Release.
+#
+# WHY: workflow artifacts expire (the transfer/evidence artifacts in this
+# repo expire 2027-01-19, 90 days after creation). A GitHub Release asset
+# does not expire. This workflow is the standing route for turning an
+# evidence pack ZIP that already lives in this repo into a permanent,
+# hash-manifested Release.
+#
+# Manual dispatch only (Calvin clicks Run workflow; the project PAT
+# cannot dispatch workflows, HTTP 403, and that is not worked around).
+# It has NOT been dispatched as part of its creation.
+#
+# PERMISSIONS — least privilege by design: the only permission granted is
+# contents: write, which is the minimum that can create a Release and
+# upload its assets (it includes the contents read that checkout needs).
+# No issues, pull-requests, packages, actions, or pages permissions are
+# granted. The credential used is the workflow's own GITHUB_TOKEN.
+#
+# SAFETY: refuses to run if the tag already exists as a Release (a
+# release is never silently overwritten), validates the tag and pack
+# path, and the uploaded manifest records the pack's byte size, SHA-256,
+# member count, and full member listing so anyone can re-verify the
+# asset without trusting this workflow.
+
+name: release-evidence (publisher tooling)
+
+on:
+  workflow_dispatch:
+    inputs:
+      pack_path:
+        description: "Path in this repo to the evidence pack ZIP (e.g. evidence/geaexsmp-evidence-v3.1.zip)"
+        required: true
+        type: string
+      tag:
+        description: "Release tag to create (e.g. evidence-v3.1). Must not already exist."
+        required: true
+        type: string
+      title:
+        description: "Release title (defaults to the tag)"
+        required: false
+        type: string
+      notes:
+        description: "Release notes (plain text)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release-evidence:
+    name: Create a permanent evidence Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Validate inputs and refuse to overwrite an existing Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACK_PATH: ${{ inputs.pack_path }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          case "$TAG" in *[!A-Za-z0-9._-]*|"")
+            echo "Invalid tag: '$TAG'"; exit 1 ;;
+          esac
+          case "$PACK_PATH" in *".."*|/*)
+            echo "Invalid pack path: '$PACK_PATH'"; exit 1 ;;
+          esac
+          [ -f "$PACK_PATH" ] || { echo "Pack not found in repo: $PACK_PATH"; exit 1; }
+          case "$PACK_PATH" in
+            *.zip) ;;
+            *) echo "Pack must be a .zip file: $PACK_PATH"; exit 1 ;;
+          esac
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release '$TAG' already exists - refusing to overwrite it."
+            exit 1
+          fi
+          echo "Inputs OK: pack=$PACK_PATH tag=$TAG"
+
+      - name: Build the release manifest (hashes + member listing)
+        env:
+          PACK_PATH: ${{ inputs.pack_path }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          MANIFEST="EVIDENCE-RELEASE-MANIFEST.txt"
+          {
+            echo "GEAEXSMP evidence release manifest"
+            echo "tag: $TAG"
+            echo "pack: $PACK_PATH"
+            echo "bytes: $(stat -c%s "$PACK_PATH")"
+            echo "sha256: $(sha256sum "$PACK_PATH" | awk '{print $1}')"
+            echo "members: $(zipinfo -1 "$PACK_PATH" | wc -l)"
+            echo "--- member listing (zipinfo -1) ---"
+            zipinfo -1 "$PACK_PATH"
+          } > "$MANIFEST"
+          cat "$MANIFEST"
+          echo "MANIFEST=$MANIFEST" >> "$GITHUB_ENV"
+
+      - name: Create the Release and upload pack + manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACK_PATH: ${{ inputs.pack_path }}
+          TAG: ${{ inputs.tag }}
+          TITLE: ${{ inputs.title }}
+          NOTES: ${{ inputs.notes }}
+        run: |
+          set -euo pipefail
+          [ -n "$TITLE" ] || TITLE="$TAG"
+          gh release create "$TAG" \
+            --title "$TITLE" \
+            --notes "$NOTES" \
+            "$PACK_PATH" "$MANIFEST"
+          echo "Release created: ${{ github.server_url }}/${{ github.repository }}/releases/tag/$TAG" >> "$GITHUB_STEP_SUMMARY"
