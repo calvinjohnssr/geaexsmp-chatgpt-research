@@ -1,0 +1,141 @@
+name: ChatGPT execution lane
+
+# Push-triggered execution lane (connectivity remediation Phase 1, item C1;
+# design: CONNECTIVITY-REMEDIATION-RESEARCH.md section 6b in the GEAEXSMP
+# project record). Approved by Calvin Lee Johns Sr., Dec 21, 2026.
+#
+# ChatGPT authors job bundles under chatgpt-exec/ and commits them through
+# its GitHub connector; a push touching chatgpt-exec/** IS the dispatch.
+# Muse authors ONLY this harness - never the scripts, tests, or expected
+# outcomes inside chatgpt-exec/. The harness verifies the bundle against
+# its own MANIFEST.sha256 (fail closed), runs chatgpt-exec/run.sh if
+# present, and returns the executed tree + captured logs + a harness
+# receipt as ONE artifact.
+#
+# Security model: contents: read token only; checkout credentials are not
+# persisted; NO secrets are available to this workflow; 30-minute cap;
+# GitHub-hosted runners are ephemeral and isolated; the job cannot write
+# anything back to this repository. Everything under chatgpt-exec/ is
+# treated as untrusted code that runs only inside the throwaway runner.
+
+on:
+  push:
+    paths:
+      - "chatgpt-exec/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chatgpt-exec-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  exec:
+    name: Verify manifest and execute lane job
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the pushed commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Record harness start time
+        run: |
+          mkdir -p lane-results
+          date -u +%Y-%m-%dT%H:%M:%SZ > lane-results/started-utc.txt
+
+      - name: Verify bundle against MANIFEST.sha256 (fail closed)
+        id: gate
+        run: |
+          set -euo pipefail
+          if [ ! -f chatgpt-exec/MANIFEST.sha256 ]; then
+            echo "FAIL: chatgpt-exec/MANIFEST.sha256 is missing; refusing to run." >&2
+            exit 1
+          fi
+          cd chatgpt-exec
+          # 1) Every listed file must exist and hash-match.
+          sha256sum -c --strict MANIFEST.sha256
+          # 2) The bundle must contain no file the manifest does not list
+          #    (MANIFEST.sha256 itself is the single exemption).
+          listed="$(awk '{n=$2; sub(/^\*/, "", n); print n}' MANIFEST.sha256 | LC_ALL=C sort)"
+          actual="$(find . -type f ! -name MANIFEST.sha256 -printf '%P\n' | LC_ALL=C sort)"
+          if [ "$listed" != "$actual" ]; then
+            echo "FAIL: bundle file set differs from the MANIFEST.sha256 listing." >&2
+            diff <(printf '%s\n' "$listed") <(printf '%s\n' "$actual") || true
+            exit 1
+          fi
+          echo "Manifest gate: PASS"
+
+      - name: Execute lane entry point (if present)
+        id: runjob
+        if: steps.gate.outcome == 'success'
+        run: |
+          if [ -f chatgpt-exec/run.sh ]; then
+            echo "present" > lane-results/entry-point.txt
+            set +e
+            bash chatgpt-exec/run.sh > lane-results/stdout.log 2> lane-results/stderr.log
+            code=$?
+            set -e
+            echo "$code" > lane-results/exit-code.txt
+            echo "run.sh exited $code (the lane job's exit code is data, not a harness failure)."
+          else
+            echo "absent" > lane-results/entry-point.txt
+            : > lane-results/stdout.log
+            echo "No entry point: chatgpt-exec/run.sh not present in this bundle; nothing executed." > lane-results/stderr.log
+          fi
+
+      - name: Write harness receipt
+        if: always()
+        env:
+          GATE_OUTCOME: ${{ steps.gate.outcome }}
+          RUNJOB_OUTCOME: ${{ steps.runjob.outcome }}
+        run: |
+          python3 - <<'PYEOF'
+          import datetime, hashlib, json, os
+          def read(p, default=""):
+              try:
+                  with open(p) as f:
+                      return f.read().strip()
+              except OSError:
+                  return default
+          manifest_sha = ""
+          try:
+              with open("chatgpt-exec/MANIFEST.sha256", "rb") as f:
+                  manifest_sha = hashlib.sha256(f.read()).hexdigest()
+          except OSError:
+              pass
+          exit_code = read("lane-results/exit-code.txt")
+          receipt = {
+              "harness": "chatgpt-exec",
+              "workflow": os.environ.get("GITHUB_WORKFLOW", ""),
+              "commit": os.environ.get("GITHUB_SHA", ""),
+              "ref": os.environ.get("GITHUB_REF", ""),
+              "run_id": os.environ.get("GITHUB_RUN_ID", ""),
+              "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT", ""),
+              "harness_started_utc": read("lane-results/started-utc.txt"),
+              "manifest_sha256_of_manifest_file": manifest_sha,
+              "manifest_gate_outcome": os.environ.get("GATE_OUTCOME", ""),
+              "entry_point": read("lane-results/entry-point.txt", "unknown"),
+              "job_step_outcome": os.environ.get("RUNJOB_OUTCOME", ""),
+              "job_exit_code": int(exit_code) if exit_code.lstrip("-").isdigit() else None,
+              "receipt_written_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+          }
+          with open("lane-results/receipt.json", "w") as f:
+              json.dump(receipt, f, indent=2, sort_keys=True)
+              f.write("\n")
+          print(json.dumps(receipt, indent=2, sort_keys=True))
+          PYEOF
+
+      - name: Upload lane artifact (executed tree + logs + receipt)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: chatgpt-exec-${{ github.run_id }}
+          path: |
+            chatgpt-exec
+            lane-results
+          include-hidden-files: true
+          retention-days: 30
+          if-no-files-found: error
