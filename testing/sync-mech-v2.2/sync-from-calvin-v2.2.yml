@@ -1,0 +1,93 @@
+# Sync preview from Calvin's fork — v2.2, HARDENED and approval-gated.
+#
+# Installs at: .github/workflows/sync-from-calvin-v2.2.yml in
+# dgzrhb7f67-commits/geaexsmp-preview (Austin's import-copy preview repo),
+# together with sync-v2.2.sh + verify-deploy-v2.2.sh +
+# REQUIRED-ASSETS.txt + the approvals/ registry at .github/scripts/
+# (check-freshness-v2.2.sh is an ops tool; see FRESHNESS-SPEC.md).
+# See the v2.2 README.
+#
+# WHY v2.2: ChatGPT's independent verification of v2.1 ran 17 exact
+# helper scenarios and found 8 unexpected false-successes: the deploy
+# verifier hashed an HTTP 404's empty body and "matched" a zero-byte
+# file, and accepted a manifest with no valid path (F-D17 HIGH); the
+# freshness checker accepted semantically void attestations — null
+# revision identities, disagreeing SHAs, SKIPPED deployments under a
+# deploy requirement, VERIFIED claims with zero files checked
+# (F-D18 HIGH); and it exited 0 when its own validator subprocess
+# died (F-D19 HIGH). The mandatory-asset manifest also predated the
+# /server/ route (F-D10a HIGH), deploy verification covered only one
+# of the two authorized preview hosts (F-D13a MEDIUM), and the
+# approval reference was never bound to an actual record (F-D16,
+# open half). v2.2 corrects all of them; v1, v2 and v2.1 are
+# preserved uninstalled as evidence. DO NOT INSTALL v1, v2 OR v2.1.
+#
+# F-D16 DISPATCH MODEL (summary; full text in the v2.2 README): this
+# workflow runs ONLY on manual workflow_dispatch. Dispatching requires
+# repository write access, and the dispatcher must supply BOTH the
+# full SHA of the approved source commit AND approval_ref — the
+# identifier of the approval record for that exact SHA (a LEDGER.md
+# entry in calvinjohnssr/geaexsmp-ai-collaboration, or an Austin
+# decision record). BEFORE dispatching, a repo writer must have
+# committed the matching approvals-registry entry
+# (.github/scripts/approvals/<approval_ref>.approval, created from
+# the ledger record — see approvals/README.md in the package). The
+# sync verifies the entry (existence, ACTIVE status, approver, exact
+# SHA) and refuses to run without it, and records approval_ref +
+# approval_verified in sync-status.json so every published state can
+# be audited back to its approval.
+#
+# F-D13a: deploy verification covers BOTH authorized preview hosts
+# (geaexsmp-preview.pages.dev and preview.geaexsmp.net), each
+# attested separately in sync-status.json; VERIFIED requires both.
+#
+# F-D9 — actions/checkout is pinned to a full reviewed commit SHA
+# (v4.2.2), not the mutable @v4 tag.
+#
+# The sync itself lives in .github/scripts/sync-v2.2.sh so the exact
+# bytes that run here are the exact bytes the local harness tests — no
+# extraction, no drift between "tested" and "shipped".
+#
+# WARNING: public/ in the preview repo is a MIRROR. Hand-edits inside
+# public/ are overwritten by the next sync. Edit the site in Calvin's
+# fork, never here.
+
+name: Sync preview from Calvin's fork (v2.2)
+
+on:
+  workflow_dispatch:
+    inputs:
+      approved_sha:
+        description: "Full 40-char SHA of Calvin's fork main that was approved for publication"
+        required: true
+        type: string
+      approval_ref:
+        description: "Approval record for this exact SHA (e.g. LEDGER.md entry MSG-2026-0015 in geaexsmp-ai-collaboration, or an Austin decision record ID). A matching entry must already exist in .github/scripts/approvals/ (F-D16)."
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-from-calvin-v2-2
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout preview repo
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2, pinned by full SHA (F-D9)
+        with:
+          fetch-depth: 0
+
+      - name: Run hardened sync v2.2 (approval-gated, approval-record-bound)
+        shell: bash
+        env:
+          APPROVED_SHA: ${{ inputs.approved_sha }}
+          APPROVAL_REF: ${{ inputs.approval_ref }}
+          SOURCE_URL: https://github.com/calvinjohnssr/Geaex.github.io.git
+          SOURCE_BRANCH: main
+          DEPLOY_BASE_URLS: "https://geaexsmp-preview.pages.dev https://preview.geaexsmp.net"
+        run: bash .github/scripts/sync-v2.2.sh

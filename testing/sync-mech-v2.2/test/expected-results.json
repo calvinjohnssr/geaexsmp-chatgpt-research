@@ -1,0 +1,727 @@
+{
+  "schema": "geaexsmp-sync-test-expectations/1",
+  "package": "sync-mech v2.2",
+  "note": "Every assertion is expected to PASS. A PASS on a 'v1/v2/v2.1 exhibits defect' assertion means the defect was reproduced exactly as expected on the old version; a PASS on a v2.2 assertion means the correction held. B/M/N are the 86 v2.1 assertion mappings preserved with identical IDs and semantics; C-* are ChatGPT's 17 independent v2.1 scenarios (the 8 false-successes as negative controls, with v2.1 defect proofs where the fixture permits); X-* are the v2.2 package regressions (F-D10a, F-D13a, F-D16 binding, monitoring containment).",
+  "assertions": [
+    {
+      "id": "B-A1",
+      "suite": "baseline-13",
+      "description": "baseline(a1) run exits 0",
+      "expected": "PASS"
+    },
+    {
+      "id": "B-A2",
+      "suite": "baseline-13",
+      "description": "baseline(a2) public/ byte-identical to source tree (sha256 manifest)",
+      "expected": "PASS"
+    },
+    {
+      "id": "B-A3",
+      "suite": "baseline-13",
+      "description": "baseline(a3) stale preview-only file removed by wholesale replace",
+      "expected": "PASS"
+    },
+    {
+      "id": "B-B1",
+      "suite": "baseline-13",
+      "description": "baseline(b1) run exits 0",
+      "expected": "PASS"
+    },
+    {
+      "id": "B-B2",
+      "suite": "baseline-13",
+      "description": "baseline(b2) public/ byte-identical to updated source tree",
+      "expected": "PASS"
+    },
+    {
+      "id": "B-B4",
+      "suite": "baseline-13",
+      "description": "baseline(b4) upstream addition (brand-new.txt) propagated",
+      "expected": "PASS"
+    },
+    {
+      "id": "B-B5",
+      "suite": "baseline-13",
+      "description": "baseline(b5) upstream edit present in index.html",
+      "expected": "PASS"
+    },
+    {
+      "id": "B-B3",
+      "suite": "baseline-13",
+      "description": "baseline(b3) upstream deletion of an optional file propagated (status.json deletion now aborts by design \u2014 F-D10; see N-D10)",
+      "expected": "PASS"
+    },
+    {
+      "id": "B-C1",
+      "suite": "baseline-13",
+      "description": "baseline(c1) run exits 0",
+      "expected": "PASS"
+    },
+    {
+      "id": "B-C2",
+      "suite": "baseline-13",
+      "description": "baseline(c2) no commit touches public/ (heartbeat may touch sync-status.json only); public/ manifest identical",
+      "expected": "PASS"
+    },
+    {
+      "id": "B-D1",
+      "suite": "baseline-13",
+      "description": "baseline(d1) run fails loudly (non-zero exit)",
+      "expected": "PASS"
+    },
+    {
+      "id": "B-D2",
+      "suite": "baseline-13",
+      "description": "baseline(d2) HEAD unchanged \u2014 nothing committed (aborted runs write no heartbeat)",
+      "expected": "PASS"
+    },
+    {
+      "id": "B-D3",
+      "suite": "baseline-13",
+      "description": "baseline(d3) public/ untouched by the failed run",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D1A",
+      "suite": "map-39",
+      "description": "M-D1 v1 exhibits defect: exit 0 and the WRONG root homepage was published",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D1B",
+      "suite": "map-39",
+      "description": "M-D1 v2.2 aborts on ambiguous root (F-D1 fix carried)",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D1C",
+      "suite": "map-39",
+      "description": "M-D1 v2.2 leaves target HEAD + public/ untouched",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D2A",
+      "suite": "map-39",
+      "description": "M-D2 v1 exhibits defect: exit 0 and /shop/ was DELETED from the preview",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D2B",
+      "suite": "map-39",
+      "description": "M-D2 v2.2 aborts on missing mandatory routes (F-D2 fix carried)",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D2C",
+      "suite": "map-39",
+      "description": "M-D2 v2.2 leaves target HEAD + public/ untouched (last good preserved)",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D3A",
+      "suite": "map-39",
+      "description": "M-D3 v1 exhibits defect: exit 0 but required.txt silently omitted by git archive",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D3B",
+      "suite": "map-39",
+      "description": "M-D3 v2.2 publishes required.txt (blob extraction + manifest verification, F-D3 fix carried)",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D4A",
+      "suite": "map-39",
+      "description": "M-D4 v1 exhibits defect: the published public/index.html is a SYMLINK",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D4B",
+      "suite": "map-39",
+      "description": "M-D4 v2.2 aborts on symlink/gitlink modes (F-D4 fix carried)",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D4C",
+      "suite": "map-39",
+      "description": "M-D4 v2.2 leaves target HEAD + public/ untouched",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D5A",
+      "suite": "map-39",
+      "description": "M-D5 v1 exhibits gap: a completed v1 run leaves NO status/heartbeat record at all",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D5B",
+      "suite": "map-39",
+      "description": "M-D5 v2.2 writes a committed heartbeat (source SHA + pushed commit + UTC time)",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D5C",
+      "suite": "map-39",
+      "description": "M-D5 checker passes on a fresh heartbeat (exit 0)",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D5D",
+      "suite": "map-39",
+      "description": "M-D5 checker ALARMS on a >6h-old heartbeat (exit 1)",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D5E",
+      "suite": "map-39",
+      "description": "M-D5 checker ALARMS when the status file is missing (exit 1)",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D6A",
+      "suite": "map-39",
+      "description": "M-D6 v1 exhibits defect: it published a commit nobody approved (no gate exists)",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D6B",
+      "suite": "map-39",
+      "description": "M-D6 v2.2 aborts when HEAD != APPROVED_SHA, target untouched (F-D6 fix carried)",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D6C",
+      "suite": "map-39",
+      "description": "M-D6 v2.2 aborts when APPROVED_SHA is empty",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D7A",
+      "suite": "map-39",
+      "description": "M-D7 v1 exhibits gap: no pushed-vs-deployed attestation exists after a v1 run",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D7B",
+      "suite": "map-39",
+      "description": "M-D7 v2.2 records DEPLOY-UNVERIFIED (pushed != served) instead of claiming deployment",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D7C",
+      "suite": "map-39",
+      "description": "M-D7 v2.2 records VERIFIED + deployed_source_sha once served bytes match the pushed tree",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D9A",
+      "suite": "map-39",
+      "description": "M-D9 v1 exhibits gap: actions/checkout referenced by mutable tag (@v4)",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D9B",
+      "suite": "map-39",
+      "description": "M-D9 v2.2 pins every action to a full 40-char commit SHA (F-D9 fix carried)",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D8A",
+      "suite": "map-39",
+      "description": "M-D8 v2.2 failed fetch aborts, target untouched (control holds)",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D8B",
+      "suite": "map-39",
+      "description": "M-D8 v1 failed fetch aborts, target untouched (control, as the audit found)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D10A",
+      "suite": "new-47-preserved",
+      "description": "N-D10 v2 exhibits defect: source missing assets/shop.js PASSED its gate and the asset was deleted from the preview",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D10B",
+      "suite": "new-47-preserved",
+      "description": "N-D10 v2.2 aborts when a required asset (assets/shop.js) is missing (F-D10 fix)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D10C",
+      "suite": "new-47-preserved",
+      "description": "N-D10 v2.2 leaves target HEAD + public/ untouched (last good preserved)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D10D",
+      "suite": "new-47-preserved",
+      "description": "N-D10 v2.2 aborts when the required stylesheet (assets/design.css) is missing",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D10E",
+      "suite": "new-47-preserved",
+      "description": "N-D10 v2.2 aborts when a required media asset (assets/img/logo.jpg) is missing",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D10F",
+      "suite": "new-47-preserved",
+      "description": "N-D10 v2.2 still syncs when an OPTIONAL (non-required) file is deleted \u2014 the manifest gates required assets only",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D10G",
+      "suite": "new-47-preserved",
+      "description": "N-D10 v2.2 propagated the optional file's deletion",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D11A",
+      "suite": "new-47-preserved",
+      "description": "N-D11 v2 exhibits defect: the space-delimited route check accepted the spoof path and published a tree with NO real /shop/ route",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D11B",
+      "suite": "new-47-preserved",
+      "description": "N-D11 v2.2 aborts: exact-key lookup finds no shop/index.html despite the spoof path (F-D11 fix)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D11C",
+      "suite": "new-47-preserved",
+      "description": "N-D11 v2.2 leaves target HEAD + public/ untouched",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D12A",
+      "suite": "new-47-preserved",
+      "description": "N-D12 v2 exhibits defect: exit 0, but the COMMITTED shop.js blob differs from the approved blob (git attributes transformed it at add time)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D12B",
+      "suite": "new-47-preserved",
+      "description": "N-D12 v2.2 publishes the EXACT approved blob despite target .gitattributes (byte-preserving staging + stage-2/3 blob gates)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D12C",
+      "suite": "new-47-preserved",
+      "description": "N-D12 stage 4: the REMOTE committed revision carries the exact approved blob for shop.js",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D12D",
+      "suite": "new-47-preserved",
+      "description": "N-D12 v2.2 propagates and verifies git MODE exactly (100755 source file stays 100755 in the target commit)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D12E",
+      "suite": "new-47-preserved",
+      "description": "N-D12 v2.2 aborts BEFORE push when staged content is mutated at commit time (stage-3 gate; hook vector simulated \u2014 platform git disables hooks, see TEST-REPORT-4)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D12F",
+      "suite": "new-47-preserved",
+      "description": "N-D12 remote HEAD unchanged after the stage-3 abort \u2014 nothing was published",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D13A",
+      "suite": "new-47-preserved",
+      "description": "N-D13 v2 exhibits defect: it attested deploy VERIFIED while assets/shop.js served STALE bytes (routes-only check)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D13B",
+      "suite": "new-47-preserved",
+      "description": "N-D13 v2.2 records DEPLOY-UNVERIFIED when one asset is stale, even with all HTML fresh (F-D13 fix)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D13C",
+      "suite": "new-47-preserved",
+      "description": "N-D13 v2.2 reports the run as PARTIAL with exit code 3 \u2014 never success (F-D15)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D13D",
+      "suite": "new-47-preserved",
+      "description": "N-D13 v2.2 names the mismatched asset (assets/shop.js) in the status record",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D13E",
+      "suite": "new-47-preserved",
+      "description": "N-D13 positive control: full fresh tree served -> VERIFIED with all 15 files checked (FULL_TREE scope)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D14A",
+      "suite": "new-47-preserved",
+      "description": "N-D14 checker accepts a valid, fresh, schema-/4 record (exit 0)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D14B",
+      "suite": "new-47-preserved",
+      "description": "N-D14 checker ALARMS on malformed JSON (strict parse, not grep)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D14C",
+      "suite": "new-47-preserved",
+      "description": "N-D14 checker ALARMS when a required field (approval_ref) is missing",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D14D",
+      "suite": "new-47-preserved",
+      "description": "N-D14 checker ALARMS on a PARTIAL result record",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D14E",
+      "suite": "new-47-preserved",
+      "description": "N-D14 checker ALARMS on a DEPLOY-UNVERIFIED record",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D14F",
+      "suite": "new-47-preserved",
+      "description": "N-D14 checker ALARMS on a future-dated success timestamp",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D14G",
+      "suite": "new-47-preserved",
+      "description": "N-D14 checker ALARMS on a stale (>6h) record",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D14H",
+      "suite": "new-47-preserved",
+      "description": "N-D14 checker REJECTS a v2-format record (schema is versioned; old records cannot pass silently)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D14I",
+      "suite": "new-47-preserved",
+      "description": "N-D14 checker reports the three ages SEPARATELY (attempt / successful push / verified deploy)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D14J",
+      "suite": "new-47-preserved",
+      "description": "N-D14 alarm DELIVERY fires on a malformed record (ALARM_CMD sink received the reason)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D14K",
+      "suite": "new-47-preserved",
+      "description": "N-D14 alarm DELIVERY fires on a stale record",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D14L",
+      "suite": "new-47-preserved",
+      "description": "N-D14 alarm does NOT fire on a valid fresh record (no false alarms)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D15A",
+      "suite": "new-47-preserved",
+      "description": "N-D15 v2 exhibits defect: heartbeat push REJECTED, yet v2 exited 0 (warning only)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D15B",
+      "suite": "new-47-preserved",
+      "description": "N-D15 v2.2 exits 1 when the heartbeat push is rejected, and says plainly the attestation did not land (F-D15 fix)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D15C",
+      "suite": "new-47-preserved",
+      "description": "N-D15 rollback by git revert + push succeeds (no force-push, no history rewrite)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D15D",
+      "suite": "new-47-preserved",
+      "description": "N-D15 after rollback the preview tree is byte-identical to the FIRST synced source (RB-1)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D15E",
+      "suite": "new-47-preserved",
+      "description": "N-D15 history is non-destructive: the reverted sync commit AND its revert are both in the log",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D16A",
+      "suite": "new-47-preserved",
+      "description": "N-D16 v2.2 refuses to run with an EMPTY approval reference (a bare SHA is not an approval)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D16B",
+      "suite": "new-47-preserved",
+      "description": "N-D16 the approval reference is recorded in sync-status.json for every published run",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D16C",
+      "suite": "new-47-preserved",
+      "description": "N-D16 the v2.2 workflow declares approval_ref as a REQUIRED dispatch input",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D16D",
+      "suite": "new-47-preserved",
+      "description": "N-D16 v2 context: its workflow has no approval reference at all (the gap F-D16 names)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-CCA",
+      "suite": "new-47-preserved",
+      "description": "N-CC a sync from a STALE clone is rejected non-fast-forward and exits 1 (never force-pushed)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-CCB",
+      "suite": "new-47-preserved",
+      "description": "N-CC the remote HEAD is still exactly the external commit after the rejected sync",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-CCC",
+      "suite": "new-47-preserved",
+      "description": "N-CC no sync commit reached the remote",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-CCD",
+      "suite": "new-47-preserved",
+      "description": "N-CC second concurrent runner (stale base, different approved source) FAILS instead of overwriting the winner",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-CCE",
+      "suite": "new-47-preserved",
+      "description": "N-CC the remote tree is exactly the WINNER's approved source \u2014 no interleaved or partial state",
+      "expected": "PASS"
+    },
+    {
+      "id": "C-01A",
+      "suite": "chatgpt-17",
+      "description": "C-01 v2.1 exhibits F-D17 defect: a MISSING file (HTTP 404) 'matched' the zero-byte hash and the verifier exited 0",
+      "expected": "PASS"
+    },
+    {
+      "id": "C-01",
+      "suite": "chatgpt-17",
+      "description": "C-01 v2.2 verifier REJECTS the missing file: exit 1, named as HTTP 404 \u2014 a failed fetch is never hashed (F-D17 fix)",
+      "expected": "PASS"
+    },
+    {
+      "id": "C-02",
+      "suite": "chatgpt-17",
+      "description": "C-02 v2.2 verifier ACCEPTS a genuine zero-byte file served with HTTP 200 \u2014 valid-empty-200 is not missing-404 (F-D17)",
+      "expected": "PASS"
+    },
+    {
+      "id": "C-03A",
+      "suite": "chatgpt-17",
+      "description": "C-03 v2.1 exhibits F-D17 defect: a manifest whose lines carry NO valid path 'verified' zero files and exited 0",
+      "expected": "PASS"
+    },
+    {
+      "id": "C-03",
+      "suite": "chatgpt-17",
+      "description": "C-03 v2.2 verifier refuses a manifest with no valid path entries (exit 2, nothing verified) (F-D17 fix)",
+      "expected": "PASS"
+    },
+    {
+      "id": "C-04",
+      "suite": "chatgpt-17",
+      "description": "C-04 v2.2 verifier refuses a manifest with DUPLICATE path entries (exit 2) (F-D17)",
+      "expected": "PASS"
+    },
+    {
+      "id": "C-05",
+      "suite": "chatgpt-17",
+      "description": "C-05 v2.2 verifier refuses when the manifest count (2) != the expected count (3) \u2014 the check cannot silently shrink (F-D17)",
+      "expected": "PASS"
+    },
+    {
+      "id": "C-15",
+      "suite": "chatgpt-17",
+      "description": "C-15 v2.2 verifier passes a complete manifest at the expected count and REPORTS the checked count (2 files) (F-D17)",
+      "expected": "PASS"
+    },
+    {
+      "id": "C-14",
+      "suite": "chatgpt-17",
+      "description": "C-14 v2.2 checker accepts a fully self-consistent VERIFIED /4 record (positive control for the F-D18 rules)",
+      "expected": "PASS"
+    },
+    {
+      "id": "C-06",
+      "suite": "chatgpt-17",
+      "description": "C-06 v2.2 checker ALARMS: deploy VERIFIED with a NULL deployed revision identity (F-D18 fix)",
+      "expected": "PASS"
+    },
+    {
+      "id": "C-06A",
+      "suite": "chatgpt-17",
+      "description": "C-06 v2.1 exhibits F-D18 defect: the same null-identity VERIFIED record passed its checker (exit 0)",
+      "expected": "PASS"
+    },
+    {
+      "id": "C-07",
+      "suite": "chatgpt-17",
+      "description": "C-07 v2.2 checker ALARMS: deployed SHA disagrees with source/approved SHA (F-D18 fix)",
+      "expected": "PASS"
+    },
+    {
+      "id": "C-07A",
+      "suite": "chatgpt-17",
+      "description": "C-07 v2.1 exhibits F-D18 defect: disagreeing SHAs passed (it never compared them)",
+      "expected": "PASS"
+    },
+    {
+      "id": "C-08",
+      "suite": "chatgpt-17",
+      "description": "C-08 v2.2 checker ALARMS: deploy SKIPPED under --require-deploy, despite a fresh carried-forward verified-deploy timestamp (F-D18 fix)",
+      "expected": "PASS"
+    },
+    {
+      "id": "C-08A",
+      "suite": "chatgpt-17",
+      "description": "C-08 v2.1 exhibits F-D18 defect: the SKIPPED record passed even with --require-deploy (the historical timestamp satisfied it)",
+      "expected": "PASS"
+    },
+    {
+      "id": "C-09",
+      "suite": "chatgpt-17",
+      "description": "C-09 v2.2 checker ALARMS: deploy VERIFIED with ZERO files checked (F-D18 fix)",
+      "expected": "PASS"
+    },
+    {
+      "id": "C-09A",
+      "suite": "chatgpt-17",
+      "description": "C-09 v2.1 exhibits F-D18 defect: a zero-file VERIFIED claim passed",
+      "expected": "PASS"
+    },
+    {
+      "id": "C-10",
+      "suite": "chatgpt-17",
+      "description": "C-10 v2.2 checker ALARMS: null run_utc (F-D18 fix)",
+      "expected": "PASS"
+    },
+    {
+      "id": "C-10A",
+      "suite": "chatgpt-17",
+      "description": "C-10 v2.1 exhibits F-D18 defect: a null run timestamp passed",
+      "expected": "PASS"
+    },
+    {
+      "id": "C-17",
+      "suite": "chatgpt-17",
+      "description": "C-17 v2.2 checker ALARMS: last_verified_deploy_utc POSTDATES the run attesting it \u2014 invalid timestamp relationship (F-D18)",
+      "expected": "PASS"
+    },
+    {
+      "id": "C-11A",
+      "suite": "chatgpt-17",
+      "description": "C-11 v2.1 exhibits F-D19 defect: validator subprocess exits 7, checker still exits 0 (dead monitor, green light)",
+      "expected": "PASS"
+    },
+    {
+      "id": "C-11",
+      "suite": "chatgpt-17",
+      "description": "C-11 v2.2 checker ALARMS + delivers when its validator subprocess dies (exit 7) \u2014 fail closed (F-D19 fix)",
+      "expected": "PASS"
+    },
+    {
+      "id": "C-12",
+      "suite": "chatgpt-17",
+      "description": "C-12 v2.2 checker ALARMS on validator output that is not a verdict stream (garbage) (F-D19)",
+      "expected": "PASS"
+    },
+    {
+      "id": "C-13",
+      "suite": "chatgpt-17",
+      "description": "C-13 v2.2 checker ALARMS on contradictory validator output (two terminal verdicts) (F-D19)",
+      "expected": "PASS"
+    },
+    {
+      "id": "C-16",
+      "suite": "chatgpt-17",
+      "description": "C-16 v2.2 checker + genuine validator: valid record passes, alarm does NOT fire (no false alarms) (F-D19)",
+      "expected": "PASS"
+    },
+    {
+      "id": "X-D10aB",
+      "suite": "v22-new",
+      "description": "X-D10a REQUIRED-ASSETS.txt lists server/index.html (F-D10a)",
+      "expected": "PASS"
+    },
+    {
+      "id": "X-D10aA",
+      "suite": "v22-new",
+      "description": "X-D10a v2.2 ABORTS when the source lacks server/index.html \u2014 its removal prevents publication, last good preserved (F-D10a regression)",
+      "expected": "PASS"
+    },
+    {
+      "id": "X-D13aA",
+      "suite": "v22-new",
+      "description": "X-D13a v2.2 verifies BOTH hosts and attests each separately (deploy_hosts: 2 x VERIFIED, 15 files each) (F-D13a)",
+      "expected": "PASS"
+    },
+    {
+      "id": "X-D13aB",
+      "suite": "v22-new",
+      "description": "X-D13a one stale host -> aggregate DEPLOY-UNVERIFIED + PARTIAL (exit 3); the FRESH host's VERIFIED is attested as its own fact, never as evidence about the stale one (F-D13a)",
+      "expected": "PASS"
+    },
+    {
+      "id": "X-D16A",
+      "suite": "v22-new",
+      "description": "X-D16 v2.2 refuses a NONEXISTENT approval reference (no registry entry) \u2014 target untouched (F-D16 binding)",
+      "expected": "PASS"
+    },
+    {
+      "id": "X-D16B",
+      "suite": "v22-new",
+      "description": "X-D16 v2.2 refuses a MISMATCHED approval reference (registry entry approves a different SHA) (F-D16 binding)",
+      "expected": "PASS"
+    },
+    {
+      "id": "X-D16C",
+      "suite": "v22-new",
+      "description": "X-D16 v2.2 refuses a REVOKED approval entry \u2014 a withdrawn authorization authorizes nothing (F-D16 binding)",
+      "expected": "PASS"
+    },
+    {
+      "id": "X-D16D",
+      "suite": "v22-new",
+      "description": "X-D16 a verified approval is recorded as approval_verified: true in the /4 status record",
+      "expected": "PASS"
+    },
+    {
+      "id": "X-MON1",
+      "suite": "v22-new",
+      "description": "X-MON a FAILING alarm delivery is reported and the alarm still stands (exit 1) \u2014 monitoring failure never converts to a pass",
+      "expected": "PASS"
+    }
+  ]
+}

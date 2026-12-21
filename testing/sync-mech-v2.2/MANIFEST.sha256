@@ -1,0 +1,14 @@
+30be19ba9fd0251420deec8c0f31b3cc346a4fce1a22daaf164016fd5cb577c0  ./FRESHNESS-SPEC.md
+472c4102de938b691251a6217dd7f0362dfd2bfb8ef52153d1a1c3b3d2ab5a14  ./README.md
+0ed138dee0298a3495a649649975741668a6556c3df483abaf754c7aaee3bdb0  ./REQUIRED-ASSETS.txt
+330886f049fdee73e1c05dfeb4c709da4a046d1232c92b959071cce19dcd71ed  ./TEST-REPORT-4.md
+e1d98225cdde1b93f83a02c674cdfdddf0c6564f66a559dca459be85dd6e574d  ./approvals/README.md
+4f8d1148d08cdfec74839b9acf0d7a0fd7dd00b40c6cb5cb9963f25aa031acfe  ./check-freshness-v2.2.sh
+4a029b0eeaba6d7f1657d975c7542a0045fdc07b2cb2b9a295ae005cef114b2f  ./sync-from-calvin-v2.2.yml
+48228b8e769b59b5931b669b0ca73b436756a544cd95a64e613648d0456d0c64  ./sync-v2.2.sh
+9a03a2a160b3482eb79545690790dc7481f50c4a0f60bd1d1c7c2fc13ea1a184  ./verify-deploy-v2.2.sh
+589bbf2d79c38a2ae2a65ba6d5ad2754841f4bb468456b9d2036a91c15637749  ./test/check-expected.py
+a376bf2b4619963e5e7b3c3d65f3ab1b68e2b1598a298be644c3f8efe09b00c9  ./test/expected-results.json
+ececf9e92bb36a09a00ebfb94ee9755a1f12c7a2d53a8196979db637cecae66e  ./test/results-v2.2.tsv
+5e1389b0c0c17f4f2dad6c194d96d786acf72137dd7c8b5349a7dbe7aa8f3dcb  ./test/run-tests-v2.2.sh
+6ed3cd0f3bd138e81b17d033c9b6dad108fcf8814e4c9823366007034e89d7c1  ./test/test-run-v2.2.log
