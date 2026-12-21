@@ -1,0 +1,1153 @@
+{
+ "package": "sync-mech v2.6",
+ "schema": "geaexsmp-sync-status/8",
+ "note": "Expected outcome of every assertion in run-tests-v2.6.sh. All 227 assertions are expected to PASS when the v2.6 mechanism behaves as specified. Groups B..H are the 216 v2.5 assertions preserved with identical IDs and semantics (verdict text updated only where it names the version under test); group I is new in v2.6 (F-D36/F-D37 fixes + defect proofs against v2.5 + range-edge controls). CG-V25-01 is a harness fixture repair (group C setup), not an assertion. check-expected.py compares assertion IDs and PASS/FAIL status only; descriptions are documentation.",
+ "assertions": [
+  {
+   "id": "B-A1",
+   "description": "baseline(a1) run exits 0",
+   "expected": "PASS"
+  },
+  {
+   "id": "B-A2",
+   "description": "baseline(a2) public/ byte-identical to source tree (sha256 manifest)",
+   "expected": "PASS"
+  },
+  {
+   "id": "B-A3",
+   "description": "baseline(a3) stale preview-only file removed by wholesale replace",
+   "expected": "PASS"
+  },
+  {
+   "id": "B-B1",
+   "description": "baseline(b1) run exits 0",
+   "expected": "PASS"
+  },
+  {
+   "id": "B-B2",
+   "description": "baseline(b2) public/ byte-identical to updated source tree",
+   "expected": "PASS"
+  },
+  {
+   "id": "B-B3",
+   "description": "baseline(b3) upstream deletion of an optional file propagated (status.json deletion now aborts by design \u2014 F-D10; see N-D10)",
+   "expected": "PASS"
+  },
+  {
+   "id": "B-B4",
+   "description": "baseline(b4) upstream addition (brand-new.txt) propagated",
+   "expected": "PASS"
+  },
+  {
+   "id": "B-B5",
+   "description": "baseline(b5) upstream edit present in index.html",
+   "expected": "PASS"
+  },
+  {
+   "id": "B-C1",
+   "description": "baseline(c1) run exits 0",
+   "expected": "PASS"
+  },
+  {
+   "id": "B-C2",
+   "description": "baseline(c2) no commit touches public/ (heartbeat may touch sync-status.json only); public/ manifest identical",
+   "expected": "PASS"
+  },
+  {
+   "id": "B-D1",
+   "description": "baseline(d1) run fails loudly (non-zero exit)",
+   "expected": "PASS"
+  },
+  {
+   "id": "B-D2",
+   "description": "baseline(d2) HEAD unchanged \u2014 nothing committed (aborted runs write no heartbeat)",
+   "expected": "PASS"
+  },
+  {
+   "id": "B-D3",
+   "description": "baseline(d3) public/ untouched by the failed run",
+   "expected": "PASS"
+  },
+  {
+   "id": "M-D1A",
+   "description": "M-D1 v1 exhibits defect: exit 0 and the WRONG root homepage was published",
+   "expected": "PASS"
+  },
+  {
+   "id": "M-D1B",
+   "description": "M-D1 v2.6 aborts on ambiguous root (F-D1 fix carried)",
+   "expected": "PASS"
+  },
+  {
+   "id": "M-D1C",
+   "description": "M-D1 v2.6 leaves target HEAD + public/ untouched",
+   "expected": "PASS"
+  },
+  {
+   "id": "M-D2A",
+   "description": "M-D2 v1 exhibits defect: exit 0 and /shop/ was DELETED from the preview",
+   "expected": "PASS"
+  },
+  {
+   "id": "M-D2B",
+   "description": "M-D2 v2.6 aborts on missing mandatory routes (F-D2 fix carried)",
+   "expected": "PASS"
+  },
+  {
+   "id": "M-D2C",
+   "description": "M-D2 v2.6 leaves target HEAD + public/ untouched (last good preserved)",
+   "expected": "PASS"
+  },
+  {
+   "id": "M-D3A",
+   "description": "M-D3 v1 exhibits defect: exit 0 but required.txt silently omitted by git archive",
+   "expected": "PASS"
+  },
+  {
+   "id": "M-D3B",
+   "description": "M-D3 v2.6 publishes required.txt (blob extraction + manifest verification, F-D3 fix carried)",
+   "expected": "PASS"
+  },
+  {
+   "id": "M-D4A",
+   "description": "M-D4 v1 exhibits defect: the published public/index.html is a SYMLINK",
+   "expected": "PASS"
+  },
+  {
+   "id": "M-D4B",
+   "description": "M-D4 v2.6 aborts on symlink/gitlink modes (F-D4 fix carried)",
+   "expected": "PASS"
+  },
+  {
+   "id": "M-D4C",
+   "description": "M-D4 v2.6 leaves target HEAD + public/ untouched",
+   "expected": "PASS"
+  },
+  {
+   "id": "M-D5A",
+   "description": "M-D5 v1 exhibits gap: a completed v1 run leaves NO status/heartbeat record at all",
+   "expected": "PASS"
+  },
+  {
+   "id": "M-D5B",
+   "description": "M-D5 v2.6 writes a committed heartbeat (source SHA + pushed commit + UTC time)",
+   "expected": "PASS"
+  },
+  {
+   "id": "M-D5C",
+   "description": "M-D5 checker passes on a fresh heartbeat (exit 0)",
+   "expected": "PASS"
+  },
+  {
+   "id": "M-D5D",
+   "description": "M-D5 checker ALARMS on a >6h-old heartbeat (exit 1)",
+   "expected": "PASS"
+  },
+  {
+   "id": "M-D5E",
+   "description": "M-D5 checker ALARMS when the status file is missing (exit 1)",
+   "expected": "PASS"
+  },
+  {
+   "id": "M-D6A",
+   "description": "M-D6 v1 exhibits defect: it published a commit nobody approved (no gate exists)",
+   "expected": "PASS"
+  },
+  {
+   "id": "M-D6B",
+   "description": "M-D6 v2.6 aborts when HEAD != APPROVED_SHA, target untouched (F-D6 fix carried)",
+   "expected": "PASS"
+  },
+  {
+   "id": "M-D6C",
+   "description": "M-D6 v2.6 aborts when APPROVED_SHA is empty",
+   "expected": "PASS"
+  },
+  {
+   "id": "M-D7A",
+   "description": "M-D7 v1 exhibits gap: no pushed-vs-deployed attestation exists after a v1 run",
+   "expected": "PASS"
+  },
+  {
+   "id": "M-D7B",
+   "description": "M-D7 v2.6 records DEPLOY-UNVERIFIED (pushed != served) instead of claiming deployment",
+   "expected": "PASS"
+  },
+  {
+   "id": "M-D7C",
+   "description": "M-D7 v2.6 records VERIFIED + deployed_source_sha once served bytes match the pushed tree",
+   "expected": "PASS"
+  },
+  {
+   "id": "M-D8A",
+   "description": "M-D8 v2.6 failed fetch aborts, target untouched (control holds)",
+   "expected": "PASS"
+  },
+  {
+   "id": "M-D8B",
+   "description": "M-D8 v1 failed fetch aborts, target untouched (control, as the audit found)",
+   "expected": "PASS"
+  },
+  {
+   "id": "M-D9A",
+   "description": "M-D9 v1 exhibits gap: actions/checkout referenced by mutable tag (@v4)",
+   "expected": "PASS"
+  },
+  {
+   "id": "M-D9B",
+   "description": "M-D9 v2.6 pins every action to a full 40-char commit SHA (F-D9 fix carried)",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-CCA",
+   "description": "N-CC a sync from a STALE clone is rejected non-fast-forward and exits 1 (never force-pushed)",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-CCB",
+   "description": "N-CC the remote HEAD is still exactly the external commit after the rejected sync",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-CCC",
+   "description": "N-CC no sync commit reached the remote",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-CCD",
+   "description": "N-CC second concurrent runner (stale base, different approved source) FAILS instead of overwriting the winner",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-CCE",
+   "description": "N-CC the remote tree is exactly the WINNER's approved source \u2014 no interleaved or partial state",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-D10A",
+   "description": "N-D10 v2 exhibits defect: source missing assets/shop.js PASSED its gate and the asset was deleted from the preview",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-D10B",
+   "description": "N-D10 v2.6 aborts when a required asset (assets/shop.js) is missing (F-D10 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-D10C",
+   "description": "N-D10 v2.6 leaves target HEAD + public/ untouched (last good preserved)",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-D10D",
+   "description": "N-D10 v2.6 aborts when the required stylesheet (assets/design.css) is missing",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-D10E",
+   "description": "N-D10 v2.6 aborts when a required media asset (assets/img/logo.jpg) is missing",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-D10F",
+   "description": "N-D10 v2.6 still syncs when an OPTIONAL (non-required) file is deleted \u2014 the manifest gates required assets only",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-D10G",
+   "description": "N-D10 v2.6 propagated the optional file's deletion",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-D11A",
+   "description": "N-D11 v2 exhibits defect: the space-delimited route check accepted the spoof path and published a tree with NO real /shop/ route",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-D11B",
+   "description": "N-D11 v2.6 aborts: exact-key lookup finds no shop/index.html despite the spoof path (F-D11 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-D11C",
+   "description": "N-D11 v2.6 leaves target HEAD + public/ untouched",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-D12A",
+   "description": "N-D12 v2 exhibits defect: exit 0, but the COMMITTED shop.js blob differs from the approved blob (git attributes transformed it at add time)",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-D12B",
+   "description": "N-D12 v2.6 publishes the EXACT approved blob despite target .gitattributes (byte-preserving staging + stage-2/3 blob gates)",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-D12C",
+   "description": "N-D12 stage 4: the REMOTE committed revision carries the exact approved blob for shop.js",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-D12D",
+   "description": "N-D12 v2.6 propagates and verifies git MODE exactly (100755 source file stays 100755 in the target commit)",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-D12E",
+   "description": "N-D12 v2.6 aborts BEFORE push when staged content is mutated at commit time (stage-3 gate; hook vector simulated \u2014 platform git disables hooks, see TEST-REPORT-8)",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-D12F",
+   "description": "N-D12 remote HEAD unchanged after the stage-3 abort \u2014 nothing was published",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-D13A",
+   "description": "N-D13 v2 exhibits defect: it attested deploy VERIFIED while assets/shop.js served STALE bytes (routes-only check)",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-D13B",
+   "description": "N-D13 v2.6 records DEPLOY-UNVERIFIED when one asset is stale, even with all HTML fresh (F-D13 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-D13C",
+   "description": "N-D13 v2.6 reports the run as PARTIAL with exit code 3 \u2014 never success (F-D15)",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-D13D",
+   "description": "N-D13 v2.6 names the mismatched asset (assets/shop.js) in the status record",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-D13E",
+   "description": "N-D13 positive control: full fresh tree served -> VERIFIED with all 15 files checked (FULL_TREE scope)",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-D14A",
+   "description": "N-D14 checker accepts a valid, fresh, schema-/6 record (exit 0)",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-D14B",
+   "description": "N-D14 checker ALARMS on malformed JSON (strict parse, not grep)",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-D14C",
+   "description": "N-D14 checker ALARMS when a required field (approval_ref) is missing",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-D14D",
+   "description": "N-D14 checker ALARMS on a PARTIAL result record",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-D14E",
+   "description": "N-D14 checker ALARMS on a DEPLOY-UNVERIFIED record",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-D14F",
+   "description": "N-D14 checker ALARMS on a future-dated success timestamp",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-D14G",
+   "description": "N-D14 checker ALARMS on a stale (>6h) record",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-D14H",
+   "description": "N-D14 checker REJECTS a v2-format record (schema is versioned; old records cannot pass silently)",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-D14I",
+   "description": "N-D14 checker reports the three ages SEPARATELY (attempt / successful push / verified deploy)",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-D14J",
+   "description": "N-D14 alarm DELIVERY fires on a malformed record (ALARM_CMD sink received the reason)",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-D14K",
+   "description": "N-D14 alarm DELIVERY fires on a stale record",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-D14L",
+   "description": "N-D14 alarm does NOT fire on a valid fresh record (no false alarms)",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-D15A",
+   "description": "N-D15 v2 exhibits defect: heartbeat push REJECTED, yet v2 exited 0 (warning only)",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-D15B",
+   "description": "N-D15 v2.6 exits 1 when the heartbeat push is rejected, and says plainly the attestation did not land (F-D15 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-D15C",
+   "description": "N-D15 rollback by git revert + push succeeds (no force-push, no history rewrite)",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-D15D",
+   "description": "N-D15 after rollback the preview tree is byte-identical to the FIRST synced source (RB-1)",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-D15E",
+   "description": "N-D15 history is non-destructive: the reverted sync commit AND its revert are both in the log",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-D16A",
+   "description": "N-D16 v2.6 refuses to run with an EMPTY approval reference (a bare SHA is not an approval)",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-D16B",
+   "description": "N-D16 the approval reference is recorded in sync-status.json for every published run",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-D16C",
+   "description": "N-D16 the v2.6 workflow declares approval_ref as a REQUIRED dispatch input",
+   "expected": "PASS"
+  },
+  {
+   "id": "N-D16D",
+   "description": "N-D16 v2 context: its workflow has no approval reference at all (the gap F-D16 names)",
+   "expected": "PASS"
+  },
+  {
+   "id": "C-01",
+   "description": "C-01 v2.6 verifier REJECTS the missing file: exit 1, named as HTTP 404 \u2014 a failed fetch is never hashed (F-D17 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "C-01A",
+   "description": "C-01 v2.1 exhibits F-D17 defect: a MISSING file (HTTP 404) 'matched' the zero-byte hash and the verifier exited 0",
+   "expected": "PASS"
+  },
+  {
+   "id": "C-02",
+   "description": "C-02 v2.6 verifier ACCEPTS a genuine zero-byte file served with HTTP 200 \u2014 valid-empty-200 is not missing-404 (F-D17)",
+   "expected": "PASS"
+  },
+  {
+   "id": "C-03",
+   "description": "C-03 v2.6 verifier refuses a manifest with no valid path entries (exit 2, nothing verified) (F-D17 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "C-03A",
+   "description": "C-03 v2.1 exhibits F-D17 defect: a manifest whose lines carry NO valid path 'verified' zero files and exited 0",
+   "expected": "PASS"
+  },
+  {
+   "id": "C-04",
+   "description": "C-04 v2.6 verifier refuses a manifest with DUPLICATE path entries (exit 2) (F-D17)",
+   "expected": "PASS"
+  },
+  {
+   "id": "C-05",
+   "description": "C-05 v2.6 verifier refuses when the manifest count (2) != the expected count (3) \u2014 the check cannot silently shrink (F-D17)",
+   "expected": "PASS"
+  },
+  {
+   "id": "C-06",
+   "description": "C-06 v2.6 checker ALARMS: deploy VERIFIED with a NULL deployed revision identity (F-D18 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "C-06A",
+   "description": "C-06 v2.1 exhibits F-D18 defect: the same null-identity VERIFIED record passed its checker (exit 0)",
+   "expected": "PASS"
+  },
+  {
+   "id": "C-07",
+   "description": "C-07 v2.6 checker ALARMS: deployed SHA disagrees with source/approved SHA (F-D18 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "C-07A",
+   "description": "C-07 v2.1 exhibits F-D18 defect: disagreeing SHAs passed (it never compared them)",
+   "expected": "PASS"
+  },
+  {
+   "id": "C-08",
+   "description": "C-08 v2.6 checker ALARMS: deploy SKIPPED under --require-deploy, despite a fresh carried-forward verified-deploy timestamp (F-D18 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "C-08A",
+   "description": "C-08 v2.1 exhibits F-D18 defect: the SKIPPED record passed even with --require-deploy (the historical timestamp satisfied it)",
+   "expected": "PASS"
+  },
+  {
+   "id": "C-09",
+   "description": "C-09 v2.6 checker ALARMS: deploy VERIFIED with ZERO files checked (F-D18 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "C-09A",
+   "description": "C-09 v2.1 exhibits F-D18 defect: a zero-file VERIFIED claim passed",
+   "expected": "PASS"
+  },
+  {
+   "id": "C-10",
+   "description": "C-10 v2.6 checker ALARMS: null run_utc (F-D18 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "C-10A",
+   "description": "C-10 v2.1 exhibits F-D18 defect: a null run timestamp passed",
+   "expected": "PASS"
+  },
+  {
+   "id": "C-11",
+   "description": "C-11 v2.6 checker ALARMS + delivers when its validator subprocess dies (exit 7) \u2014 fail closed (F-D19 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "C-11A",
+   "description": "C-11 v2.1 exhibits F-D19 defect: validator subprocess exits 7, checker still exits 0 (dead monitor, green light)",
+   "expected": "PASS"
+  },
+  {
+   "id": "C-12",
+   "description": "C-12 v2.6 checker ALARMS on validator output that is not a verdict stream (garbage) (F-D19)",
+   "expected": "PASS"
+  },
+  {
+   "id": "C-13",
+   "description": "C-13 v2.6 checker ALARMS on contradictory validator output (two terminal verdicts) (F-D19)",
+   "expected": "PASS"
+  },
+  {
+   "id": "C-14",
+   "description": "C-14 v2.6 checker accepts a fully self-consistent VERIFIED /6 record (positive control for the F-D18 rules)",
+   "expected": "PASS"
+  },
+  {
+   "id": "C-15",
+   "description": "C-15 v2.6 verifier passes a complete manifest at the expected count and REPORTS the checked count (2 files) (F-D17)",
+   "expected": "PASS"
+  },
+  {
+   "id": "C-16",
+   "description": "C-16 v2.6 checker + genuine validator: valid record passes, alarm does NOT fire (no false alarms) (F-D19)",
+   "expected": "PASS"
+  },
+  {
+   "id": "C-17",
+   "description": "C-17 v2.6 checker ALARMS: last_verified_deploy_utc POSTDATES the run attesting it \u2014 invalid timestamp relationship (F-D18)",
+   "expected": "PASS"
+  },
+  {
+   "id": "X-D10aA",
+   "description": "X-D10a v2.6 ABORTS when the source lacks server/index.html \u2014 its removal prevents publication, last good preserved (F-D10a regression)",
+   "expected": "PASS"
+  },
+  {
+   "id": "X-D10aB",
+   "description": "X-D10a REQUIRED-ASSETS.txt lists server/index.html (F-D10a)",
+   "expected": "PASS"
+  },
+  {
+   "id": "X-D13aA",
+   "description": "X-D13a v2.6 verifies BOTH hosts and attests each separately (deploy_hosts: 2 x VERIFIED, 15 files each) (F-D13a)",
+   "expected": "PASS"
+  },
+  {
+   "id": "X-D13aB",
+   "description": "X-D13a one stale host -> aggregate DEPLOY-UNVERIFIED + PARTIAL (exit 3); the FRESH host's VERIFIED is attested as its own fact, never as evidence about the stale one (F-D13a)",
+   "expected": "PASS"
+  },
+  {
+   "id": "X-D16A",
+   "description": "X-D16 v2.6 refuses a NONEXISTENT approval reference (no registry entry) \u2014 target untouched (F-D16 binding)",
+   "expected": "PASS"
+  },
+  {
+   "id": "X-D16B",
+   "description": "X-D16 v2.6 refuses a MISMATCHED approval reference (registry entry approves a different SHA) (F-D16 binding)",
+   "expected": "PASS"
+  },
+  {
+   "id": "X-D16C",
+   "description": "X-D16 v2.6 refuses a REVOKED approval entry \u2014 a withdrawn authorization authorizes nothing (F-D16 binding)",
+   "expected": "PASS"
+  },
+  {
+   "id": "X-D16D",
+   "description": "X-D16 a verified approval is recorded as approval_verified: true in the /6 status record",
+   "expected": "PASS"
+  },
+  {
+   "id": "X-MON1",
+   "description": "X-MON a FAILING alarm delivery is reported and the alarm still stands (exit 1) \u2014 monitoring failure never converts to a pass",
+   "expected": "PASS"
+  },
+  {
+   "id": "R-A1",
+   "description": "R-A1 v2.6 refuses an entry with a DUPLICATE status field (ACTIVE then REVOKED) \u2014 target untouched (F-D23 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "R-A1A",
+   "description": "R-A1 v2.2 exhibits F-D23 defect: the duplicate-status entry passed as ACTIVE (first-match parse) and the sync published",
+   "expected": "PASS"
+  },
+  {
+   "id": "R-A2",
+   "description": "R-A2 v2.6 refuses a WHITESPACE-ONLY approver (a lone tab trims to empty \u2014 an anonymous approval) \u2014 target untouched (F-D23 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "R-A2A",
+   "description": "R-A2 v2.2 exhibits F-D23 defect: the tab-only approver counted as a named approver and the sync published",
+   "expected": "PASS"
+  },
+  {
+   "id": "R-A3",
+   "description": "R-A3 v2.6 refuses an approval reference that resolves OUTSIDE the registry root (canonical containment) \u2014 target untouched (F-D23 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "R-A3A",
+   "description": "R-A3 v2.2 exhibits F-D23 defect: the escaping reference resolved to the planted outside file and the sync published",
+   "expected": "PASS"
+  },
+  {
+   "id": "R-H1",
+   "description": "R-H1 v2.6 checker ALARMS: the record omits the second REQUIRED host \u2014 the expected set comes from the trusted configuration, not the attestation (F-D20 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "R-H1A",
+   "description": "R-H1 v2.2 exhibits F-D20 defect: the same one-host VERIFIED record passed (the expected set was read out of the attestation itself)",
+   "expected": "PASS"
+  },
+  {
+   "id": "R-H2",
+   "description": "R-H2 v2.6 checker ALARMS: the first host is attested TWICE in place of the second required host \u2014 a duplicate cannot substitute (F-D20 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "R-H2A",
+   "description": "R-H2 v2.2 exhibits F-D20 defect: the duplicated-host record passed",
+   "expected": "PASS"
+  },
+  {
+   "id": "R-H3",
+   "description": "R-H3 v2.6 checker ALARMS: an UNAUTHORIZED host is substituted for a required one (F-D20 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "R-H3A",
+   "description": "R-H3 v2.2 exhibits F-D20 defect: the substituted-host record passed",
+   "expected": "PASS"
+  },
+  {
+   "id": "R-H4",
+   "description": "R-H4 positive control: a record attesting EXACTLY the trusted pair passes against the SHIPPED EXPECTED-HOSTS.txt (record-side trailing slash normalized) (F-D20)",
+   "expected": "PASS"
+  },
+  {
+   "id": "R-S1",
+   "description": "R-S1 v2.6 checker ALARMS: VERIFIED attested while mismatches are named \u2014 a verification claim with named mismatches is a contradiction (F-D21 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "R-S1A",
+   "description": "R-S1 v2.2 exhibits F-D21 defect: the VERIFIED-with-mismatches record passed (the mismatch lists were never read)",
+   "expected": "PASS"
+  },
+  {
+   "id": "R-S2",
+   "description": "R-S2 v2.6 checker ALARMS: JSON booleans used for all three integer counts \u2014 strict typing rejects them (F-D21 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "R-S2A",
+   "description": "R-S2 v2.2 exhibits F-D21 defect: the boolean-count record passed (bool subclasses int and isinstance waved it through)",
+   "expected": "PASS"
+  },
+  {
+   "id": "R-S3",
+   "description": "R-S3 v2.6 checker ALARMS: the record attests tree_verification FAIL (F-D21 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "R-S3A",
+   "description": "R-S3 v2.2 exhibits F-D21 defect: the tree_verification FAIL record passed (the field was never read)",
+   "expected": "PASS"
+  },
+  {
+   "id": "R-S4",
+   "description": "R-S4 v2.6 checker ALARMS: tree_verification is MISSING \u2014 the field is required in schema /6 (F-D21)",
+   "expected": "PASS"
+  },
+  {
+   "id": "R-S4A",
+   "description": "R-S4 v2.2 exhibits F-D21 defect: the record without tree_verification passed",
+   "expected": "PASS"
+  },
+  {
+   "id": "R-V1",
+   "description": "R-V1 v2.6 checker ALARMS: validator printed OK then an UNTERMINATED ALARM \u2014 the partial final line is consumed and validated, never discarded (F-D22 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "R-V1A",
+   "description": "R-V1 v2.2 exhibits F-D22 defect: the unterminated ALARM was discarded by the read loop and the checker exited 0",
+   "expected": "PASS"
+  },
+  {
+   "id": "R-V2",
+   "description": "R-V2 v2.6 checker ALARMS: validator printed OK then UNTERMINATED GARBAGE (F-D22 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "R-V2A",
+   "description": "R-V2 v2.2 exhibits F-D22 defect: the unterminated garbage was discarded and the checker exited 0",
+   "expected": "PASS"
+  },
+  {
+   "id": "G-01",
+   "description": "G-01 v2.6 alarms on a DUPLICATED trusted-config entry (F-D27 fix; CG-V23-01 hardening \u2014 set semantics already prevented substitution)",
+   "expected": "PASS"
+  },
+  {
+   "id": "G-01A",
+   "description": "G-01A v2.3 accepts the duplicated trusted config silently (the CG-V23-01 observation; no substitution occurred \u2014 publisher-refuted as a false success, hardened anyway)",
+   "expected": "PASS"
+  },
+  {
+   "id": "G-01B",
+   "description": "G-01B v2.6 alarms when the config's ONLY host is listed twice (the governance case: config = duplicates of one host)",
+   "expected": "PASS"
+  },
+  {
+   "id": "G-01C",
+   "description": "G-01C v2.3 exits 0 on the duplicates-only config (set collapse hid the duplication)",
+   "expected": "PASS"
+  },
+  {
+   "id": "G-02",
+   "description": "G-02 v2.6 alarms on a malformed trusted-config entry ('not-a-url') even when the attestation mirrors it (F-D27 fix; CG-V23-02)",
+   "expected": "PASS"
+  },
+  {
+   "id": "G-02A",
+   "description": "G-02A v2.3 exits 0 when config and attestation mirror the same malformed value (no well-formedness validation existed; CG-V23-02)",
+   "expected": "PASS"
+  },
+  {
+   "id": "G-03",
+   "description": "G-03 v2.6 alarms on duplicate top-level keys (forged approval_verified/tree_verification first, clean values later) (F-D24 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "G-03A",
+   "description": "G-03A v2.3 exhibits F-D24: last-value-wins parsing reads the forged record as fully valid and exits 0 (publisher fixture cg03)",
+   "expected": "PASS"
+  },
+  {
+   "id": "G-04",
+   "description": "G-04 v2.6 alarms on duplicate keys NESTED in deploy_hosts[0] (rejection is recursive) (F-D24 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "G-04A",
+   "description": "G-04A v2.3 exhibits F-D24 nested: the FAILED-first host reads VERIFIED under last-wins and exits 0 (publisher fixture cg04)",
+   "expected": "PASS"
+  },
+  {
+   "id": "G-05",
+   "description": "G-05 v2.6 alarms on a NUL byte inside the validator's verdict line (raw-byte gate runs before verdict parsing) (F-D28 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "G-05A",
+   "description": "G-05A v2.3 exhibits the CG-V23-05 acceptance: bash read deletes the NUL and the checker reports the record OK (in-line construction; the publisher's shim construction differed \u2014 see TEST-REPORT-8)",
+   "expected": "PASS"
+  },
+  {
+   "id": "G-06",
+   "description": "G-06 v2.6 refuses a receipt whose status carries a NUL byte (ACT\\\\0IVE) at the byte gate \u2014 target untouched (F-D25 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "G-06A",
+   "description": "G-06A v2.3 exhibits F-D25: bash read deleted the NUL, ACT\\\\0IVE passed the grammar, and the approval gate PASSED (the run then failed only at the deliberately nonexistent source fetch)",
+   "expected": "PASS"
+  },
+  {
+   "id": "G-06B",
+   "description": "G-06B v2.6 refuses a receipt whose approved_sha carries an embedded NUL at the byte gate \u2014 target untouched (F-D25 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "G-06C",
+   "description": "G-06C v2.3 exhibits F-D25 in approved_sha: NUL deletion made the planted value byte-equal to the dispatched SHA and the gate PASSED",
+   "expected": "PASS"
+  },
+  {
+   "id": "G-07",
+   "description": "G-07 v2.6 refuses a reference escaping the registry through an INTERMEDIATE symlinked directory (canonical containment, extends R-A3)",
+   "expected": "PASS"
+  },
+  {
+   "id": "G-07A",
+   "description": "G-07A v2.3 also refuses the intermediate-symlink escape (carried behavior \u2014 CG-V23-07 refuted by test on both versions; no delta claimed)",
+   "expected": "PASS"
+  },
+  {
+   "id": "G-08",
+   "description": "G-08 v2.6 rejects the non-canonical manifest path ./index.html as a usage error (exit 2) before any fetch (F-D26 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "G-08A",
+   "description": "G-08A v2.3 exhibits F-D26 (suffix class): ./index.html was verified against the directory resource and exited 0",
+   "expected": "PASS"
+  },
+  {
+   "id": "G-08B",
+   "description": "G-08B v2.6 fetches the percent-encoded name literally (a%2520b.html) and reports an honest HTTP 404 mismatch \u2014 the alias no longer verifies (F-D26 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "G-08C",
+   "description": "G-08C v2.3 exhibits F-D26 (percent class, publisher fixture cg08e2): a%20b.html was 'verified' against a b.html's bytes without ever being fetched",
+   "expected": "PASS"
+  },
+  {
+   "id": "G-08D",
+   "description": "G-08D v2.6 verifies a space-named file correctly (fetched as a%20b.html) \u2014 the mirror-image availability gap is closed (F-D26 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "G-08E",
+   "description": "G-08E v2.3 could not verify space-named files at all (curl URL error, exit 1) \u2014 the availability half of F-D26",
+   "expected": "PASS"
+  },
+  {
+   "id": "G-09",
+   "description": "G-09 v2.6 rejects DEPLOY_POLL_ATTEMPTS=abc as a clean usage error (exit 2, F-D29) \u2014 no integer-expression crash (F-D29 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "G-09A",
+   "description": "G-09A v2.3 exhibits the CG-V23-09 crash shape: 'integer expression expected', zero requests, verifier exit 1",
+   "expected": "PASS"
+  },
+  {
+   "id": "G-09B",
+   "description": "G-09B v2.6 rejects an empty max_age argument as a clean usage error (exit 2, F-D29)",
+   "expected": "PASS"
+  },
+  {
+   "id": "G-09C",
+   "description": "G-09C v2.3 takes the empty max_age into the validator and alarms via a Python ValueError traceback (exit 1, no usage message)",
+   "expected": "PASS"
+  },
+  {
+   "id": "G-10",
+   "description": "G-10 K1 (v2.6): SIGKILL during the content push \u2014 remote HEAD unchanged and no status record exists (boundary B1-not-landed: no false attestation)",
+   "expected": "PASS"
+  },
+  {
+   "id": "G-10A",
+   "description": "G-10A K1 recovery (v2.6): restart 1 lands an honest PARTIAL/FAIL heartbeat (exit 3, carries the stranded commit); restart 2 converges green with a checker-clean record (F-D30 expected state)",
+   "expected": "PASS"
+  },
+  {
+   "id": "G-10B",
+   "description": "G-10B K2 (v2.6): push landed but unacknowledged (boundary B2) \u2014 remote tree is the approved tree with NO record; the restart converges green in one restart (kill after completion, NO_CHANGE path) or two (kill mid-transfer: an honest PARTIAL/FAIL on the whole-tree stage-4 comparison first) \u2014 never a false attestation (F-D30)",
+   "expected": "PASS"
+  },
+  {
+   "id": "G-10C",
+   "description": "G-10C K3 (v2.6): SIGKILL during the heartbeat push (boundary B3) \u2014 remote state identical in shape to B2; one restart converges green (F-D30)",
+   "expected": "PASS"
+  },
+  {
+   "id": "G-10D",
+   "description": "G-10D K1 against v2.3 shows the same boundary behavior (no false attestation; honest PARTIAL on restart 1) \u2014 F-D30 is a specification + fixture closure, not a mechanism change",
+   "expected": "PASS"
+  },
+  {
+   "id": "H-01",
+   "description": "H-01 v2.6 refuses a manifest whose DIGEST carries a NUL byte at the raw-byte gate (exit 2, before any parsing or fetch) (F-D31 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "H-01A",
+   "description": "H-01A v2.4 exhibits F-D31 (digest class): bash read deleted the NUL and the contaminated digest 'verified' (exit 0)",
+   "expected": "PASS"
+  },
+  {
+   "id": "H-02",
+   "description": "H-02 v2.6 refuses a manifest whose FILENAME carries a NUL byte at the raw-byte gate (exit 2) (F-D31 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "H-02A",
+   "description": "H-02A v2.4 exhibits F-D31 (filename class): the NUL-stripped name 'ind-ex.html' was judged as 'index.html' and verified (exit 0)",
+   "expected": "PASS"
+  },
+  {
+   "id": "H-03",
+   "description": "H-03 v2.6 verifies a clean manifest (control: the byte gate refuses contamination, not manifests)",
+   "expected": "PASS"
+  },
+  {
+   "id": "H-04",
+   "description": "H-04 v2.6 verifies a UTF-8-named file (control: bytes >= 0x80 pass the gate and the byte-wise percent-encoding fetches the name as itself \u2014 the documented filename policy is preserved)",
+   "expected": "PASS"
+  },
+  {
+   "id": "H-05",
+   "description": "H-05 v2.6 refuses the bare '..' manifest path at per-segment validation (exit 2, before any fetch) (F-D32 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "H-05A",
+   "description": "H-05A v2.4 exhibits F-D32: '..' matched neither case list, curl resolved \\$BASE/.. to the PARENT resource, and the parent's bytes 'verified' the entry (exit 0)",
+   "expected": "PASS"
+  },
+  {
+   "id": "H-05B",
+   "description": "H-05B v2.6 refuses an EMPTY path segment ('assets//style.css') at canonical-path validation (exit 2) (F-D32 carried-form control: the per-segment rule subsumes the carried case lists)",
+   "expected": "PASS"
+  },
+  {
+   "id": "H-05C",
+   "description": "H-05C v2.6 refuses an EMBEDDED '..' segment ('assets/../index.html') at canonical-path validation (exit 2) (F-D32 carried-form control)",
+   "expected": "PASS"
+  },
+  {
+   "id": "H-06",
+   "description": "H-06 v2.6 rejects an out-of-range expected count (2^64+1) by exact string comparison (exit 2) (F-D33 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "H-06A",
+   "description": "H-06A v2.4 exhibits F-D33: '[ -ne ]' errored on the overflow literal, the || guard read the error as 'counts equal', and the run verified (exit 0)",
+   "expected": "PASS"
+  },
+  {
+   "id": "H-07",
+   "description": "H-07 v2.6 accepts a leading-zero expected count ('01' for a 1-entry manifest) (control: normalized-string equality preserves v2.4's numeric acceptance of in-range forms)",
+   "expected": "PASS"
+  },
+  {
+   "id": "H-08",
+   "description": "H-08 v2.6 rejects an out-of-range DEPLOY_POLL_ATTEMPTS at preflight (exit 2) (F-D34 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "H-08A",
+   "description": "H-08A v2.4 exhibits F-D34 (attempts class): the overflow bypassed preflight, the poll loop never ran, and a CONFORMING deployment was reported failed (exit 1, empty mismatch list)",
+   "expected": "PASS"
+  },
+  {
+   "id": "H-09",
+   "description": "H-09 v2.6 rejects an out-of-range DEPLOY_HTTP_TIMEOUT at preflight (exit 2) (F-D34 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "H-09A",
+   "description": "H-09A v2.4 exhibits F-D34 (timeout class): the overflow bypassed preflight and surfaced as per-file curl errors (exit 1, not the specified usage error)",
+   "expected": "PASS"
+  },
+  {
+   "id": "H-10",
+   "description": "H-10 v2.6 rejects an out-of-range DEPLOY_POLL_INTERVAL at preflight (exit 2) (F-D34 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "H-10A",
+   "description": "H-10A v2.4 exhibits F-D34 (interval class): the unbounded interval passed validation unjudged (the run exits 1 on the mismatch \u2014 no usage error ever named the absurd value)",
+   "expected": "PASS"
+  },
+  {
+   "id": "H-11",
+   "description": "H-11 v2.6 refuses a SET-BUT-EMPTY DEPLOY_POLL_ATTEMPTS as a usage error (exit 2) \u2014 the specified empty-vs-unset semantics (F-D34 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "H-11A",
+   "description": "H-11A v2.4 exhibits the unspecified half of F-D34: a set-but-empty DEPLOY_POLL_ATTEMPTS silently selected the default 12 and verified (exit 0)",
+   "expected": "PASS"
+  },
+  {
+   "id": "H-12",
+   "description": "H-12 v2.6 verifies with all tunables UNSET (control: unset still selects the defaults \u2014 the specified other half of the F-D34 semantics)",
+   "expected": "PASS"
+  },
+  {
+   "id": "H-13",
+   "description": "H-13 v2.6 ALARMs on an EMPTY USERINFO ('https://@example.test') carried by BOTH the trusted config and the attestation (shared grammar) (F-D35 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "H-13A",
+   "description": "H-13A v2.4 exhibits F-D35: an EMPTY USERINFO ('https://@example.test') passed the v2.4 predicate on both sides of the binding and the record was accepted (exit 0)",
+   "expected": "PASS"
+  },
+  {
+   "id": "H-14",
+   "description": "H-14 v2.6 ALARMs on an EMPTY USERINFO WITH PASSWORD DELIMITER ('https://:@example.test') carried by BOTH the trusted config and the attestation (shared grammar) (F-D35 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "H-14A",
+   "description": "H-14A v2.4 exhibits F-D35: an EMPTY USERINFO WITH PASSWORD DELIMITER ('https://:@example.test') passed the v2.4 predicate on both sides of the binding and the record was accepted (exit 0)",
+   "expected": "PASS"
+  },
+  {
+   "id": "H-15",
+   "description": "H-15 v2.6 ALARMs on an EMPTY INTERIOR DNS LABEL ('https://a..b.test') carried by BOTH the trusted config and the attestation (shared grammar) (F-D35 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "H-15A",
+   "description": "H-15A v2.4 exhibits F-D35: an EMPTY INTERIOR DNS LABEL ('https://a..b.test') passed the v2.4 predicate on both sides of the binding and the record was accepted (exit 0)",
+   "expected": "PASS"
+  },
+  {
+   "id": "H-16",
+   "description": "H-16 v2.6 ALARMs on a LABEL-LEADING HYPHEN ('https://a.-b.test') carried by BOTH the trusted config and the attestation (shared grammar) (F-D35 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "H-16A",
+   "description": "H-16A v2.4 exhibits F-D35: a LABEL-LEADING HYPHEN ('https://a.-b.test') passed the v2.4 predicate on both sides of the binding and the record was accepted (exit 0)",
+   "expected": "PASS"
+  },
+  {
+   "id": "H-17",
+   "description": "H-17 v2.6 ALARMs on a LABEL-TRAILING HYPHEN ('https://a-.b.test') carried by BOTH the trusted config and the attestation (shared grammar) (F-D35 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "H-17A",
+   "description": "H-17A v2.4 exhibits F-D35: a LABEL-TRAILING HYPHEN ('https://a-.b.test') passed the v2.4 predicate on both sides of the binding and the record was accepted (exit 0)",
+   "expected": "PASS"
+  },
+  {
+   "id": "H-18",
+   "description": "H-18 v2.6 ALARMs on an EMPTY PORT DELIMITER ('https://example.test:') carried by BOTH the trusted config and the attestation (shared grammar) (F-D35 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "H-18A",
+   "description": "H-18A v2.4 exhibits F-D35: an EMPTY PORT DELIMITER ('https://example.test:') passed the v2.4 predicate on both sides of the binding and the record was accepted (exit 0)",
+   "expected": "PASS"
+  },
+  {
+   "id": "H-19",
+   "description": "H-19 v2.6 ALARMs on an EMPTY FRAGMENT DELIMITER ('https://example.test/#') carried by BOTH the trusted config and the attestation (shared grammar) (F-D35 fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "H-19A",
+   "description": "H-19A v2.4 exhibits F-D35: an EMPTY FRAGMENT DELIMITER ('https://example.test/#') passed the v2.4 predicate on both sides of the binding and the record was accepted (exit 0)",
+   "expected": "PASS"
+  },
+  {
+   "id": "H-20",
+   "description": "H-20 v2.6 accepts the legitimate pair incl. the PATH-carrying GitHub Pages base URL (control: the F-D35 grammar did not over-tighten a form the trusted config legitimately uses)",
+   "expected": "PASS"
+  },
+  {
+   "id": "H-21",
+   "description": "H-21 v2.6 accepts an explicit IN-RANGE port on both sides of the binding (control: carried v2.4 acceptance \u2014 only the EMPTY port delimiter is rejected)",
+   "expected": "PASS"
+  },
+  {
+   "id": "I-01",
+   "suite": "v26-cg-v25",
+   "description": "I-01 v2.6 checker ALARMS (exit 1) on an EMPTY query delimiter on a bare host (https://example.test?) carried by both sides of the binding, naming F-D36 (fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "I-01A",
+   "suite": "v26-cg-v25",
+   "description": "I-01A v2.5 exhibits the defect: an EMPTY query delimiter on a bare host (https://example.test?) ACCEPTED (exit 0) when both sides of the binding carry it (defect proof)",
+   "expected": "PASS"
+  },
+  {
+   "id": "I-02",
+   "suite": "v26-cg-v25",
+   "description": "I-02 v2.6 checker ALARMS (exit 1) on an EMPTY query delimiter after a path (https://example.test/preview?) carried by both sides of the binding, naming F-D36 (fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "I-02A",
+   "suite": "v26-cg-v25",
+   "description": "I-02A v2.5 exhibits the defect: an EMPTY query delimiter after a path (https://example.test/preview?) ACCEPTED (exit 0) when both sides of the binding carry it (defect proof)",
+   "expected": "PASS"
+  },
+  {
+   "id": "I-03",
+   "suite": "v26-cg-v25",
+   "description": "I-03 v2.6 checker ALARMS (exit 1) on an explicit PORT 0 on a bare host (https://example.test:0) carried by both sides of the binding, naming F-D37 (fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "I-03A",
+   "suite": "v26-cg-v25",
+   "description": "I-03A v2.5 exhibits the defect: an explicit PORT 0 on a bare host (https://example.test:0) ACCEPTED (exit 0) when both sides of the binding carry it (defect proof)",
+   "expected": "PASS"
+  },
+  {
+   "id": "I-04",
+   "suite": "v26-cg-v25",
+   "description": "I-04 v2.6 checker ALARMS (exit 1) on an explicit PORT 0 with a path (https://example.test:0/preview) carried by both sides of the binding, naming F-D37 (fix)",
+   "expected": "PASS"
+  },
+  {
+   "id": "I-04A",
+   "suite": "v26-cg-v25",
+   "description": "I-04A v2.5 exhibits the defect: an explicit PORT 0 with a path (https://example.test:0/preview) ACCEPTED (exit 0) when both sides of the binding carry it (defect proof)",
+   "expected": "PASS"
+  },
+  {
+   "id": "I-05",
+   "suite": "v26-cg-v25",
+   "description": "I-05 v2.6 accepts https://example.test:65535 on both sides of the binding (control: the F-D37 range test did not over-tighten \u2014 the documented range edges stay valid)",
+   "expected": "PASS"
+  },
+  {
+   "id": "I-06",
+   "suite": "v26-cg-v25",
+   "description": "I-06 v2.6 accepts https://example.test:1 on both sides of the binding (control: the F-D37 range test did not over-tighten \u2014 the documented range edges stay valid)",
+   "expected": "PASS"
+  },
+  {
+   "id": "I-07",
+   "suite": "v26-cg-v25",
+   "description": "I-07 v2.6 checker ALARMS (exit 1, F-D36) on a NON-EMPTY query (carried control: v2.5 already rejected this form \u2014 its truthiness test caught non-empty queries; only the EMPTY delimiter escaped, so no defect proof is claimed)",
+   "expected": "PASS"
+  }
+ ]
+}

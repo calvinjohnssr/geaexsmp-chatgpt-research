@@ -1,0 +1,34 @@
+[setup] groups selected: I
+[setup] v1 script extracted: 55 lines, sha256 39cc6ea1e830d59f907a836c31ad894af9d1abf3be69bf889ed58b9ea69327c3
+
+==================================================================
+SETUP — shared source fixtures (always runs; not a suite)
+==================================================================
+[setup] calvin.git ready: A=c92eadb7a98f36bae7bcc910a59f534cbd3d4746 B=da4e21ff085d7ccb2ce4f8633b51aa7ed3aa484e B2=553bcd7ff2f8d5ebed819599aa11144ad45a62b4; src-d13=7bd09b1833554956549501483b864b435c14d774
+
+==================================================================
+V26 — regressions for ChatGPT's v2.5 findings F-D36 + F-D37
+(its independent reproduction of v2.5: 215/216; publisher
+evaluation and reproduction record: TEST-REPORT-8)
+==================================================================
+--- I-01/I-02 (F-D36): the empty query delimiter ---
+PASS: [I-01] I-01 v2.6 checker ALARMS (exit 1) on an EMPTY query delimiter on a bare host (https://example.test?) carried by both sides of the binding, naming F-D36 (fix)
+PASS: [I-01A] I-01A v2.5 exhibits the defect: an EMPTY query delimiter on a bare host (https://example.test?) ACCEPTED (exit 0) when both sides of the binding carry it (defect proof)
+PASS: [I-02] I-02 v2.6 checker ALARMS (exit 1) on an EMPTY query delimiter after a path (https://example.test/preview?) carried by both sides of the binding, naming F-D36 (fix)
+PASS: [I-02A] I-02A v2.5 exhibits the defect: an EMPTY query delimiter after a path (https://example.test/preview?) ACCEPTED (exit 0) when both sides of the binding carry it (defect proof)
+--- I-03/I-04 (F-D37): port zero ---
+PASS: [I-03] I-03 v2.6 checker ALARMS (exit 1) on an explicit PORT 0 on a bare host (https://example.test:0) carried by both sides of the binding, naming F-D37 (fix)
+PASS: [I-03A] I-03A v2.5 exhibits the defect: an explicit PORT 0 on a bare host (https://example.test:0) ACCEPTED (exit 0) when both sides of the binding carry it (defect proof)
+PASS: [I-04] I-04 v2.6 checker ALARMS (exit 1) on an explicit PORT 0 with a path (https://example.test:0/preview) carried by both sides of the binding, naming F-D37 (fix)
+PASS: [I-04A] I-04A v2.5 exhibits the defect: an explicit PORT 0 with a path (https://example.test:0/preview) ACCEPTED (exit 0) when both sides of the binding carry it (defect proof)
+--- I-05/I-06 (controls): the documented port range edges still accept ---
+PASS: [I-05] I-05 v2.6 accepts https://example.test:65535 on both sides of the binding (control: the F-D37 range test did not over-tighten — the documented range edges stay valid)
+PASS: [I-06] I-06 v2.6 accepts https://example.test:1 on both sides of the binding (control: the F-D37 range test did not over-tighten — the documented range edges stay valid)
+--- I-07 (carried control): the non-empty query was already rejected ---
+PASS: [I-07] I-07 v2.6 checker ALARMS (exit 1, F-D36) on a NON-EMPTY query (carried control: v2.5 already rejected this form — its truthiness test caught non-empty queries; only the EMPTY delimiter escaped, so no defect proof is claimed)
+
+==================================================================
+RESULTS: 11 passed, 0 failed
+Machine-readable comparison against expected-results.json (groups: I):
+expected-results comparison OK: 11 assertions, all as expected
+EXPECTED-RESULTS: MATCH

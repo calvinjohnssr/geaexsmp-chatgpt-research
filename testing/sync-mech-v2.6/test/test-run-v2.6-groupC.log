@@ -1,0 +1,45 @@
+[setup] groups selected: C
+[setup] v1 script extracted: 55 lines, sha256 39cc6ea1e830d59f907a836c31ad894af9d1abf3be69bf889ed58b9ea69327c3
+
+==================================================================
+SETUP — shared source fixtures (always runs; not a suite)
+==================================================================
+[setup] calvin.git ready: A=b691b48d48a9a0717a7652b2f5175d5efc5d586b B=634fa73f190a6644a414643acfa2db0fcf8b6940 B2=cd875b389e3e6da5667f4b5a9a028b006e538444; src-d13=ed8fceee0af64ab43d48bf11886a115752520f45
+
+==================================================================
+CHATGPT-17 — the 17 independent scenarios against v2.1, as fixtures
+==================================================================
+--- C-01..C-05, C-15 (F-D17): deploy-verifier fetch discipline ---
+PASS: [C-01A] C-01 v2.1 exhibits F-D17 defect: a MISSING file (HTTP 404) 'matched' the zero-byte hash and the verifier exited 0
+PASS: [C-01] C-01 v2.6 verifier REJECTS the missing file: exit 1, named as HTTP 404 — a failed fetch is never hashed (F-D17 fix)
+PASS: [C-02] C-02 v2.6 verifier ACCEPTS a genuine zero-byte file served with HTTP 200 — valid-empty-200 is not missing-404 (F-D17)
+PASS: [C-03A] C-03 v2.1 exhibits F-D17 defect: a manifest whose lines carry NO valid path 'verified' zero files and exited 0
+PASS: [C-03] C-03 v2.6 verifier refuses a manifest with no valid path entries (exit 2, nothing verified) (F-D17 fix)
+PASS: [C-04] C-04 v2.6 verifier refuses a manifest with DUPLICATE path entries (exit 2) (F-D17)
+PASS: [C-05] C-05 v2.6 verifier refuses when the manifest count (2) != the expected count (3) — the check cannot silently shrink (F-D17)
+PASS: [C-15] C-15 v2.6 verifier passes a complete manifest at the expected count and REPORTS the checked count (2 files) (F-D17)
+--- C-06..C-10, C-14, C-17 (F-D18): freshness semantic consistency ---
+PASS: [C-14] C-14 v2.6 checker accepts a fully self-consistent VERIFIED /6 record (positive control for the F-D18 rules)
+PASS: [C-06] C-06 v2.6 checker ALARMS: deploy VERIFIED with a NULL deployed revision identity (F-D18 fix)
+PASS: [C-06A] C-06 v2.1 exhibits F-D18 defect: the same null-identity VERIFIED record passed its checker (exit 0)
+PASS: [C-07] C-07 v2.6 checker ALARMS: deployed SHA disagrees with source/approved SHA (F-D18 fix)
+PASS: [C-07A] C-07 v2.1 exhibits F-D18 defect: disagreeing SHAs passed (it never compared them)
+PASS: [C-08] C-08 v2.6 checker ALARMS: deploy SKIPPED under --require-deploy, despite a fresh carried-forward verified-deploy timestamp (F-D18 fix)
+PASS: [C-08A] C-08 v2.1 exhibits F-D18 defect: the SKIPPED record passed even with --require-deploy (the historical timestamp satisfied it)
+PASS: [C-09] C-09 v2.6 checker ALARMS: deploy VERIFIED with ZERO files checked (F-D18 fix)
+PASS: [C-09A] C-09 v2.1 exhibits F-D18 defect: a zero-file VERIFIED claim passed
+PASS: [C-10] C-10 v2.6 checker ALARMS: null run_utc (F-D18 fix)
+PASS: [C-10A] C-10 v2.1 exhibits F-D18 defect: a null run timestamp passed
+PASS: [C-17] C-17 v2.6 checker ALARMS: last_verified_deploy_utc POSTDATES the run attesting it — invalid timestamp relationship (F-D18)
+--- C-11..C-13, C-16 (F-D19): the monitor fails closed ---
+PASS: [C-11A] C-11 v2.1 exhibits F-D19 defect: validator subprocess exits 7, checker still exits 0 (dead monitor, green light)
+PASS: [C-11] C-11 v2.6 checker ALARMS + delivers when its validator subprocess dies (exit 7) — fail closed (F-D19 fix)
+PASS: [C-12] C-12 v2.6 checker ALARMS on validator output that is not a verdict stream (garbage) (F-D19)
+PASS: [C-13] C-13 v2.6 checker ALARMS on contradictory validator output (two terminal verdicts) (F-D19)
+PASS: [C-16] C-16 v2.6 checker + genuine validator: valid record passes, alarm does NOT fire (no false alarms) (F-D19)
+
+==================================================================
+RESULTS: 25 passed, 0 failed
+Machine-readable comparison against expected-results.json (groups: C):
+expected-results comparison OK: 25 assertions, all as expected
+EXPECTED-RESULTS: MATCH

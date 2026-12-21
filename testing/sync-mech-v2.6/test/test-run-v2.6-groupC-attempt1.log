@@ -1,0 +1,13 @@
+[setup] groups selected: C
+[setup] v1 script extracted: 55 lines, sha256 39cc6ea1e830d59f907a836c31ad894af9d1abf3be69bf889ed58b9ea69327c3
+
+==================================================================
+SETUP — shared source fixtures (always runs; not a suite)
+==================================================================
+[setup] calvin.git ready: A=a6ec8a13fedf1ec296758899a1ca2fb0093ffaa7 B=040d23fcb1d84481034ee4af887ee8ae7ce87dd7 B2=37735ddd4a5111da60528f20b952825cf699d9de; src-d13=a63a9717ed632780d7905634d01668791c48de28
+
+==================================================================
+CHATGPT-17 — the 17 independent scenarios against v2.1, as fixtures
+==================================================================
+--- C-01..C-05, C-15 (F-D17): deploy-verifier fetch discipline ---
+SETUP FAILURE (CG-V25-01 guard): C fixture server printed no port line

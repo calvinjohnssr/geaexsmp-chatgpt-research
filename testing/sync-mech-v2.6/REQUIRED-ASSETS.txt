@@ -1,0 +1,52 @@
+# REQUIRED-ASSETS.txt — the INDEPENDENT mandatory asset manifest for the
+# GEAEXSMP preview sync (v2.6; findings F-D10 + F-D10a; the 15 entries
+# are carried from v2.2 unchanged — no asset entered or left the
+# approved site architecture in this round).
+#
+# This list is defined HERE, in the sync package, by the package's
+# maintainers. It is NOT derived from the source tree: the sync refuses
+# to publish any source tree that does not contain EVERY path below,
+# because a tree that is internally consistent but missing a required
+# asset is a broken site (v2's completeness gate mirrored whatever the
+# source contained, so deleting assets/shop.js from the source silently
+# deleted it from the preview — F-D10, HIGH, reproduced by ChatGPT's
+# independent acceptance tests against v2).
+#
+# Paths are relative to the deployable tree root (public/ in Calvin's
+# fork). One path per line; blank lines and lines starting with # are
+# ignored. Entries must be exact relative paths — matching is by exact
+# path key, never substring (F-D11).
+#
+# The routes (F-D2) are the first four entries; the remaining entries
+# are the page/script/style/media dependencies the routes need to work:
+# the shared stylesheet, every page script (including the vendored QR
+# library the payment flow depends on), the JSON status file the pages
+# read, the 404 page, and the images every page references.
+#
+# F-D10a (v2.2): server/index.html — the /server/ route joined the
+# approved site architecture (committed on Calvin's fork at 104540ec,
+# Dec 20, 2026) AFTER this manifest was first written, and the v2.1
+# manifest never gained it: a source tree missing the server page
+# would still have passed v2.1's completeness gate. It is listed
+# below with the routes, and the v2.2 harness carries a regression
+# proving that removing it from the source aborts publication.
+#
+# GOVERNANCE: adding or removing a line is a PACKAGE change. It needs
+# the same independent acceptance as a code change, because this file
+# defines what "complete" means for every future sync.
+
+index.html
+shop/index.html
+donate/index.html
+app/index.html
+server/index.html
+404.html
+status.json
+assets/design.css
+assets/home.js
+assets/shop.js
+assets/donate.js
+assets/qrcode.js
+assets/img/favicon.png
+assets/img/logo.jpg
+assets/img/server-art.jpg
