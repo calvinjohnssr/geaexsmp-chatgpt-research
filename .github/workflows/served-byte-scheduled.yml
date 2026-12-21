@@ -49,9 +49,9 @@ jobs:
     name: Compare both preview hosts against the source fork tree
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    env:
-      OUT: ${{ runner.temp }}/sbs
     steps:
+      - name: Set OUT workspace
+        run: echo "OUT=${{ runner.temp }}/sbs" >> "$GITHUB_ENV"
       - name: Checkout the source fork (calvinjohnssr/Geaex.github.io)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

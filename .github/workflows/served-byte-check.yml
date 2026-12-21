@@ -33,9 +33,9 @@ jobs:
     name: Fetch the 16 served resources and compare hashes
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    env:
-      SBC: ${{ runner.temp }}/sbc
     steps:
+      - name: Set SBC workspace
+        run: echo "SBC=${{ runner.temp }}/sbc" >> "$GITHUB_ENV"
       - name: Checkout (context only — expectations are pinned in this file)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

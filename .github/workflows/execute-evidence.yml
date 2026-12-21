@@ -46,9 +46,9 @@ jobs:
   execute:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    env:
-      EEA: ${{ runner.temp }}/eea
     steps:
+      - name: Set EEA workspace
+        run: echo "EEA=${{ runner.temp }}/eea" >> "$GITHUB_ENV"
       - name: Checkout (pinned inputs live at repo root)
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
