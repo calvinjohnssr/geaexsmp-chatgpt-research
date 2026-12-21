@@ -3,6 +3,9 @@
 - **File:** `geaexsmp-sync-reproduction-bundle-v1-v2.3.zip` (this repo's root)
 - **Bytes:** 473,675
 - **SHA-256:** `536f88338e2689c80368f6e5964303e62784255f81c3cf21ac2e553b5a056b78`
+- Archive byte length: 473675
+- Archive SHA-256: 536f88338e2689c80368f6e5964303e62784255f81c3cf21ac2e553b5a056b78
+- **Amendment (Dec 21, 2026):** canonical transfer lines (Archive byte length / Archive SHA-256) added Dec 21, 2026 for the artifact-transfer workflow's manifest check; values unchanged.
 - **Members:** 70 (incl. `REPRODUCTION-INSTRUCTIONS.md` and the internal `BUNDLE-MANIFEST.sha256`, which pins every other member)
 
 **What it is:** the Section C complete reproduction bundle

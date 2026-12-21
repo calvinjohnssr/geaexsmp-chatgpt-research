@@ -3,6 +3,9 @@
 - **File:** `sync-mech-v2.3-package.zip` (this repo's root)
 - **Bytes:** 89,113
 - **SHA-256:** `dc9ad905281a3c4e456c6ad983e98bd728887c6c6c7c045dbfc84ccc0b9d07c9`
+- Archive byte length: 89113
+- Archive SHA-256: dc9ad905281a3c4e456c6ad983e98bd728887c6c6c7c045dbfc84ccc0b9d07c9
+- **Amendment (Dec 21, 2026):** canonical transfer lines (Archive byte length / Archive SHA-256) added Dec 21, 2026 for the artifact-transfer workflow's manifest check; values unchanged.
 - **Members:** 18 (17 files inventoried in the internal `MANIFEST.sha256`, plus the manifest itself)
 - **Workflow (inside):** `sync-from-calvin-v2.3.yml`, SHA-256 `4933fb50d56578433ccfd94679975f6f792016760c2d3ecc5925f5028727d39b`
 
