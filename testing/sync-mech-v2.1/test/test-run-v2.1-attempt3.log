@@ -1,0 +1,142 @@
+[setup] v1 script extracted: 55 lines, sha256 39cc6ea1e830d59f907a836c31ad894af9d1abf3be69bf889ed58b9ea69327c3
+
+==================================================================
+BASELINE — v1's 13 assertions, re-run against v2.1
+==================================================================
+--- (a) first sync ---
+PASS: [B-A1] baseline(a1) run exits 0
+PASS: [B-A2] baseline(a2) public/ byte-identical to source tree (sha256 manifest)
+PASS: [B-A3] baseline(a3) stale preview-only file removed by wholesale replace
+--- (b) upstream change + deletion propagate ---
+PASS: [B-B1] baseline(b1) run exits 0
+PASS: [B-B2] baseline(b2) public/ byte-identical to updated source tree
+PASS: [B-B4] baseline(b4) upstream addition (brand-new.txt) propagated
+PASS: [B-B5] baseline(b5) upstream edit present in index.html
+PASS: [B-B3] baseline(b3) upstream deletion of an optional file propagated (status.json deletion now aborts by design — F-D10; see N-D10)
+--- (c) no changes -> no site commit (F-D5 heartbeat adaptation, see report) ---
+PASS: [B-C1] baseline(c1) run exits 0
+PASS: [B-C2] baseline(c2) no commit touches public/ (heartbeat may touch sync-status.json only); public/ manifest identical
+--- (d) broken source tree -> guard trips, nothing committed ---
+PASS: [B-D1] baseline(d1) run fails loudly (non-zero exit)
+PASS: [B-D2] baseline(d2) HEAD unchanged — nothing committed (aborted runs write no heartbeat)
+PASS: [B-D3] baseline(d3) public/ untouched by the failed run
+
+==================================================================
+MAP-39 — v2's 26 regression/control assertions, re-run against v2.1
+==================================================================
+--- M-D1 (HIGH): ambiguous root — root index.html + public/ tree ---
+PASS: [M-D1A] M-D1 v1 exhibits defect: exit 0 and the WRONG root homepage was published
+PASS: [M-D1B] M-D1 v2.1 aborts on ambiguous root (F-D1 fix carried)
+PASS: [M-D1C] M-D1 v2.1 leaves target HEAD + public/ untouched
+--- M-D2 (HIGH): incomplete tree — homepage only ---
+PASS: [M-D2A] M-D2 v1 exhibits defect: exit 0 and /shop/ was DELETED from the preview
+PASS: [M-D2B] M-D2 v2.1 aborts on missing mandatory routes (F-D2 fix carried)
+PASS: [M-D2C] M-D2 v2.1 leaves target HEAD + public/ untouched (last good preserved)
+--- M-D3 (HIGH): export-ignore silently omits a tracked file ---
+PASS: [M-D3A] M-D3 v1 exhibits defect: exit 0 but required.txt silently omitted by git archive
+PASS: [M-D3B] M-D3 v2.1 publishes required.txt (blob extraction + manifest verification, F-D3 fix carried)
+--- M-D4 (HIGH): symlink homepage (+ gitlink entry) ---
+PASS: [M-D4A] M-D4 v1 exhibits defect: the published public/index.html is a SYMLINK
+PASS: [M-D4B] M-D4 v2.1 aborts on symlink/gitlink modes (F-D4 fix carried)
+PASS: [M-D4C] M-D4 v2.1 leaves target HEAD + public/ untouched
+--- M-D5 (HIGH): freshness heartbeat + alarm ---
+PASS: [M-D5A] M-D5 v1 exhibits gap: a completed v1 run leaves NO status/heartbeat record at all
+PASS: [M-D5B] M-D5 v2.1 writes a committed heartbeat (source SHA + pushed commit + UTC time)
+PASS: [M-D5C] M-D5 checker passes on a fresh heartbeat (exit 0)
+PASS: [M-D5D] M-D5 checker ALARMS on a >6h-old heartbeat (exit 1)
+PASS: [M-D5E] M-D5 checker ALARMS when the status file is missing (exit 1)
+--- M-D6 (HIGH): unapproved commit must not publish ---
+PASS: [M-D6A] M-D6 v1 exhibits defect: it published a commit nobody approved (no gate exists)
+PASS: [M-D6B] M-D6 v2.1 aborts when HEAD != APPROVED_SHA, target untouched (F-D6 fix carried)
+PASS: [M-D6C] M-D6 v2.1 aborts when APPROVED_SHA is empty
+--- M-D7 (MEDIUM): push success != deployment ---
+PASS: [M-D7A] M-D7 v1 exhibits gap: no pushed-vs-deployed attestation exists after a v1 run
+PASS: [M-D7B] M-D7 v2.1 records DEPLOY-UNVERIFIED (pushed != served) instead of claiming deployment
+PASS: [M-D7C] M-D7 v2.1 records VERIFIED + deployed_source_sha once served bytes match the pushed tree
+--- M-D9 (MEDIUM): mutable action references ---
+PASS: [M-D9A] M-D9 v1 exhibits gap: actions/checkout referenced by mutable tag (@v4)
+PASS: [M-D9B] M-D9 v2.1 pins every action to a full 40-char commit SHA (F-D9 fix carried)
+--- M-D8 (control): failed fetch stays safe on both versions ---
+PASS: [M-D8A] M-D8 v2.1 failed fetch aborts, target untouched (control holds)
+PASS: [M-D8B] M-D8 v1 failed fetch aborts, target untouched (control, as the audit found)
+
+==================================================================
+NEW — F-D10..F-D16 regressions (defect on v2 where applicable, fix on v2.1)
+==================================================================
+--- N-D10 (HIGH): independent mandatory asset manifest ---
+PASS: [N-D10A] N-D10 v2 exhibits defect: source missing assets/shop.js PASSED its gate and the asset was deleted from the preview
+PASS: [N-D10B] N-D10 v2.1 aborts when a required asset (assets/shop.js) is missing (F-D10 fix)
+PASS: [N-D10C] N-D10 v2.1 leaves target HEAD + public/ untouched (last good preserved)
+PASS: [N-D10D] N-D10 v2.1 aborts when the required stylesheet (assets/design.css) is missing
+PASS: [N-D10E] N-D10 v2.1 aborts when a required media asset (assets/img/logo.jpg) is missing
+PASS: [N-D10F] N-D10 v2.1 still syncs when an OPTIONAL (non-required) file is deleted — the manifest gates required assets only
+PASS: [N-D10G] N-D10 v2.1 propagated the optional file's deletion
+--- N-D11 (HIGH): exact path-key route matching (no substring spoofing) ---
+PASS: [N-D11A] N-D11 v2 exhibits defect: the space-delimited route check accepted the spoof path and published a tree with NO real /shop/ route
+PASS: [N-D11B] N-D11 v2.1 aborts: exact-key lookup finds no shop/index.html despite the spoof path (F-D11 fix)
+PASS: [N-D11C] N-D11 v2.1 leaves target HEAD + public/ untouched
+--- N-D12 (HIGH): four-stage blob identity (attributes / modes / commit-time tamper) ---
+PASS: [N-D12A] N-D12 v2 exhibits defect: exit 0, but the COMMITTED shop.js blob differs from the approved blob (git attributes transformed it at add time)
+PASS: [N-D12B] N-D12 v2.1 publishes the EXACT approved blob despite target .gitattributes (byte-preserving staging + stage-2/3 blob gates)
+PASS: [N-D12C] N-D12 stage 4: the REMOTE committed revision carries the exact approved blob for shop.js
+PASS: [N-D12D] N-D12 v2.1 propagates and verifies git MODE exactly (100755 source file stays 100755 in the target commit)
+hatch-git: moved /home/hatch/workspace/geaex-project/sync-mech/v2.1/test/work/d12hook-v21-work/.git/hooks to /home/hatch/workspace/geaex-project/sync-mech/v2.1/test/work/d12hook-v21-work/.git/hooks.untrusted.1797819937.29370 (repo hooks never run here)
+FAIL: [N-D12E] N-D12 v2.1 aborts BEFORE push when a commit-time hook changes the tree (stage-3 gate)
+FAIL: [N-D12F] N-D12 remote HEAD unchanged after the stage-3 abort — nothing was published
+--- N-D13 (HIGH): full-tree deploy verification ---
+PASS: [N-D13A] N-D13 v2 exhibits defect: it attested deploy VERIFIED while assets/shop.js served STALE bytes (routes-only check)
+PASS: [N-D13B] N-D13 v2.1 records DEPLOY-UNVERIFIED when one asset is stale, even with all HTML fresh (F-D13 fix)
+PASS: [N-D13C] N-D13 v2.1 reports the run as PARTIAL with exit code 3 — never success (F-D15)
+PASS: [N-D13D] N-D13 v2.1 names the mismatched asset (assets/shop.js) in the status record
+PASS: [N-D13E] N-D13 positive control: full fresh tree served -> VERIFIED with all 14 files checked (FULL_TREE scope)
+--- N-D14 (HIGH): strict freshness schema + tested alarm delivery ---
+PASS: [N-D14A] N-D14 checker accepts a valid, fresh, schema-v3 record (exit 0)
+PASS: [N-D14B] N-D14 checker ALARMS on malformed JSON (strict parse, not grep)
+PASS: [N-D14C] N-D14 checker ALARMS when a required field (approval_ref) is missing
+PASS: [N-D14D] N-D14 checker ALARMS on a PARTIAL result record
+PASS: [N-D14E] N-D14 checker ALARMS on a DEPLOY-UNVERIFIED record
+PASS: [N-D14F] N-D14 checker ALARMS on a future-dated success timestamp
+PASS: [N-D14G] N-D14 checker ALARMS on a stale (>6h) record
+PASS: [N-D14H] N-D14 checker REJECTS a v2-format record (schema is versioned; old records cannot pass silently)
+FAIL: [N-D14I] N-D14 checker reports the three ages SEPARATELY (attempt / successful push / verified deploy)
+PASS: [N-D14J] N-D14 alarm DELIVERY fires on a malformed record (ALARM_CMD sink received the reason)
+PASS: [N-D14K] N-D14 alarm DELIVERY fires on a stale record
+PASS: [N-D14L] N-D14 alarm does NOT fire on a valid fresh record (no false alarms)
+--- N-D15 (MEDIUM): honest partials, heartbeat rejection, verified rollback ---
+PASS: [N-D15A] N-D15 v2 exhibits defect: heartbeat push REJECTED by the remote, yet v2 exited 0 (warning only)
+FAIL: [N-D15B] N-D15 v2.1 exits 1 when the heartbeat push is rejected, and says plainly the attestation did not land (F-D15 fix)
+PASS: [N-D15C] N-D15 rollback by git revert + push succeeds (no force-push, no history rewrite)
+FAIL: [N-D15D] N-D15 after rollback the preview tree is byte-identical to the FIRST synced source (RB-1)
+PASS: [N-D15E] N-D15 history is non-destructive: the reverted sync commit AND its revert are both in the log
+--- N-D16 (OBSERVATION): approval receipt bound to publication ---
+PASS: [N-D16A] N-D16 v2.1 refuses to run with an EMPTY approval reference (a bare SHA is not an approval)
+PASS: [N-D16B] N-D16 the approval reference is recorded in sync-status.json for every published run
+PASS: [N-D16C] N-D16 the v2.1 workflow declares approval_ref as a REQUIRED dispatch input
+PASS: [N-D16D] N-D16 v2 context: its workflow has no approval reference at all (the gap F-D16 names)
+--- N-CC: concurrent push / non-fast-forward ---
+PASS: [N-CCA] N-CC a sync from a STALE clone is rejected non-fast-forward and exits 1 (never force-pushed)
+PASS: [N-CCB] N-CC the remote HEAD is still exactly the external commit after the rejected sync
+PASS: [N-CCC] N-CC no sync commit reached the remote
+PASS: [N-CCD] N-CC second concurrent runner (stale base, different approved source) FAILS instead of overwriting the winner
+warning: remote HEAD refers to nonexistent ref, unable to checkout
+run-tests-v2.1.sh: line 54: cd: race-check/public: No such file or directory
+FAIL: [N-CCE] N-CC the remote tree is exactly the WINNER's approved source — no interleaved or partial state
+
+==================================================================
+RESULTS: 80 passed, 6 failed
+Failed assertions:
+  - [N-D12E] N-D12 v2.1 aborts BEFORE push when a commit-time hook changes the tree (stage-3 gate)
+  - [N-D12F] N-D12 remote HEAD unchanged after the stage-3 abort — nothing was published
+  - [N-D14I] N-D14 checker reports the three ages SEPARATELY (attempt / successful push / verified deploy)
+  - [N-D15B] N-D15 v2.1 exits 1 when the heartbeat push is rejected, and says plainly the attestation did not land (F-D15 fix)
+  - [N-D15D] N-D15 after rollback the preview tree is byte-identical to the FIRST synced source (RB-1)
+  - [N-CCE] N-CC the remote tree is exactly the WINNER's approved source — no interleaved or partial state
+Machine-readable comparison against expected-results.json:
+expected-results comparison FAILED:
+  MISMATCH N-CCE: expected PASS, got FAIL
+  MISMATCH N-D12E: expected PASS, got FAIL
+  MISMATCH N-D12F: expected PASS, got FAIL
+  MISMATCH N-D14I: expected PASS, got FAIL
+  MISMATCH N-D15B: expected PASS, got FAIL
+  MISMATCH N-D15D: expected PASS, got FAIL
+EXPECTED-RESULTS: MISMATCH

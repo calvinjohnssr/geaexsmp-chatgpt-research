@@ -1,0 +1,523 @@
+{
+  "schema": "geaexsmp-sync-test-expectations/1",
+  "package": "sync-mech v2.1",
+  "note": "Every assertion is expected to PASS. A PASS on a 'v1/v2 exhibits defect' assertion means the defect was reproduced exactly as expected on the old version; a PASS on a v2.1 assertion means the correction held.",
+  "assertions": [
+    {
+      "id": "B-A1",
+      "suite": "baseline-13",
+      "description": "baseline(a1) run exits 0",
+      "expected": "PASS"
+    },
+    {
+      "id": "B-A2",
+      "suite": "baseline-13",
+      "description": "baseline(a2) public/ byte-identical to source tree (sha256 manifest)",
+      "expected": "PASS"
+    },
+    {
+      "id": "B-A3",
+      "suite": "baseline-13",
+      "description": "baseline(a3) stale preview-only file removed by wholesale replace",
+      "expected": "PASS"
+    },
+    {
+      "id": "B-B1",
+      "suite": "baseline-13",
+      "description": "baseline(b1) run exits 0",
+      "expected": "PASS"
+    },
+    {
+      "id": "B-B2",
+      "suite": "baseline-13",
+      "description": "baseline(b2) public/ byte-identical to updated source tree",
+      "expected": "PASS"
+    },
+    {
+      "id": "B-B4",
+      "suite": "baseline-13",
+      "description": "baseline(b4) upstream addition (brand-new.txt) propagated",
+      "expected": "PASS"
+    },
+    {
+      "id": "B-B5",
+      "suite": "baseline-13",
+      "description": "baseline(b5) upstream edit present in index.html",
+      "expected": "PASS"
+    },
+    {
+      "id": "B-B3",
+      "suite": "baseline-13",
+      "description": "baseline(b3) upstream deletion of an optional file propagated (status.json deletion now aborts by design \u2014 F-D10; see N-D10)",
+      "expected": "PASS"
+    },
+    {
+      "id": "B-C1",
+      "suite": "baseline-13",
+      "description": "baseline(c1) run exits 0",
+      "expected": "PASS"
+    },
+    {
+      "id": "B-C2",
+      "suite": "baseline-13",
+      "description": "baseline(c2) no commit touches public/ (heartbeat may touch sync-status.json only); public/ manifest identical",
+      "expected": "PASS"
+    },
+    {
+      "id": "B-D1",
+      "suite": "baseline-13",
+      "description": "baseline(d1) run fails loudly (non-zero exit)",
+      "expected": "PASS"
+    },
+    {
+      "id": "B-D2",
+      "suite": "baseline-13",
+      "description": "baseline(d2) HEAD unchanged \u2014 nothing committed (aborted runs write no heartbeat)",
+      "expected": "PASS"
+    },
+    {
+      "id": "B-D3",
+      "suite": "baseline-13",
+      "description": "baseline(d3) public/ untouched by the failed run",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D1A",
+      "suite": "map-39-regression",
+      "description": "M-D1 v1 exhibits defect: exit 0 and the WRONG root homepage was published",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D1B",
+      "suite": "map-39-regression",
+      "description": "M-D1 v2.1 aborts on ambiguous root (F-D1 fix carried)",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D1C",
+      "suite": "map-39-regression",
+      "description": "M-D1 v2.1 leaves target HEAD + public/ untouched",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D2A",
+      "suite": "map-39-regression",
+      "description": "M-D2 v1 exhibits defect: exit 0 and /shop/ was DELETED from the preview",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D2B",
+      "suite": "map-39-regression",
+      "description": "M-D2 v2.1 aborts on missing mandatory routes (F-D2 fix carried)",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D2C",
+      "suite": "map-39-regression",
+      "description": "M-D2 v2.1 leaves target HEAD + public/ untouched (last good preserved)",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D3A",
+      "suite": "map-39-regression",
+      "description": "M-D3 v1 exhibits defect: exit 0 but required.txt silently omitted by git archive",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D3B",
+      "suite": "map-39-regression",
+      "description": "M-D3 v2.1 publishes required.txt (blob extraction + manifest verification, F-D3 fix carried)",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D4A",
+      "suite": "map-39-regression",
+      "description": "M-D4 v1 exhibits defect: the published public/index.html is a SYMLINK",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D4B",
+      "suite": "map-39-regression",
+      "description": "M-D4 v2.1 aborts on symlink/gitlink modes (F-D4 fix carried)",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D4C",
+      "suite": "map-39-regression",
+      "description": "M-D4 v2.1 leaves target HEAD + public/ untouched",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D5A",
+      "suite": "map-39-regression",
+      "description": "M-D5 v1 exhibits gap: a completed v1 run leaves NO status/heartbeat record at all",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D5B",
+      "suite": "map-39-regression",
+      "description": "M-D5 v2.1 writes a committed heartbeat (source SHA + pushed commit + UTC time)",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D5C",
+      "suite": "map-39-regression",
+      "description": "M-D5 checker passes on a fresh heartbeat (exit 0)",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D5D",
+      "suite": "map-39-regression",
+      "description": "M-D5 checker ALARMS on a >6h-old heartbeat (exit 1)",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D5E",
+      "suite": "map-39-regression",
+      "description": "M-D5 checker ALARMS when the status file is missing (exit 1)",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D6A",
+      "suite": "map-39-regression",
+      "description": "M-D6 v1 exhibits defect: it published a commit nobody approved (no gate exists)",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D6B",
+      "suite": "map-39-regression",
+      "description": "M-D6 v2.1 aborts when HEAD != APPROVED_SHA, target untouched (F-D6 fix carried)",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D6C",
+      "suite": "map-39-regression",
+      "description": "M-D6 v2.1 aborts when APPROVED_SHA is empty",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D7A",
+      "suite": "map-39-regression",
+      "description": "M-D7 v1 exhibits gap: no pushed-vs-deployed attestation exists after a v1 run",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D7B",
+      "suite": "map-39-regression",
+      "description": "M-D7 v2.1 records DEPLOY-UNVERIFIED (pushed != served) instead of claiming deployment",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D7C",
+      "suite": "map-39-regression",
+      "description": "M-D7 v2.1 records VERIFIED + deployed_source_sha once served bytes match the pushed tree",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D9A",
+      "suite": "map-39-regression",
+      "description": "M-D9 v1 exhibits gap: actions/checkout referenced by mutable tag (@v4)",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D9B",
+      "suite": "map-39-regression",
+      "description": "M-D9 v2.1 pins every action to a full 40-char commit SHA (F-D9 fix carried)",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D8A",
+      "suite": "map-39-regression",
+      "description": "M-D8 v2.1 failed fetch aborts, target untouched (control holds)",
+      "expected": "PASS"
+    },
+    {
+      "id": "M-D8B",
+      "suite": "map-39-regression",
+      "description": "M-D8 v1 failed fetch aborts, target untouched (control, as the audit found)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D10A",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-D10 v2 exhibits defect: source missing assets/shop.js PASSED its gate and the asset was deleted from the preview",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D10B",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-D10 v2.1 aborts when a required asset (assets/shop.js) is missing (F-D10 fix)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D10C",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-D10 v2.1 leaves target HEAD + public/ untouched (last good preserved)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D10D",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-D10 v2.1 aborts when the required stylesheet (assets/design.css) is missing",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D10E",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-D10 v2.1 aborts when a required media asset (assets/img/logo.jpg) is missing",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D10F",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-D10 v2.1 still syncs when an OPTIONAL (non-required) file is deleted \u2014 the manifest gates required assets only",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D10G",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-D10 v2.1 propagated the optional file's deletion",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D11A",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-D11 v2 exhibits defect: the space-delimited route check accepted the spoof path and published a tree with NO real /shop/ route",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D11B",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-D11 v2.1 aborts: exact-key lookup finds no shop/index.html despite the spoof path (F-D11 fix)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D11C",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-D11 v2.1 leaves target HEAD + public/ untouched",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D12A",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-D12 v2 exhibits defect: exit 0, but the COMMITTED shop.js blob differs from the approved blob (git attributes transformed it at add time)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D12B",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-D12 v2.1 publishes the EXACT approved blob despite target .gitattributes (byte-preserving staging + stage-2/3 blob gates)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D12C",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-D12 stage 4: the REMOTE committed revision carries the exact approved blob for shop.js",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D12D",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-D12 v2.1 propagates and verifies git MODE exactly (100755 source file stays 100755 in the target commit)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D12E",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-D12 v2.1 aborts BEFORE push when staged content is mutated at commit time (stage-3 gate; hook vector simulated \u2014 platform git disables hooks, see TEST-REPORT-3)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D12F",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-D12 remote HEAD unchanged after the stage-3 abort \u2014 nothing was published",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D13A",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-D13 v2 exhibits defect: it attested deploy VERIFIED while assets/shop.js served STALE bytes (routes-only check)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D13B",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-D13 v2.1 records DEPLOY-UNVERIFIED when one asset is stale, even with all HTML fresh (F-D13 fix)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D13C",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-D13 v2.1 reports the run as PARTIAL with exit code 3 \u2014 never success (F-D15)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D13D",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-D13 v2.1 names the mismatched asset (assets/shop.js) in the status record",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D13E",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-D13 positive control: full fresh tree served -> VERIFIED with all 14 files checked (FULL_TREE scope)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D14A",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-D14 checker accepts a valid, fresh, schema-v3 record (exit 0)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D14B",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-D14 checker ALARMS on malformed JSON (strict parse, not grep)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D14C",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-D14 checker ALARMS when a required field (approval_ref) is missing",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D14D",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-D14 checker ALARMS on a PARTIAL result record",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D14E",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-D14 checker ALARMS on a DEPLOY-UNVERIFIED record",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D14F",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-D14 checker ALARMS on a future-dated success timestamp",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D14G",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-D14 checker ALARMS on a stale (>6h) record",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D14H",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-D14 checker REJECTS a v2-format record (schema is versioned; old records cannot pass silently)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D14I",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-D14 checker reports the three ages SEPARATELY (attempt / successful push / verified deploy)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D14J",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-D14 alarm DELIVERY fires on a malformed record (ALARM_CMD sink received the reason)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D14K",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-D14 alarm DELIVERY fires on a stale record",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D14L",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-D14 alarm does NOT fire on a valid fresh record (no false alarms)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D15A",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-D15 v2 exhibits defect: heartbeat push REJECTED, yet v2 exited 0 (warning only)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D15B",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-D15 v2.1 exits 1 when the heartbeat push is rejected, and says plainly the attestation did not land (F-D15 fix)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D15C",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-D15 rollback by git revert + push succeeds (no force-push, no history rewrite)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D15D",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-D15 after rollback the preview tree is byte-identical to the FIRST synced source (RB-1)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D15E",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-D15 history is non-destructive: the reverted sync commit AND its revert are both in the log",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D16A",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-D16 v2.1 refuses to run with an EMPTY approval reference (a bare SHA is not an approval)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D16B",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-D16 the approval reference is recorded in sync-status.json for every published run",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D16C",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-D16 the v2.1 workflow declares approval_ref as a REQUIRED dispatch input",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-D16D",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-D16 v2 context: its workflow has no approval reference at all (the gap F-D16 names)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-CCA",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-CC a sync from a STALE clone is rejected non-fast-forward and exits 1 (never force-pushed)",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-CCB",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-CC the remote HEAD is still exactly the external commit after the rejected sync",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-CCC",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-CC no sync commit reached the remote",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-CCD",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-CC second concurrent runner (stale base, different approved source) FAILS instead of overwriting the winner",
+      "expected": "PASS"
+    },
+    {
+      "id": "N-CCE",
+      "suite": "new-f-d10-f-d16-concurrency-rollback",
+      "description": "N-CC the remote tree is exactly the WINNER's approved source \u2014 no interleaved or partial state",
+      "expected": "PASS"
+    }
+  ]
+}

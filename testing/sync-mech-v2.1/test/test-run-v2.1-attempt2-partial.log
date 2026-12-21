@@ -1,0 +1,28 @@
+[setup] v1 script extracted: 55 lines, sha256 39cc6ea1e830d59f907a836c31ad894af9d1abf3be69bf889ed58b9ea69327c3
+
+==================================================================
+BASELINE — v1's 13 assertions, re-run against v2.1
+==================================================================
+--- (a) first sync ---
+PASS: [B-A1] baseline(a1) run exits 0
+PASS: [B-A2] baseline(a2) public/ byte-identical to source tree (sha256 manifest)
+PASS: [B-A3] baseline(a3) stale preview-only file removed by wholesale replace
+--- (b) upstream change + deletion propagate ---
+PASS: [B-B1] baseline(b1) run exits 0
+PASS: [B-B2] baseline(b2) public/ byte-identical to updated source tree
+PASS: [B-B4] baseline(b4) upstream addition (brand-new.txt) propagated
+PASS: [B-B5] baseline(b5) upstream edit present in index.html
+PASS: [B-B3] baseline(b3) upstream deletion of an optional file propagated (status.json deletion now aborts by design — F-D10; see N-D10)
+--- (c) no changes -> no site commit (F-D5 heartbeat adaptation, see report) ---
+PASS: [B-C1] baseline(c1) run exits 0
+PASS: [B-C2] baseline(c2) no commit touches public/ (heartbeat may touch sync-status.json only); public/ manifest identical
+--- (d) broken source tree -> guard trips, nothing committed ---
+PASS: [B-D1] baseline(d1) run fails loudly (non-zero exit)
+PASS: [B-D2] baseline(d2) HEAD unchanged — nothing committed (aborted runs write no heartbeat)
+PASS: [B-D3] baseline(d3) public/ untouched by the failed run
+
+==================================================================
+MAP-39 — v2's 26 regression/control assertions, re-run against v2.1
+==================================================================
+--- M-D1 (HIGH): ambiguous root — root index.html + public/ tree ---
+PASS: [M-D1A] M-D1 v1 exhibits defect: exit 0 and the WRONG root homepage was published
