@@ -1,0 +1,63 @@
+[setup] v1 script extracted: 55 lines, sha256 39cc6ea1e830d59f907a836c31ad894af9d1abf3be69bf889ed58b9ea69327c3
+
+==================================================================
+BASELINE — v1's 13 assertions, re-run against v2
+==================================================================
+--- (a) first sync ---
+PASS: baseline(a1) run exits 0
+PASS: baseline(a2) public/ byte-identical to source tree (sha256 manifest)
+PASS: baseline(a3) stale preview-only file removed by wholesale replace
+--- (b) upstream change + deletion propagate ---
+PASS: baseline(b1) run exits 0
+PASS: baseline(b2) public/ byte-identical to updated source tree
+PASS: baseline(b3) upstream deletion (status.json) propagated
+PASS: baseline(b4) upstream addition (brand-new.txt) propagated
+PASS: baseline(b5) upstream edit present in index.html
+--- (c) no changes -> no site commit (F-D5 heartbeat adaptation, see report) ---
+PASS: baseline(c1) run exits 0
+PASS: baseline(c2) no commit touches public/ (heartbeat may touch sync-status.json only); public/ manifest identical
+--- (d) broken source tree -> guard trips, nothing committed ---
+PASS: baseline(d1) run fails loudly (non-zero exit)
+PASS: baseline(d2) HEAD unchanged — nothing committed (aborted runs write no heartbeat)
+PASS: baseline(d3) public/ untouched by the failed run
+
+==================================================================
+REGRESSION — one fixture per audit finding (v1 must fail, v2 must pass)
+==================================================================
+--- R-D1 (HIGH): ambiguous root — root index.html + public/ tree ---
+PASS: R-D1 v1 exhibits defect: exit 0 and the WRONG root homepage was published
+PASS: R-D1 v2 aborts on ambiguous root (F-D1 fix)
+PASS: R-D1 v2 leaves target HEAD + public/ untouched
+--- R-D2 (HIGH): incomplete tree — homepage only ---
+PASS: R-D2 v1 exhibits defect: exit 0 and /shop/ was DELETED from the preview
+PASS: R-D2 v2 aborts on missing mandatory routes (F-D2 fix)
+PASS: R-D2 v2 leaves target HEAD + public/ untouched (last good preserved)
+--- R-D3 (HIGH): export-ignore silently omits a tracked file ---
+PASS: R-D3 v1 exhibits defect: exit 0 but required.txt silently omitted by git archive
+PASS: R-D3 v2 publishes required.txt (blob extraction + manifest verification, F-D3 fix)
+--- R-D4 (HIGH): symlink homepage (+ gitlink entry) ---
+PASS: R-D4 v1 exhibits defect: the published public/index.html is a SYMLINK
+PASS: R-D4 v2 aborts on symlink/gitlink modes (F-D4 fix)
+PASS: R-D4 v2 leaves target HEAD + public/ untouched
+--- R-D5 (HIGH): freshness heartbeat + alarm ---
+PASS: R-D5 v1 exhibits gap: a completed v1 run leaves NO status/heartbeat record at all
+PASS: R-D5 v2 writes a committed heartbeat (source SHA + pushed commit + UTC time)
+PASS: R-D5 checker passes on a fresh heartbeat (exit 0)
+PASS: R-D5 checker ALARMS on a >6h-old heartbeat (exit 1)
+PASS: R-D5 checker ALARMS when the status file is missing (exit 1)
+--- R-D6 (HIGH): unapproved commit must not publish ---
+PASS: R-D6 v1 exhibits defect: it published a commit nobody approved (no gate exists)
+PASS: R-D6 v2 aborts when HEAD != APPROVED_SHA, target untouched (F-D6 fix)
+PASS: R-D6 v2 aborts when APPROVED_SHA is empty
+--- R-D7 (MEDIUM): push success != deployment ---
+PASS: R-D7 v1 exhibits gap: no pushed-vs-deployed attestation exists after a v1 run
+PASS: R-D7 v2 records DEPLOY-UNVERIFIED (pushed != served) instead of claiming deployment
+PASS: R-D7 v2 records VERIFIED + deployed_source_sha once served bytes match the pushed tree
+--- R-D9 (MEDIUM): mutable action references ---
+PASS: R-D9 v1 exhibits gap: actions/checkout referenced by mutable tag (@v4)
+PASS: R-D9 v2 pins every action to a full 40-char commit SHA (F-D9 fix)
+--- C-D8 (control): failed fetch stays safe on both versions ---
+PASS: C-D8 v2 failed fetch aborts, target untouched (control holds)
+PASS: C-D8 v1 failed fetch aborts, target untouched (control, as the audit found)
+
+=== SUMMARY: 39 passed, 0 failed ===
