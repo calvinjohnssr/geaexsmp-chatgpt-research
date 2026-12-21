@@ -1,0 +1,261 @@
+[setup] groups selected: B,M,N,C,X,R,G
+[setup] v1 script extracted: 55 lines, sha256 39cc6ea1e830d59f907a836c31ad894af9d1abf3be69bf889ed58b9ea69327c3
+
+==================================================================
+SETUP — shared source fixtures (always runs; not a suite)
+==================================================================
+[setup] calvin.git ready: A=b6bf58e253886af8db4d3be24cdad67b620bf58c B=0de7637071052226117586a0a30179ae2fb07dd0 B2=a1c8d9be6f5bb60a8bd1fa3f4fa2c5ba5c157883; src-d13=40ee1d0394981f4c584d708dfd0cf8829c6f5a0d
+
+==================================================================
+BASELINE — v1's 13 assertions, re-run against v2.4
+==================================================================
+--- (a) first sync ---
+PASS: [B-A1] baseline(a1) run exits 0
+PASS: [B-A2] baseline(a2) public/ byte-identical to source tree (sha256 manifest)
+PASS: [B-A3] baseline(a3) stale preview-only file removed by wholesale replace
+--- (b) upstream change + deletion propagate ---
+PASS: [B-B1] baseline(b1) run exits 0
+PASS: [B-B2] baseline(b2) public/ byte-identical to updated source tree
+PASS: [B-B4] baseline(b4) upstream addition (brand-new.txt) propagated
+PASS: [B-B5] baseline(b5) upstream edit present in index.html
+PASS: [B-B3] baseline(b3) upstream deletion of an optional file propagated (status.json deletion now aborts by design — F-D10; see N-D10)
+--- (c) no changes -> no site commit (F-D5 heartbeat adaptation, see report) ---
+PASS: [B-C1] baseline(c1) run exits 0
+PASS: [B-C2] baseline(c2) no commit touches public/ (heartbeat may touch sync-status.json only); public/ manifest identical
+--- (d) broken source tree -> guard trips, nothing committed ---
+PASS: [B-D1] baseline(d1) run fails loudly (non-zero exit)
+PASS: [B-D2] baseline(d2) HEAD unchanged — nothing committed (aborted runs write no heartbeat)
+PASS: [B-D3] baseline(d3) public/ untouched by the failed run
+
+==================================================================
+MAP-39 — v2's 26 regression/control assertions, re-run against v2.4
+==================================================================
+--- M-D1 (HIGH): ambiguous root — root index.html + public/ tree ---
+PASS: [M-D1A] M-D1 v1 exhibits defect: exit 0 and the WRONG root homepage was published
+PASS: [M-D1B] M-D1 v2.4 aborts on ambiguous root (F-D1 fix carried)
+PASS: [M-D1C] M-D1 v2.4 leaves target HEAD + public/ untouched
+--- M-D2 (HIGH): incomplete tree — homepage only ---
+PASS: [M-D2A] M-D2 v1 exhibits defect: exit 0 and /shop/ was DELETED from the preview
+PASS: [M-D2B] M-D2 v2.4 aborts on missing mandatory routes (F-D2 fix carried)
+PASS: [M-D2C] M-D2 v2.4 leaves target HEAD + public/ untouched (last good preserved)
+--- M-D3 (HIGH): export-ignore silently omits a tracked file ---
+PASS: [M-D3A] M-D3 v1 exhibits defect: exit 0 but required.txt silently omitted by git archive
+PASS: [M-D3B] M-D3 v2.4 publishes required.txt (blob extraction + manifest verification, F-D3 fix carried)
+--- M-D4 (HIGH): symlink homepage (+ gitlink entry) ---
+PASS: [M-D4A] M-D4 v1 exhibits defect: the published public/index.html is a SYMLINK
+PASS: [M-D4B] M-D4 v2.4 aborts on symlink/gitlink modes (F-D4 fix carried)
+PASS: [M-D4C] M-D4 v2.4 leaves target HEAD + public/ untouched
+--- M-D5 (HIGH): freshness heartbeat + alarm ---
+PASS: [M-D5A] M-D5 v1 exhibits gap: a completed v1 run leaves NO status/heartbeat record at all
+PASS: [M-D5B] M-D5 v2.4 writes a committed heartbeat (source SHA + pushed commit + UTC time)
+PASS: [M-D5C] M-D5 checker passes on a fresh heartbeat (exit 0)
+PASS: [M-D5D] M-D5 checker ALARMS on a >6h-old heartbeat (exit 1)
+PASS: [M-D5E] M-D5 checker ALARMS when the status file is missing (exit 1)
+--- M-D6 (HIGH): unapproved commit must not publish ---
+PASS: [M-D6A] M-D6 v1 exhibits defect: it published a commit nobody approved (no gate exists)
+PASS: [M-D6B] M-D6 v2.4 aborts when HEAD != APPROVED_SHA, target untouched (F-D6 fix carried)
+PASS: [M-D6C] M-D6 v2.4 aborts when APPROVED_SHA is empty
+--- M-D7 (MEDIUM): push success != deployment ---
+PASS: [M-D7A] M-D7 v1 exhibits gap: no pushed-vs-deployed attestation exists after a v1 run
+PASS: [M-D7B] M-D7 v2.4 records DEPLOY-UNVERIFIED (pushed != served) instead of claiming deployment
+PASS: [M-D7C] M-D7 v2.4 records VERIFIED + deployed_source_sha once served bytes match the pushed tree
+--- M-D9 (MEDIUM): mutable action references ---
+PASS: [M-D9A] M-D9 v1 exhibits gap: actions/checkout referenced by mutable tag (@v4)
+PASS: [M-D9B] M-D9 v2.4 pins every action to a full 40-char commit SHA (F-D9 fix carried)
+--- M-D8 (control): failed fetch stays safe on both versions ---
+PASS: [M-D8A] M-D8 v2.4 failed fetch aborts, target untouched (control holds)
+PASS: [M-D8B] M-D8 v1 failed fetch aborts, target untouched (control, as the audit found)
+
+==================================================================
+NEW — F-D10..F-D16 regressions (defect on v2 where applicable, fix on v2.4), the v2.1 suite's 47 assertions preserved
+==================================================================
+--- N-D10 (HIGH): independent mandatory asset manifest ---
+PASS: [N-D10A] N-D10 v2 exhibits defect: source missing assets/shop.js PASSED its gate and the asset was deleted from the preview
+PASS: [N-D10B] N-D10 v2.4 aborts when a required asset (assets/shop.js) is missing (F-D10 fix)
+PASS: [N-D10C] N-D10 v2.4 leaves target HEAD + public/ untouched (last good preserved)
+PASS: [N-D10D] N-D10 v2.4 aborts when the required stylesheet (assets/design.css) is missing
+PASS: [N-D10E] N-D10 v2.4 aborts when a required media asset (assets/img/logo.jpg) is missing
+PASS: [N-D10F] N-D10 v2.4 still syncs when an OPTIONAL (non-required) file is deleted — the manifest gates required assets only
+PASS: [N-D10G] N-D10 v2.4 propagated the optional file's deletion
+--- N-D11 (HIGH): exact path-key route matching (no substring spoofing) ---
+PASS: [N-D11A] N-D11 v2 exhibits defect: the space-delimited route check accepted the spoof path and published a tree with NO real /shop/ route
+PASS: [N-D11B] N-D11 v2.4 aborts: exact-key lookup finds no shop/index.html despite the spoof path (F-D11 fix)
+PASS: [N-D11C] N-D11 v2.4 leaves target HEAD + public/ untouched
+--- N-D12 (HIGH): four-stage blob identity (attributes / modes / commit-time tamper) ---
+PASS: [N-D12A] N-D12 v2 exhibits defect: exit 0, but the COMMITTED shop.js blob differs from the approved blob (git attributes transformed it at add time)
+PASS: [N-D12B] N-D12 v2.4 publishes the EXACT approved blob despite target .gitattributes (byte-preserving staging + stage-2/3 blob gates)
+PASS: [N-D12C] N-D12 stage 4: the REMOTE committed revision carries the exact approved blob for shop.js
+PASS: [N-D12D] N-D12 v2.4 propagates and verifies git MODE exactly (100755 source file stays 100755 in the target commit)
+PASS: [N-D12E] N-D12 v2.4 aborts BEFORE push when staged content is mutated at commit time (stage-3 gate; hook vector simulated — platform git disables hooks, see TEST-REPORT-6)
+PASS: [N-D12F] N-D12 remote HEAD unchanged after the stage-3 abort — nothing was published
+--- N-D13 (HIGH): full-tree deploy verification ---
+PASS: [N-D13A] N-D13 v2 exhibits defect: it attested deploy VERIFIED while assets/shop.js served STALE bytes (routes-only check)
+PASS: [N-D13B] N-D13 v2.4 records DEPLOY-UNVERIFIED when one asset is stale, even with all HTML fresh (F-D13 fix)
+PASS: [N-D13C] N-D13 v2.4 reports the run as PARTIAL with exit code 3 — never success (F-D15)
+PASS: [N-D13D] N-D13 v2.4 names the mismatched asset (assets/shop.js) in the status record
+PASS: [N-D13E] N-D13 positive control: full fresh tree served -> VERIFIED with all 15 files checked (FULL_TREE scope)
+--- N-D14 (HIGH): strict freshness schema + tested alarm delivery ---
+PASS: [N-D14A] N-D14 checker accepts a valid, fresh, schema-/6 record (exit 0)
+PASS: [N-D14B] N-D14 checker ALARMS on malformed JSON (strict parse, not grep)
+PASS: [N-D14C] N-D14 checker ALARMS when a required field (approval_ref) is missing
+PASS: [N-D14D] N-D14 checker ALARMS on a PARTIAL result record
+PASS: [N-D14E] N-D14 checker ALARMS on a DEPLOY-UNVERIFIED record
+PASS: [N-D14F] N-D14 checker ALARMS on a future-dated success timestamp
+PASS: [N-D14G] N-D14 checker ALARMS on a stale (>6h) record
+PASS: [N-D14H] N-D14 checker REJECTS a v2-format record (schema is versioned; old records cannot pass silently)
+PASS: [N-D14I] N-D14 checker reports the three ages SEPARATELY (attempt / successful push / verified deploy)
+PASS: [N-D14J] N-D14 alarm DELIVERY fires on a malformed record (ALARM_CMD sink received the reason)
+PASS: [N-D14K] N-D14 alarm DELIVERY fires on a stale record
+PASS: [N-D14L] N-D14 alarm does NOT fire on a valid fresh record (no false alarms)
+--- N-D15 (MEDIUM): honest partials, heartbeat rejection, verified rollback ---
+PASS: [N-D15A] N-D15 v2 exhibits defect: heartbeat push REJECTED, yet v2 exited 0 (warning only)
+PASS: [N-D15B] N-D15 v2.4 exits 1 when the heartbeat push is rejected, and says plainly the attestation did not land (F-D15 fix)
+PASS: [N-D15C] N-D15 rollback by git revert + push succeeds (no force-push, no history rewrite)
+PASS: [N-D15D] N-D15 after rollback the preview tree is byte-identical to the FIRST synced source (RB-1)
+PASS: [N-D15E] N-D15 history is non-destructive: the reverted sync commit AND its revert are both in the log
+--- N-D16 (OBSERVATION): approval receipt bound to publication ---
+PASS: [N-D16A] N-D16 v2.4 refuses to run with an EMPTY approval reference (a bare SHA is not an approval)
+PASS: [N-D16B] N-D16 the approval reference is recorded in sync-status.json for every published run
+PASS: [N-D16C] N-D16 the v2.4 workflow declares approval_ref as a REQUIRED dispatch input
+PASS: [N-D16D] N-D16 v2 context: its workflow has no approval reference at all (the gap F-D16 names)
+--- N-CC: concurrent push / non-fast-forward ---
+PASS: [N-CCA] N-CC a sync from a STALE clone is rejected non-fast-forward and exits 1 (never force-pushed)
+PASS: [N-CCB] N-CC the remote HEAD is still exactly the external commit after the rejected sync
+PASS: [N-CCC] N-CC no sync commit reached the remote
+PASS: [N-CCD] N-CC second concurrent runner (stale base, different approved source) FAILS instead of overwriting the winner
+PASS: [N-CCE] N-CC the remote tree is exactly the WINNER's approved source — no interleaved or partial state
+
+==================================================================
+CHATGPT-17 — the 17 independent scenarios against v2.1, as fixtures
+==================================================================
+--- C-01..C-05, C-15 (F-D17): deploy-verifier fetch discipline ---
+PASS: [C-01A] C-01 v2.1 exhibits F-D17 defect: a MISSING file (HTTP 404) 'matched' the zero-byte hash and the verifier exited 0
+PASS: [C-01] C-01 v2.4 verifier REJECTS the missing file: exit 1, named as HTTP 404 — a failed fetch is never hashed (F-D17 fix)
+PASS: [C-02] C-02 v2.4 verifier ACCEPTS a genuine zero-byte file served with HTTP 200 — valid-empty-200 is not missing-404 (F-D17)
+PASS: [C-03A] C-03 v2.1 exhibits F-D17 defect: a manifest whose lines carry NO valid path 'verified' zero files and exited 0
+PASS: [C-03] C-03 v2.4 verifier refuses a manifest with no valid path entries (exit 2, nothing verified) (F-D17 fix)
+PASS: [C-04] C-04 v2.4 verifier refuses a manifest with DUPLICATE path entries (exit 2) (F-D17)
+PASS: [C-05] C-05 v2.4 verifier refuses when the manifest count (2) != the expected count (3) — the check cannot silently shrink (F-D17)
+PASS: [C-15] C-15 v2.4 verifier passes a complete manifest at the expected count and REPORTS the checked count (2 files) (F-D17)
+--- C-06..C-10, C-14, C-17 (F-D18): freshness semantic consistency ---
+PASS: [C-14] C-14 v2.4 checker accepts a fully self-consistent VERIFIED /6 record (positive control for the F-D18 rules)
+PASS: [C-06] C-06 v2.4 checker ALARMS: deploy VERIFIED with a NULL deployed revision identity (F-D18 fix)
+PASS: [C-06A] C-06 v2.1 exhibits F-D18 defect: the same null-identity VERIFIED record passed its checker (exit 0)
+PASS: [C-07] C-07 v2.4 checker ALARMS: deployed SHA disagrees with source/approved SHA (F-D18 fix)
+PASS: [C-07A] C-07 v2.1 exhibits F-D18 defect: disagreeing SHAs passed (it never compared them)
+PASS: [C-08] C-08 v2.4 checker ALARMS: deploy SKIPPED under --require-deploy, despite a fresh carried-forward verified-deploy timestamp (F-D18 fix)
+PASS: [C-08A] C-08 v2.1 exhibits F-D18 defect: the SKIPPED record passed even with --require-deploy (the historical timestamp satisfied it)
+PASS: [C-09] C-09 v2.4 checker ALARMS: deploy VERIFIED with ZERO files checked (F-D18 fix)
+PASS: [C-09A] C-09 v2.1 exhibits F-D18 defect: a zero-file VERIFIED claim passed
+PASS: [C-10] C-10 v2.4 checker ALARMS: null run_utc (F-D18 fix)
+PASS: [C-10A] C-10 v2.1 exhibits F-D18 defect: a null run timestamp passed
+PASS: [C-17] C-17 v2.4 checker ALARMS: last_verified_deploy_utc POSTDATES the run attesting it — invalid timestamp relationship (F-D18)
+--- C-11..C-13, C-16 (F-D19): the monitor fails closed ---
+PASS: [C-11A] C-11 v2.1 exhibits F-D19 defect: validator subprocess exits 7, checker still exits 0 (dead monitor, green light)
+PASS: [C-11] C-11 v2.4 checker ALARMS + delivers when its validator subprocess dies (exit 7) — fail closed (F-D19 fix)
+PASS: [C-12] C-12 v2.4 checker ALARMS on validator output that is not a verdict stream (garbage) (F-D19)
+PASS: [C-13] C-13 v2.4 checker ALARMS on contradictory validator output (two terminal verdicts) (F-D19)
+PASS: [C-16] C-16 v2.4 checker + genuine validator: valid record passes, alarm does NOT fire (no false alarms) (F-D19)
+
+==================================================================
+V22 — package regressions for the v2.4 changes
+==================================================================
+--- X-D10a (HIGH): the /server/ route is a required asset ---
+PASS: [X-D10aB] X-D10a REQUIRED-ASSETS.txt lists server/index.html (F-D10a)
+PASS: [X-D10aA] X-D10a v2.4 ABORTS when the source lacks server/index.html — its removal prevents publication, last good preserved (F-D10a regression)
+--- X-D13a (MEDIUM): per-host verification, both hosts explicit ---
+PASS: [X-D13aA] X-D13a v2.4 verifies BOTH hosts and attests each separately (deploy_hosts: 2 x VERIFIED, 15 files each) (F-D13a)
+PASS: [X-D13aB] X-D13a one stale host -> aggregate DEPLOY-UNVERIFIED + PARTIAL (exit 3); the FRESH host's VERIFIED is attested as its own fact, never as evidence about the stale one (F-D13a)
+--- X-D16: approval references bound to authorization records ---
+PASS: [X-D16A] X-D16 v2.4 refuses a NONEXISTENT approval reference (no registry entry) — target untouched (F-D16 binding)
+PASS: [X-D16B] X-D16 v2.4 refuses a MISMATCHED approval reference (registry entry approves a different SHA) (F-D16 binding)
+PASS: [X-D16C] X-D16 v2.4 refuses a REVOKED approval entry — a withdrawn authorization authorizes nothing (F-D16 binding)
+PASS: [X-D16D] X-D16 a verified approval is recorded as approval_verified: true in the /6 status record
+--- X-MON: monitoring-failure containment ---
+PASS: [X-MON1] X-MON a FAILING alarm delivery is reported and the alarm still stands (exit 1) — monitoring failure never converts to a pass
+
+==================================================================
+V23 — regressions for ChatGPT's 11 v2.2 false-successes (MSG-2026-0024)
+==================================================================
+--- R-H (F-D20): the attested host set is bound to a trusted configuration ---
+PASS: [R-H1] R-H1 v2.4 checker ALARMS: the record omits the second REQUIRED host — the expected set comes from the trusted configuration, not the attestation (F-D20 fix)
+PASS: [R-H1A] R-H1 v2.2 exhibits F-D20 defect: the same one-host VERIFIED record passed (the expected set was read out of the attestation itself)
+PASS: [R-H2] R-H2 v2.4 checker ALARMS: the first host is attested TWICE in place of the second required host — a duplicate cannot substitute (F-D20 fix)
+PASS: [R-H2A] R-H2 v2.2 exhibits F-D20 defect: the duplicated-host record passed
+PASS: [R-H3] R-H3 v2.4 checker ALARMS: an UNAUTHORIZED host is substituted for a required one (F-D20 fix)
+PASS: [R-H3A] R-H3 v2.2 exhibits F-D20 defect: the substituted-host record passed
+PASS: [R-H4] R-H4 positive control: a record attesting EXACTLY the trusted pair passes against the SHIPPED EXPECTED-HOSTS.txt (record-side trailing slash normalized) (F-D20)
+--- R-S (F-D21): semantic consistency, round 2 ---
+PASS: [R-S1] R-S1 v2.4 checker ALARMS: VERIFIED attested while mismatches are named — a verification claim with named mismatches is a contradiction (F-D21 fix)
+PASS: [R-S1A] R-S1 v2.2 exhibits F-D21 defect: the VERIFIED-with-mismatches record passed (the mismatch lists were never read)
+PASS: [R-S2] R-S2 v2.4 checker ALARMS: JSON booleans used for all three integer counts — strict typing rejects them (F-D21 fix)
+PASS: [R-S2A] R-S2 v2.2 exhibits F-D21 defect: the boolean-count record passed (bool subclasses int and isinstance waved it through)
+PASS: [R-S3] R-S3 v2.4 checker ALARMS: the record attests tree_verification FAIL (F-D21 fix)
+PASS: [R-S3A] R-S3 v2.2 exhibits F-D21 defect: the tree_verification FAIL record passed (the field was never read)
+PASS: [R-S4] R-S4 v2.4 checker ALARMS: tree_verification is MISSING — the field is required in schema /6 (F-D21)
+PASS: [R-S4A] R-S4 v2.2 exhibits F-D21 defect: the record without tree_verification passed
+--- R-V (F-D22): the verdict stream is consumed completely ---
+PASS: [R-V1] R-V1 v2.4 checker ALARMS: validator printed OK then an UNTERMINATED ALARM — the partial final line is consumed and validated, never discarded (F-D22 fix)
+PASS: [R-V1A] R-V1 v2.2 exhibits F-D22 defect: the unterminated ALARM was discarded by the read loop and the checker exited 0
+PASS: [R-V2] R-V2 v2.4 checker ALARMS: validator printed OK then UNTERMINATED GARBAGE (F-D22 fix)
+PASS: [R-V2A] R-V2 v2.2 exhibits F-D22 defect: the unterminated garbage was discarded and the checker exited 0
+--- R-A (F-D23): the approvals registry — strict grammar, real containment ---
+PASS: [R-A1] R-A1 v2.4 refuses an entry with a DUPLICATE status field (ACTIVE then REVOKED) — target untouched (F-D23 fix)
+PASS: [R-A1A] R-A1 v2.2 exhibits F-D23 defect: the duplicate-status entry passed as ACTIVE (first-match parse) and the sync published
+PASS: [R-A2] R-A2 v2.4 refuses a WHITESPACE-ONLY approver (a lone tab trims to empty — an anonymous approval) — target untouched (F-D23 fix)
+PASS: [R-A2A] R-A2 v2.2 exhibits F-D23 defect: the tab-only approver counted as a named approver and the sync published
+PASS: [R-A3] R-A3 v2.4 refuses an approval reference that resolves OUTSIDE the registry root (canonical containment) — target untouched (F-D23 fix)
+PASS: [R-A3A] R-A3 v2.2 exhibits F-D23 defect: the escaping reference resolved to the planted outside file and the sync published
+
+==================================================================
+V24 — regressions for the CG-V23 register (MSG-2026-0030 §5;
+publisher evaluation round4/CG-V23-PUBLISHER-EVALUATION.md)
+==================================================================
+[G] genuine v2.4 record: /home/hatch/workspace/geaex-project/sync-mech/v2.4/test/work/g-good.json
+--- G-01/G-02 (F-D27): trusted-config validation (CG-V23-01, 02) ---
+PASS: [G-01] G-01 v2.4 alarms on a DUPLICATED trusted-config entry (F-D27 fix; CG-V23-01 hardening — set semantics already prevented substitution)
+PASS: [G-01A] G-01A v2.3 accepts the duplicated trusted config silently (the CG-V23-01 observation; no substitution occurred — publisher-refuted as a false success, hardened anyway)
+PASS: [G-01B] G-01B v2.4 alarms when the config's ONLY host is listed twice (the governance case: config = duplicates of one host)
+PASS: [G-01C] G-01C v2.3 exits 0 on the duplicates-only config (set collapse hid the duplication)
+PASS: [G-02] G-02 v2.4 alarms on a malformed trusted-config entry ('not-a-url') even when the attestation mirrors it (F-D27 fix; CG-V23-02)
+PASS: [G-02A] G-02A v2.3 exits 0 when config and attestation mirror the same malformed value (no well-formedness validation existed; CG-V23-02)
+--- G-03/G-04 (F-D24): duplicate JSON keys rejected recursively (CG-V23-03, 04) ---
+PASS: [G-03] G-03 v2.4 alarms on duplicate top-level keys (forged approval_verified/tree_verification first, clean values later) (F-D24 fix)
+PASS: [G-03A] G-03A v2.3 exhibits F-D24: last-value-wins parsing reads the forged record as fully valid and exits 0 (publisher fixture cg03)
+PASS: [G-04] G-04 v2.4 alarms on duplicate keys NESTED in deploy_hosts[0] (rejection is recursive) (F-D24 fix)
+PASS: [G-04A] G-04A v2.3 exhibits F-D24 nested: the FAILED-first host reads VERIFIED under last-wins and exits 0 (publisher fixture cg04)
+--- G-05 (F-D28): verdict-stream raw bytes validated (CG-V23-05) ---
+PASS: [G-05] G-05 v2.4 alarms on a NUL byte inside the validator's verdict line (raw-byte gate runs before verdict parsing) (F-D28 fix)
+PASS: [G-05A] G-05A v2.3 exhibits the CG-V23-05 acceptance: bash read deletes the NUL and the checker reports the record OK (in-line construction; the publisher's shim construction differed — see TEST-REPORT-6)
+--- G-06 (F-D25): approval receipt parsed byte-exactly (CG-V23-06) ---
+PASS: [G-06] G-06 v2.4 refuses a receipt whose status carries a NUL byte (ACT\0IVE) at the byte gate — target untouched (F-D25 fix)
+PASS: [G-06A] G-06A v2.3 exhibits F-D25: bash read deleted the NUL, ACT\0IVE passed the grammar, and the approval gate PASSED (the run then failed only at the deliberately nonexistent source fetch)
+PASS: [G-06B] G-06B v2.4 refuses a receipt whose approved_sha carries an embedded NUL at the byte gate — target untouched (F-D25 fix)
+PASS: [G-06C] G-06C v2.3 exhibits F-D25 in approved_sha: NUL deletion made the planted value byte-equal to the dispatched SHA and the gate PASSED
+--- G-07: registry containment via intermediate symlink (CG-V23-07 control) ---
+PASS: [G-07] G-07 v2.4 refuses a reference escaping the registry through an INTERMEDIATE symlinked directory (canonical containment, extends R-A3)
+PASS: [G-07A] G-07A v2.3 also refuses the intermediate-symlink escape (carried behavior — CG-V23-07 refuted by test on both versions; no delta claimed)
+--- G-08 (F-D26): manifest path-to-URL bijection (CG-V23-08) ---
+PASS: [G-08] G-08 v2.4 rejects the non-canonical manifest path ./index.html as a usage error (exit 2) before any fetch (F-D26 fix)
+PASS: [G-08A] G-08A v2.3 exhibits F-D26 (suffix class): ./index.html was verified against the directory resource and exited 0
+PASS: [G-08B] G-08B v2.4 fetches the percent-encoded name literally (a%2520b.html) and reports an honest HTTP 404 mismatch — the alias no longer verifies (F-D26 fix)
+PASS: [G-08C] G-08C v2.3 exhibits F-D26 (percent class, publisher fixture cg08e2): a%20b.html was 'verified' against a b.html's bytes without ever being fetched
+PASS: [G-08D] G-08D v2.4 verifies a space-named file correctly (fetched as a%20b.html) — the mirror-image availability gap is closed (F-D26 fix)
+PASS: [G-08E] G-08E v2.3 could not verify space-named files at all (curl URL error, exit 1) — the availability half of F-D26
+--- G-09 (F-D29): polling parameters validated (CG-V23-09) ---
+PASS: [G-09] G-09 v2.4 rejects DEPLOY_POLL_ATTEMPTS=abc as a clean usage error (exit 2, F-D29) — no integer-expression crash (F-D29 fix)
+PASS: [G-09A] G-09A v2.3 exhibits the CG-V23-09 crash shape: 'integer expression expected', zero requests, verifier exit 1
+PASS: [G-09B] G-09B v2.4 rejects an empty max_age argument as a clean usage error (exit 2, F-D29)
+PASS: [G-09C] G-09C v2.3 takes the empty max_age into the validator and alarms via a Python ValueError traceback (exit 1, no usage message)
+--- G-10 (F-D30): interrupted-push recovery, K-series (CG-V23-10) ---
+PASS: [G-10] G-10 K1 (v2.4): SIGKILL during the content push — remote HEAD unchanged and no status record exists (boundary B1-not-landed: no false attestation)
+PASS: [G-10A] G-10A K1 recovery (v2.4): restart 1 lands an honest PARTIAL/FAIL heartbeat (exit 3, carries the stranded commit); restart 2 converges green with a checker-clean record (F-D30 expected state)
+PASS: [G-10B] G-10B K2 (v2.4): push landed but unacknowledged (boundary B2) — remote tree is the approved tree with NO record; the restart converges green in one restart (kill after completion, NO_CHANGE path) or two (kill mid-transfer: an honest PARTIAL/FAIL on the whole-tree stage-4 comparison first) — never a false attestation (F-D30)
+PASS: [G-10C] G-10C K3 (v2.4): SIGKILL during the heartbeat push (boundary B3) — remote state identical in shape to B2; one restart converges green (F-D30)
+PASS: [G-10D] G-10D K1 against v2.3 shows the same boundary behavior (no false attestation; honest PARTIAL on restart 1) — F-D30 is a specification + fixture closure, not a mechanism change
+
+==================================================================
+RESULTS: 178 passed, 0 failed
+Machine-readable comparison against expected-results.json (groups: B,M,N,C,X,R,G):
+expected-results comparison OK: 178 assertions, all as expected
+EXPECTED-RESULTS: MATCH

@@ -1,0 +1,35 @@
+# EXPECTED-HOSTS.txt — the INDEPENDENT trusted host configuration for
+# the GEAEXSMP preview sync (v2.4, findings F-D20 + F-D27).
+#
+# This file names the hosts a deployment attestation MUST cover — all
+# of them, exactly, and no others. It is defined HERE, in the sync
+# package, by the package's maintainers. It is NOT derived from any
+# sync-status.json record: check-freshness-v2.4.sh compares the host
+# set a record ATTESTS against this set, because v2.2's checker took
+# the expected set from the attestation itself, so a VERIFIED record
+# that omitted the second required host, duplicated the first host in
+# its place, or substituted an unknown host all passed (ChatGPT's
+# independent adversarial execution, MSG-2026-0024).
+#
+# One host per line, as a base URL. Comparison is normalized:
+# surrounding whitespace ignored, trailing slashes stripped, case
+# folded. Blank lines and lines starting with # are ignored.
+#
+# F-D27 (v2.4): the checker VALIDATES this file as strictly as
+# the attestation — every entry must be a well-formed https URL
+# (https scheme, real hostname, no userinfo/fragment), and no
+# normalized entry may repeat. A malformed or duplicated entry
+# is a configuration defect and ALARMs every deployment
+# attestation until the package is corrected.
+#
+# The two authorized preview hosts (F-D13a) are:
+#   geaexsmp-preview.pages.dev  — Austin's Cloudflare Pages preview
+#   preview.geaexsmp.net        — the same preview on the custom domain
+#
+# GOVERNANCE: adding or removing a line is a PACKAGE change. It needs
+# the same independent acceptance as a code change, because this file
+# defines which hosts "verified deployment" means for every future
+# attestation. A record attesting any other set ALARMS.
+
+https://geaexsmp-preview.pages.dev
+https://preview.geaexsmp.net

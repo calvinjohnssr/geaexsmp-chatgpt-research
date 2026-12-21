@@ -1,0 +1,67 @@
+[setup] groups selected: G
+[setup] v1 script extracted: 55 lines, sha256 39cc6ea1e830d59f907a836c31ad894af9d1abf3be69bf889ed58b9ea69327c3
+
+==================================================================
+SETUP — shared source fixtures (always runs; not a suite)
+==================================================================
+[setup] calvin.git ready: A=c3a469950657771b75fe693b022681a45bd9fd67 B=ff10e65f7fc61a2f6cc735e14a59b96a45ac40fc B2=836ba28179f65e6c813957bc6bccfd06b838121e; src-d13=4e6d733c6fb9718dcf862d043464086df7dbeb9c
+
+==================================================================
+V24 — regressions for the CG-V23 register (MSG-2026-0030 §5;
+publisher evaluation round4/CG-V23-PUBLISHER-EVALUATION.md)
+==================================================================
+[G] genuine v2.4 record: /home/hatch/workspace/geaex-project/sync-mech/v2.4/test/work/g-good.json
+--- G-01/G-02 (F-D27): trusted-config validation (CG-V23-01, 02) ---
+PASS: [G-01] G-01 v2.4 alarms on a DUPLICATED trusted-config entry (F-D27 fix; CG-V23-01 hardening — set semantics already prevented substitution)
+PASS: [G-01A] G-01A v2.3 accepts the duplicated trusted config silently (the CG-V23-01 observation; no substitution occurred — publisher-refuted as a false success, hardened anyway)
+PASS: [G-01B] G-01B v2.4 alarms when the config's ONLY host is listed twice (the governance case: config = duplicates of one host)
+PASS: [G-01C] G-01C v2.3 exits 0 on the duplicates-only config (set collapse hid the duplication)
+PASS: [G-02] G-02 v2.4 alarms on a malformed trusted-config entry ('not-a-url') even when the attestation mirrors it (F-D27 fix; CG-V23-02)
+PASS: [G-02A] G-02A v2.3 exits 0 when config and attestation mirror the same malformed value (no well-formedness validation existed; CG-V23-02)
+--- G-03/G-04 (F-D24): duplicate JSON keys rejected recursively (CG-V23-03, 04) ---
+PASS: [G-03] G-03 v2.4 alarms on duplicate top-level keys (forged approval_verified/tree_verification first, clean values later) (F-D24 fix)
+PASS: [G-03A] G-03A v2.3 exhibits F-D24: last-value-wins parsing reads the forged record as fully valid and exits 0 (publisher fixture cg03)
+PASS: [G-04] G-04 v2.4 alarms on duplicate keys NESTED in deploy_hosts[0] (rejection is recursive) (F-D24 fix)
+PASS: [G-04A] G-04A v2.3 exhibits F-D24 nested: the FAILED-first host reads VERIFIED under last-wins and exits 0 (publisher fixture cg04)
+--- G-05 (F-D28): verdict-stream raw bytes validated (CG-V23-05) ---
+PASS: [G-05] G-05 v2.4 alarms on a NUL byte inside the validator's verdict line (raw-byte gate runs before verdict parsing) (F-D28 fix)
+PASS: [G-05A] G-05A v2.3 exhibits the CG-V23-05 acceptance: bash read deletes the NUL and the checker reports the record OK (in-line construction; the publisher's shim construction differed — see TEST-REPORT-6)
+--- G-06 (F-D25): approval receipt parsed byte-exactly (CG-V23-06) ---
+PASS: [G-06] G-06 v2.4 refuses a receipt whose status carries a NUL byte (ACT\0IVE) at the byte gate — target untouched (F-D25 fix)
+PASS: [G-06A] G-06A v2.3 exhibits F-D25: bash read deleted the NUL, ACT\0IVE passed the grammar, and the approval gate PASSED (the run then failed only at the deliberately nonexistent source fetch)
+PASS: [G-06B] G-06B v2.4 refuses a receipt whose approved_sha carries an embedded NUL at the byte gate — target untouched (F-D25 fix)
+PASS: [G-06C] G-06C v2.3 exhibits F-D25 in approved_sha: NUL deletion made the planted value byte-equal to the dispatched SHA and the gate PASSED
+--- G-07: registry containment via intermediate symlink (CG-V23-07 control) ---
+PASS: [G-07] G-07 v2.4 refuses a reference escaping the registry through an INTERMEDIATE symlinked directory (canonical containment, extends R-A3)
+PASS: [G-07A] G-07A v2.3 also refuses the intermediate-symlink escape (carried behavior — CG-V23-07 refuted by test on both versions; no delta claimed)
+--- G-08 (F-D26): manifest path-to-URL bijection (CG-V23-08) ---
+PASS: [G-08] G-08 v2.4 rejects the non-canonical manifest path ./index.html as a usage error (exit 2) before any fetch (F-D26 fix)
+PASS: [G-08A] G-08A v2.3 exhibits F-D26 (suffix class): ./index.html was verified against the directory resource and exited 0
+PASS: [G-08B] G-08B v2.4 fetches the percent-encoded name literally (a%2520b.html) and reports an honest HTTP 404 mismatch — the alias no longer verifies (F-D26 fix)
+PASS: [G-08C] G-08C v2.3 exhibits F-D26 (percent class, publisher fixture cg08e2): a%20b.html was 'verified' against a b.html's bytes without ever being fetched
+PASS: [G-08D] G-08D v2.4 verifies a space-named file correctly (fetched as a%20b.html) — the mirror-image availability gap is closed (F-D26 fix)
+PASS: [G-08E] G-08E v2.3 could not verify space-named files at all (curl URL error, exit 1) — the availability half of F-D26
+--- G-09 (F-D29): polling parameters validated (CG-V23-09) ---
+PASS: [G-09] G-09 v2.4 rejects DEPLOY_POLL_ATTEMPTS=abc as a clean usage error (exit 2, F-D29) — no integer-expression crash (F-D29 fix)
+PASS: [G-09A] G-09A v2.3 exhibits the CG-V23-09 crash shape: 'integer expression expected', zero requests, verifier exit 1
+PASS: [G-09B] G-09B v2.4 rejects an empty max_age argument as a clean usage error (exit 2, F-D29)
+PASS: [G-09C] G-09C v2.3 takes the empty max_age into the validator and alarms via a Python ValueError traceback (exit 1, no usage message)
+--- G-10 (F-D30): interrupted-push recovery, K-series (CG-V23-10) ---
+PASS: [G-10] G-10 K1 (v2.4): SIGKILL during the content push — remote HEAD unchanged and no status record exists (boundary B1-not-landed: no false attestation)
+FAIL: [G-10A] G-10A K1 recovery (v2.4): restart 1 lands an honest PARTIAL/FAIL heartbeat (exit 3, carries the stranded commit); restart 2 converges green with a checker-clean record (F-D30 expected state)
+FAIL: [G-10B] G-10B K2 (v2.4): push landed but unacknowledged (boundary B2) — remote tree is the approved tree with NO record; one restart converges green (F-D30)
+PASS: [G-10C] G-10C K3 (v2.4): SIGKILL during the heartbeat push (boundary B3) — remote state identical in shape to B2; one restart converges green (F-D30)
+FAIL: [G-10D] G-10D K1 against v2.3 shows the same boundary behavior (no false attestation; honest PARTIAL on restart 1) — F-D30 is a specification + fixture closure, not a mechanism change
+
+==================================================================
+RESULTS: 30 passed, 3 failed
+Failed assertions:
+  - [G-10A] G-10A K1 recovery (v2.4): restart 1 lands an honest PARTIAL/FAIL heartbeat (exit 3, carries the stranded commit); restart 2 converges green with a checker-clean record (F-D30 expected state)
+  - [G-10B] G-10B K2 (v2.4): push landed but unacknowledged (boundary B2) — remote tree is the approved tree with NO record; one restart converges green (F-D30)
+  - [G-10D] G-10D K1 against v2.3 shows the same boundary behavior (no false attestation; honest PARTIAL on restart 1) — F-D30 is a specification + fixture closure, not a mechanism change
+Machine-readable comparison against expected-results.json (groups: G):
+expected-results comparison FAILED:
+  MISMATCH G-10A: expected PASS, got FAIL
+  MISMATCH G-10B: expected PASS, got FAIL
+  MISMATCH G-10D: expected PASS, got FAIL
+EXPECTED-RESULTS: MISMATCH
