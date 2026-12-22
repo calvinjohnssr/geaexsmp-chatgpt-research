@@ -44,6 +44,16 @@
     {
       "id": "v34-sabotage",
       "after": []
+    },
+    {
+      "id": "design-served",
+      "after": []
+    },
+    {
+      "id": "harness-audit",
+      "after": [
+        "design-served"
+      ]
     }
   ]
 }
