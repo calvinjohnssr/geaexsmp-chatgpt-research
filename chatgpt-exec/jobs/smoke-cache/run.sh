@@ -8,3 +8,4 @@ else
   printf "SMOKE-MARKER-V1" > "$LANE_CACHE_DIR/smoke-marker.txt"
 fi
 # S1b re-run after the actions/cache pin fix (harness-only change; smoke behaviour unchanged).
+# S1c re-run after the payload-digest self-reference fix (harness-only change; smoke behaviour unchanged).

@@ -171,7 +171,8 @@ runs:
         for p in payload:
             rel = p.as_posix()
             if rel in (f"lane-results/{job_id}/receipt.json",
-                       f"lane-results/{job_id}/digest-self-check.txt"):
+                       f"lane-results/{job_id}/digest-self-check.txt",
+                       f"lane-results/{job_id}/payload-digests.txt"):
                 continue
             lines.append(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {rel}")
         lines.sort()
@@ -239,7 +240,8 @@ runs:
                     if p.is_file():
                         rel = p.as_posix()
                         if rel in (f"{resdir.as_posix()}/receipt.json",
-                                   f"{resdir.as_posix()}/digest-self-check.txt"):
+                                   f"{resdir.as_posix()}/digest-self-check.txt",
+                                   f"{resdir.as_posix()}/payload-digests.txt"):
                             continue
                         lines.append(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {rel}")
         lines.sort()
