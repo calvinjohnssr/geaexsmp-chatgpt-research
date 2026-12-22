@@ -2,3 +2,4 @@
 set -euo pipefail
 echo "SMOKE-A3A4-A-OK"
 date -u +%Y-%m-%dT%H:%M:%SZ
+# S1b re-run after the actions/cache pin fix (harness-only change; smoke behaviour unchanged).

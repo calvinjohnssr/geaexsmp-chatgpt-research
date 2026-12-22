@@ -7,3 +7,4 @@ else
   echo "CACHE-MARKER-ABSENT"
   printf "SMOKE-MARKER-V1" > "$LANE_CACHE_DIR/smoke-marker.txt"
 fi
+# S1b re-run after the actions/cache pin fix (harness-only change; smoke behaviour unchanged).
