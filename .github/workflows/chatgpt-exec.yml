@@ -3,20 +3,30 @@ name: ChatGPT execution lane
 # Push-triggered execution lane (connectivity remediation Phase 1, item C1;
 # design: CONNECTIVITY-REMEDIATION-RESEARCH.md section 6b in the GEAEXSMP
 # project record). Approved by Calvin Lee Johns Sr., Dec 21, 2026.
+# Revision 2 (A3 + A4, approved by Calvin Dec 21, 2026): exact-key
+# dependency caching with receipt-recorded hit/miss; per-job concurrency;
+# pre-upload digest self-check in the receipt; a gate-validated
+# DURATION: long escape hatch (120 minutes; the 6-hour platform ceiling
+# is deliberately NOT offered); and the addressed job queue
+# (chatgpt-exec/jobs/<job-id>/ with per-job manifest gates, a
+# ChatGPT-authored QUEUE.json, per-job artifacts, wave-ordered matrix
+# execution). The legacy single-job path (chatgpt-exec/run.sh at the
+# root, artifact chatgpt-exec-<run_id>) keeps working unchanged.
 #
 # ChatGPT authors job bundles under chatgpt-exec/ and commits them through
 # its GitHub connector; a push touching chatgpt-exec/** IS the dispatch.
 # Muse authors ONLY this harness - never the scripts, tests, or expected
-# outcomes inside chatgpt-exec/. The harness verifies the bundle against
-# its own MANIFEST.sha256 (fail closed), runs chatgpt-exec/run.sh if
-# present, and returns the executed tree + captured logs + a harness
-# receipt as ONE artifact.
+# outcomes inside chatgpt-exec/. The harness verifies every bundle
+# against its own MANIFEST.sha256 (fail closed), executes the entries
+# whose execution-relevant files changed in the push, and returns the
+# executed tree + captured logs + a harness receipt per entry as
+# artifacts.
 #
 # Security model: contents: read token only; checkout credentials are not
-# persisted; NO secrets are available to this workflow; 30-minute cap;
-# GitHub-hosted runners are ephemeral and isolated; the job cannot write
-# anything back to this repository. Everything under chatgpt-exec/ is
-# treated as untrusted code that runs only inside the throwaway runner.
+# persisted; NO secrets are available to this workflow; GitHub-hosted
+# runners are ephemeral and isolated; jobs cannot write anything back to
+# this repository. Everything under chatgpt-exec/ is treated as
+# untrusted code that runs only inside the throwaway runner.
 
 on:
   push:
@@ -26,116 +36,415 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: chatgpt-exec-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  exec:
-    name: Verify manifest and execute lane job
+  prepare:
+    name: Verify gates and build the execution plan
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
+    concurrency:
+      group: chatgpt-exec-prepare-${{ github.ref }}
+      cancel-in-progress: true
+    outputs:
+      root_execute: ${{ steps.plan.outputs.root_execute }}
+      root_timeout: ${{ steps.plan.outputs.root_timeout }}
+      root_cache_key: ${{ steps.plan.outputs.root_cache_key }}
+      root_gate: ${{ steps.plan.outputs.root_gate }}
+      root_gate_reason: ${{ steps.plan.outputs.root_gate_reason }}
+      wave0: ${{ steps.plan.outputs.wave0 }}
+      wave1: ${{ steps.plan.outputs.wave1 }}
+      wave2: ${{ steps.plan.outputs.wave2 }}
+      wave3: ${{ steps.plan.outputs.wave3 }}
+      wave0_nonempty: ${{ steps.plan.outputs.wave0_nonempty }}
+      wave1_nonempty: ${{ steps.plan.outputs.wave1_nonempty }}
+      wave2_nonempty: ${{ steps.plan.outputs.wave2_nonempty }}
+      wave3_nonempty: ${{ steps.plan.outputs.wave3_nonempty }}
     steps:
       - name: Check out the pushed commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
 
-      - name: Record harness start time
-        run: |
-          mkdir -p lane-results
-          date -u +%Y-%m-%dT%H:%M:%SZ > lane-results/started-utc.txt
-
-      - name: Verify bundle against MANIFEST.sha256 (fail closed)
-        id: gate
-        run: |
-          set -euo pipefail
-          if [ ! -f chatgpt-exec/MANIFEST.sha256 ]; then
-            echo "FAIL: chatgpt-exec/MANIFEST.sha256 is missing; refusing to run." >&2
-            exit 1
-          fi
-          cd chatgpt-exec
-          # 1) Every listed file must exist and hash-match.
-          sha256sum -c --strict MANIFEST.sha256
-          # 2) The bundle must contain no file the manifest does not list
-          #    (MANIFEST.sha256 itself is the single exemption).
-          listed="$(awk '{n=$2; sub(/^\*/, "", n); print n}' MANIFEST.sha256 | LC_ALL=C sort)"
-          actual="$(find . -type f ! -name MANIFEST.sha256 -printf '%P\n' | LC_ALL=C sort)"
-          if [ "$listed" != "$actual" ]; then
-            echo "FAIL: bundle file set differs from the MANIFEST.sha256 listing." >&2
-            diff <(printf '%s\n' "$listed") <(printf '%s\n' "$actual") || true
-            exit 1
-          fi
-          echo "Manifest gate: PASS"
-
-      - name: Execute lane entry point (if present)
-        id: runjob
-        if: steps.gate.outcome == 'success'
-        run: |
-          if [ -f chatgpt-exec/run.sh ]; then
-            echo "present" > lane-results/entry-point.txt
-            set +e
-            bash chatgpt-exec/run.sh > lane-results/stdout.log 2> lane-results/stderr.log
-            code=$?
-            set -e
-            echo "$code" > lane-results/exit-code.txt
-            echo "run.sh exited $code (the lane job's exit code is data, not a harness failure)."
-          else
-            echo "absent" > lane-results/entry-point.txt
-            : > lane-results/stdout.log
-            echo "No entry point: chatgpt-exec/run.sh not present in this bundle; nothing executed." > lane-results/stderr.log
-          fi
-
-      - name: Write harness receipt
-        if: always()
+      - name: Verify gates and build the execution plan
+        id: plan
         env:
-          GATE_OUTCOME: ${{ steps.gate.outcome }}
-          RUNJOB_OUTCOME: ${{ steps.runjob.outcome }}
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
         run: |
           python3 - <<'PYEOF'
-          import datetime, hashlib, json, os
-          def read(p, default=""):
-              try:
-                  with open(p) as f:
-                      return f.read().strip()
-              except OSError:
-                  return default
-          manifest_sha = ""
-          try:
-              with open("chatgpt-exec/MANIFEST.sha256", "rb") as f:
-                  manifest_sha = hashlib.sha256(f.read()).hexdigest()
-          except OSError:
-              pass
-          exit_code = read("lane-results/exit-code.txt")
-          receipt = {
-              "harness": "chatgpt-exec",
-              "workflow": os.environ.get("GITHUB_WORKFLOW", ""),
-              "commit": os.environ.get("GITHUB_SHA", ""),
-              "ref": os.environ.get("GITHUB_REF", ""),
-              "run_id": os.environ.get("GITHUB_RUN_ID", ""),
-              "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT", ""),
-              "harness_started_utc": read("lane-results/started-utc.txt"),
-              "manifest_sha256_of_manifest_file": manifest_sha,
-              "manifest_gate_outcome": os.environ.get("GATE_OUTCOME", ""),
-              "entry_point": read("lane-results/entry-point.txt", "unknown"),
-              "job_step_outcome": os.environ.get("RUNJOB_OUTCOME", ""),
-              "job_exit_code": int(exit_code) if exit_code.lstrip("-").isdigit() else None,
-              "receipt_written_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-          }
-          with open("lane-results/receipt.json", "w") as f:
-              json.dump(receipt, f, indent=2, sort_keys=True)
-              f.write("\n")
-          print(json.dumps(receipt, indent=2, sort_keys=True))
+          import fnmatch, hashlib, json, os, pathlib, subprocess, sys
+
+          BASE = pathlib.Path("chatgpt-exec")
+          BOOKKEEPING = {"MANIFEST.sha256", "QUEUE.json", "README.md"}
+          LOCK_PATTERNS = ["requirements*.txt", "package-lock.json",
+                           "npm-shrinkwrap.json", "Pipfile.lock", "poetry.lock",
+                           "yarn.lock", "pnpm-lock.yaml", "pins.txt"]
+          MAX_WAVE = 3
+
+          def is_bookkeeping(name):
+              return name in BOOKKEEPING or fnmatch.fnmatch(name, "SMOKE-TEST-RECORD*.md")
+
+          def sha256_file(p):
+              h = hashlib.sha256()
+              with open(p, "rb") as f:
+                  for chunk in iter(lambda: f.read(65536), b""):
+                      h.update(chunk)
+              return h.hexdigest()
+
+          def scope_files(scope):
+              """All files in a scope. Root scope = chatgpt-exec/ minus the
+              jobs/ subtree and minus MANIFEST.sha256 itself. Job scope =
+              the job folder minus its own MANIFEST.sha256."""
+              out = []
+              if scope == BASE:
+                  for p in sorted(BASE.rglob("*")):
+                      if not p.is_file():
+                          continue
+                      rel = p.relative_to(BASE).as_posix()
+                      if rel == "MANIFEST.sha256" or rel.startswith("jobs/"):
+                          continue
+                      out.append(rel)
+              else:
+                  for p in sorted(scope.rglob("*")):
+                      if not p.is_file():
+                          continue
+                      rel = p.relative_to(scope).as_posix()
+                      if rel == "MANIFEST.sha256":
+                          continue
+                      out.append(rel)
+              return out
+
+          def verify_scope(scope):
+              """Returns (ok, reason, {relpath: sha256}). Fail closed."""
+              manifest = scope / "MANIFEST.sha256"
+              if not manifest.is_file():
+                  return False, "MANIFEST.sha256 is missing; refusing to run.", {}
+              listed = {}
+              for lineno, raw in enumerate(manifest.read_text().splitlines(), 1):
+                  if not raw.strip():
+                      continue
+                  parts = raw.split("  ", 1)
+                  if len(parts) != 2 or len(parts[0]) != 64:
+                      parts = raw.split(" *", 1)
+                  if len(parts) != 2 or len(parts[0]) != 64:
+                      return False, f"MANIFEST.sha256 line {lineno} is malformed.", {}
+                  digest, rel = parts[0].lower(), parts[1]
+                  if rel in listed:
+                      return False, f"MANIFEST.sha256 lists {rel} twice.", {}
+                  listed[rel] = digest
+              actual = scope_files(scope)
+              if set(listed) != set(actual):
+                  missing = sorted(set(actual) - set(listed))
+                  extra = sorted(set(listed) - set(actual))
+                  return False, (f"bundle file set differs from MANIFEST.sha256 "
+                                 f"(unlisted: {missing}; listed-but-absent: {extra})."), {}
+              for rel, digest in listed.items():
+                  if sha256_file(scope / rel) != digest:
+                      return False, f"SHA-256 mismatch for {rel}.", {}
+              return True, "", listed
+
+          def duration_of(scope, listed):
+              """Returns (timeout_minutes, declared, error)."""
+              if "DURATION" not in listed:
+                  return 30, "short", ""
+              value = (scope / "DURATION").read_text().strip()
+              if value == "long":
+                  return 120, "long", ""
+              if value == "short":
+                  return 30, "short", ""
+              return 30, "short", (f"DURATION must contain exactly 'long' or "
+                                    f"'short'; found {value!r}.")
+
+          def cache_key(scope, listed):
+              names = set()
+              for rel in listed:
+                  base = rel.rsplit("/", 1)[-1]
+                  if any(fnmatch.fnmatch(base, pat) for pat in LOCK_PATTERNS):
+                      names.add(rel)
+              ckf = scope / "CACHE-KEY-FILES"
+              if ckf.is_file() and "CACHE-KEY-FILES" in listed:
+                  for line in ckf.read_text().splitlines():
+                      line = line.strip()
+                      if line and not line.startswith("#"):
+                          if line not in listed:
+                              return "", f"CACHE-KEY-FILES names {line}, which is not in the manifest."
+                          names.add(line)
+              if not names:
+                  return "", ""
+              material = "".join(f"{listed[n]}  {n}\n" for n in sorted(names))
+              return hashlib.sha256(material.encode()).hexdigest(), ""
+
+          # ---- change detection -------------------------------------------
+          before, after = os.environ.get("BEFORE_SHA", ""), os.environ.get("AFTER_SHA", "")
+          changed = None
+          if before and set(before) != {"0"}:
+              r = subprocess.run(["git", "diff", "--name-only", before, after],
+                                 capture_output=True, text=True)
+              if r.returncode == 0:
+                  changed = set(r.stdout.split())
+          if changed is None:
+              changed = {p.as_posix() for p in BASE.rglob("*") if p.is_file()}
+
+          def selected(prefix, scope):
+              """Execution-relevant change in this scope in this push?"""
+              for path in changed:
+                  if not path.startswith(prefix):
+                      continue
+                  if scope == "root" and path.startswith("chatgpt-exec/jobs/"):
+                      continue
+                  if is_bookkeeping(path.rsplit("/", 1)[-1]):
+                      continue
+                  return True
+              return False
+
+          def any_change(prefix, scope):
+              for path in changed:
+                  if path.startswith(prefix) and not (
+                      scope == "root" and path.startswith("chatgpt-exec/jobs/")):
+                      return True
+              return False
+
+          out = {}
+
+          # ---- root entry --------------------------------------------------
+          ok, reason, listed = verify_scope(BASE)
+          timeout, declared, derr = duration_of(BASE, listed)
+          if ok and derr:
+              ok, reason = False, derr
+          ckey, cerr = cache_key(BASE, listed)
+          if ok and cerr:
+              ok, reason = False, cerr
+          root_has_entry = (BASE / "run.sh").is_file()
+          root_execute = False
+          if ok and root_has_entry and selected("chatgpt-exec/", "root"):
+              root_execute = True
+          if not ok and any_change("chatgpt-exec/", "root"):
+              root_execute = True  # evidence leg: receipt + artifact, no execution
+          out["root_execute"] = "true" if root_execute else "false"
+          out["root_timeout"] = str(timeout)
+          out["root_cache_key"] = ckey
+          out["root_gate"] = "pass" if ok else "fail"
+          out["root_gate_reason"] = reason
+
+          # ---- queued jobs -------------------------------------------------
+          waves = {0: [], 1: [], 2: [], 3: []}
+          jobs_dir = BASE / "jobs"
+          queue_entries = {}
+          queue_error = ""
+          if jobs_dir.is_dir():
+              qpath = BASE / "QUEUE.json"
+              if not qpath.is_file():
+                  queue_error = "QUEUE.json is missing while chatgpt-exec/jobs/ exists."
+              else:
+                  def no_dupes(pairs):
+                      obj = {}
+                      for k, v in pairs:
+                          if k in obj:
+                              raise ValueError(f"duplicate key in QUEUE.json: {k}")
+                          obj[k] = v
+                      return obj
+                  try:
+                      queue = json.loads(qpath.read_text(), object_pairs_hook=no_dupes)
+                      for item in queue.get("jobs", []):
+                          queue_entries[item["id"]] = item
+                  except Exception as e:  # malformed queue: every job fails its gate
+                      queue_error = f"QUEUE.json is not valid strict JSON: {e}"
+              for jid in queue_entries:
+                  if not (jobs_dir / jid).is_dir():
+                      print(f"::error::QUEUE.json lists job {jid!r} but chatgpt-exec/jobs/{jid}/ does not exist.")
+                      sys.exit(1)
+              levels = {}
+              def level(jid, seen):
+                  if jid in levels:
+                      return levels[jid]
+                  if jid in seen:
+                      return MAX_WAVE + 1  # cycle
+                  item = queue_entries.get(jid, {})
+                  preds = item.get("after", []) if isinstance(item, dict) else []
+                  lv = 0
+                  for pred in preds:
+                      if pred not in queue_entries:
+                          lv = MAX_WAVE + 1
+                      else:
+                          lv = max(lv, level(pred, seen | {jid}) + 1)
+                  levels[jid] = lv
+                  return lv
+              job_ids = sorted(p.name for p in jobs_dir.iterdir() if p.is_dir())
+              for jid in job_ids:
+                  scope = jobs_dir / jid
+                  ok, reason, listed = verify_scope(scope)
+                  timeout, declared, derr = duration_of(scope, listed)
+                  if ok and derr:
+                      ok, reason = False, derr
+                  ckey, cerr = cache_key(scope, listed)
+                  if ok and cerr:
+                      ok, reason = False, cerr
+                  if queue_error:
+                      ok, reason = False, queue_error
+                  elif jid not in queue_entries:
+                      ok, reason = False, "job is not listed in QUEUE.json."
+                  else:
+                      lv = level(jid, set())
+                      if lv > MAX_WAVE:
+                          ok, reason = False, ("QUEUE.json 'after' chain exceeds the "
+                                               "4-wave limit or contains a cycle/unknown predecessor.")
+                  if not (scope / "run.sh").is_file() and ok:
+                      ok, reason = False, "job has no run.sh entry point."
+                  prefix = f"chatgpt-exec/jobs/{jid}/"
+                  if (ok and selected(prefix, "job")) or (not ok and any_change(prefix, "job")):
+                      entry = {"job_id": jid, "timeout": timeout,
+                               "cache_key": ckey, "gate": "pass" if ok else "fail",
+                               "gate_reason": reason, "duration": declared}
+                      waves[min(level(jid, set()) if jid in queue_entries else 0, MAX_WAVE)].append(entry)
+          for n in range(MAX_WAVE + 1):
+              out[f"wave{n}"] = json.dumps(waves[n])
+              out[f"wave{n}_nonempty"] = "true" if waves[n] else "false"
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              for k, v in out.items():
+                  f.write(f"{k}={v}\n")
+          print(json.dumps({k: v for k, v in out.items() if not k.startswith("wave") or k.endswith("nonempty")}, indent=2))
+          for n in range(MAX_WAVE + 1):
+              print(f"wave{n}: {out[f'wave{n}']}")
           PYEOF
 
-      - name: Upload lane artifact (executed tree + logs + receipt)
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+  exec_root:
+    name: Execute root lane job
+    needs: prepare
+    if: needs.prepare.outputs.root_execute == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ fromJSON(needs.prepare.outputs.root_timeout) }}
+    concurrency:
+      group: chatgpt-exec-root-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - name: Check out the pushed commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          name: chatgpt-exec-${{ github.run_id }}
-          path: |
-            chatgpt-exec
-            lane-results
-          include-hidden-files: true
-          retention-days: 30
-          if-no-files-found: error
+          persist-credentials: false
+      - name: Run lane leg (root)
+        uses: ./.github/actions/lane-exec
+        with:
+          job-id: root
+          scope-dir: chatgpt-exec
+          gate: ${{ needs.prepare.outputs.root_gate }}
+          gate-reason: ${{ needs.prepare.outputs.root_gate_reason }}
+          cache-key: ${{ needs.prepare.outputs.root_cache_key }}
+          timeout-minutes-declared: ${{ needs.prepare.outputs.root_timeout }}
+          artifact-name: chatgpt-exec-${{ github.run_id }}
+
+  exec_wave0:
+    name: Execute queued jobs (wave 0)
+    needs: prepare
+    if: needs.prepare.outputs.wave0_nonempty == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ matrix.entry.timeout }}
+    concurrency:
+      group: chatgpt-exec-${{ matrix.entry.job_id }}-${{ github.ref }}
+      cancel-in-progress: true
+    strategy:
+      fail-fast: false
+      matrix:
+        entry: ${{ fromJSON(needs.prepare.outputs.wave0) }}
+    steps:
+      - name: Check out the pushed commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run lane leg (${{ matrix.entry.job_id }})
+        uses: ./.github/actions/lane-exec
+        with:
+          job-id: ${{ matrix.entry.job_id }}
+          scope-dir: chatgpt-exec/jobs/${{ matrix.entry.job_id }}
+          gate: ${{ matrix.entry.gate }}
+          gate-reason: ${{ matrix.entry.gate_reason }}
+          cache-key: ${{ matrix.entry.cache_key }}
+          timeout-minutes-declared: ${{ matrix.entry.timeout }}
+          artifact-name: chatgpt-exec-${{ matrix.entry.job_id }}-${{ github.run_id }}
+
+  exec_wave1:
+    name: Execute queued jobs (wave 1)
+    needs: [prepare, exec_wave0]
+    if: ${{ always() && !cancelled() && needs.prepare.result == 'success' && needs.prepare.outputs.wave1_nonempty == 'true' && (needs.exec_wave0.result == 'success' || needs.exec_wave0.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ matrix.entry.timeout }}
+    concurrency:
+      group: chatgpt-exec-${{ matrix.entry.job_id }}-${{ github.ref }}
+      cancel-in-progress: true
+    strategy:
+      fail-fast: false
+      matrix:
+        entry: ${{ fromJSON(needs.prepare.outputs.wave1) }}
+    steps:
+      - name: Check out the pushed commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run lane leg (${{ matrix.entry.job_id }})
+        uses: ./.github/actions/lane-exec
+        with:
+          job-id: ${{ matrix.entry.job_id }}
+          scope-dir: chatgpt-exec/jobs/${{ matrix.entry.job_id }}
+          gate: ${{ matrix.entry.gate }}
+          gate-reason: ${{ matrix.entry.gate_reason }}
+          cache-key: ${{ matrix.entry.cache_key }}
+          timeout-minutes-declared: ${{ matrix.entry.timeout }}
+          artifact-name: chatgpt-exec-${{ matrix.entry.job_id }}-${{ github.run_id }}
+
+  exec_wave2:
+    name: Execute queued jobs (wave 2)
+    needs: [prepare, exec_wave1]
+    if: ${{ always() && !cancelled() && needs.prepare.result == 'success' && needs.prepare.outputs.wave2_nonempty == 'true' && (needs.exec_wave1.result == 'success' || needs.exec_wave1.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ matrix.entry.timeout }}
+    concurrency:
+      group: chatgpt-exec-${{ matrix.entry.job_id }}-${{ github.ref }}
+      cancel-in-progress: true
+    strategy:
+      fail-fast: false
+      matrix:
+        entry: ${{ fromJSON(needs.prepare.outputs.wave2) }}
+    steps:
+      - name: Check out the pushed commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run lane leg (${{ matrix.entry.job_id }})
+        uses: ./.github/actions/lane-exec
+        with:
+          job-id: ${{ matrix.entry.job_id }}
+          scope-dir: chatgpt-exec/jobs/${{ matrix.entry.job_id }}
+          gate: ${{ matrix.entry.gate }}
+          gate-reason: ${{ matrix.entry.gate_reason }}
+          cache-key: ${{ matrix.entry.cache_key }}
+          timeout-minutes-declared: ${{ matrix.entry.timeout }}
+          artifact-name: chatgpt-exec-${{ matrix.entry.job_id }}-${{ github.run_id }}
+
+  exec_wave3:
+    name: Execute queued jobs (wave 3)
+    needs: [prepare, exec_wave2]
+    if: ${{ always() && !cancelled() && needs.prepare.result == 'success' && needs.prepare.outputs.wave3_nonempty == 'true' && (needs.exec_wave2.result == 'success' || needs.exec_wave2.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ matrix.entry.timeout }}
+    concurrency:
+      group: chatgpt-exec-${{ matrix.entry.job_id }}-${{ github.ref }}
+      cancel-in-progress: true
+    strategy:
+      fail-fast: false
+      matrix:
+        entry: ${{ fromJSON(needs.prepare.outputs.wave3) }}
+    steps:
+      - name: Check out the pushed commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run lane leg (${{ matrix.entry.job_id }})
+        uses: ./.github/actions/lane-exec
+        with:
+          job-id: ${{ matrix.entry.job_id }}
+          scope-dir: chatgpt-exec/jobs/${{ matrix.entry.job_id }}
+          gate: ${{ matrix.entry.gate }}
+          gate-reason: ${{ matrix.entry.gate_reason }}
+          cache-key: ${{ matrix.entry.cache_key }}
+          timeout-minutes-declared: ${{ matrix.entry.timeout }}
+          artifact-name: chatgpt-exec-${{ matrix.entry.job_id }}-${{ github.run_id }}

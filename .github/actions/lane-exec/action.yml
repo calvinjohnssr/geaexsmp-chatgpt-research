@@ -1,0 +1,282 @@
+name: Lane exec leg
+description: >-
+  One execution leg of the ChatGPT execution lane (harness, authored by
+  Calvin's Muse): re-verify the entry's manifest gate, restore the
+  exact-key dependency cache if the entry declared pin/lock material,
+  execute the entry point, write the harness receipt (including the
+  pre-upload payload digest), self-check the digest, and upload the
+  per-entry artifact. A gate failure is captured as evidence and fails
+  the leg only after the artifact is uploaded.
+
+inputs:
+  job-id:
+    description: "Entry identity: 'root' or the QUEUE.json job id."
+    required: true
+  scope-dir:
+    description: "Bundle directory for this entry, relative to the repo root."
+    required: true
+  gate:
+    description: "Prepare-stage gate verdict for this entry: pass or fail."
+    required: true
+  gate-reason:
+    description: "Why the gate failed (empty when it passed)."
+    required: false
+    default: ""
+  cache-key:
+    description: "SHA-256 of the entry's declared pin/lock material, or empty."
+    required: false
+    default: ""
+  timeout-minutes-declared:
+    description: "Timeout the calling job was configured with (30 or 120)."
+    required: true
+  artifact-name:
+    description: "Artifact name to upload for this entry."
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Record leg start time
+      shell: bash
+      run: |
+        mkdir -p "lane-results/${{ inputs.job-id }}"
+        date -u +%Y-%m-%dT%H:%M:%SZ > "lane-results/${{ inputs.job-id }}/started-utc.txt"
+
+    - name: Restore exact-key dependency cache (advisory only)
+      id: cache
+      if: inputs.gate == 'pass' && inputs.cache-key != ''
+      uses: actions/cache@0c45773b623bea8c8e75f6c82b208c3cf94ea4f9 # v4.0.2
+      with:
+        path: lane-cache
+        key: lane-deps-${{ inputs.cache-key }}
+        # No restore-keys: an exact-key miss restores NOTHING. A changed
+        # lockfile can never silently inherit a near-match cache. Cache
+        # content is advisory: jobs must still hash-verify whatever
+        # they execute (the manifest gate is unchanged).
+
+    - name: Re-verify this entry's manifest gate (fail closed)
+      id: recheck
+      if: inputs.gate == 'pass'
+      shell: bash
+      run: |
+        set -euo pipefail
+        scope="${{ inputs.scope-dir }}"
+        if [ ! -f "$scope/MANIFEST.sha256" ]; then
+          echo "FAIL: $scope/MANIFEST.sha256 is missing; refusing to run." >&2
+          exit 1
+        fi
+        cd "$scope"
+        sha256sum -c --strict MANIFEST.sha256
+        listed="$(awk '{n=$2; sub(/^\*/, "", n); print n}' MANIFEST.sha256 | LC_ALL=C sort)"
+        if [ "$scope" = "chatgpt-exec" ]; then
+          actual="$(find . -type f ! -name MANIFEST.sha256 ! -path './jobs/*' -printf '%P\n' | LC_ALL=C sort)"
+        else
+          actual="$(find . -type f ! -name MANIFEST.sha256 -printf '%P\n' | LC_ALL=C sort)"
+        fi
+        if [ "$listed" != "$actual" ]; then
+          echo "FAIL: bundle file set differs from the MANIFEST.sha256 listing." >&2
+          diff <(printf '%s\n' "$listed") <(printf '%s\n' "$actual") || true
+          exit 1
+        fi
+        echo "Manifest gate (leg re-verification): PASS"
+
+    - name: Execute entry point (if present)
+      id: runjob
+      if: inputs.gate == 'pass' && steps.recheck.outcome == 'success'
+      shell: bash
+      env:
+        LANE_CACHE_DIR: ${{ github.workspace }}/lane-cache
+      run: |
+        scope="${{ inputs.scope-dir }}"
+        res="lane-results/${{ inputs.job-id }}"
+        mkdir -p "$LANE_CACHE_DIR"
+        if [ -f "$scope/run.sh" ]; then
+          echo "present" > "$res/entry-point.txt"
+          set +e
+          bash "$scope/run.sh" > "$res/stdout.log" 2> "$res/stderr.log"
+          code=$?
+          set -e
+          echo "$code" > "$res/exit-code.txt"
+          echo "run.sh exited $code (the job's exit code is data, not a harness failure)."
+        else
+          echo "absent" > "$res/entry-point.txt"
+          : > "$res/stdout.log"
+          echo "No entry point: $scope/run.sh not present in this bundle; nothing executed." > "$res/stderr.log"
+        fi
+
+    - name: Write harness receipt (with pre-upload payload digest)
+      if: always()
+      shell: bash
+      env:
+        GATE_IN: ${{ inputs.gate }}
+        GATE_REASON_IN: ${{ inputs.gate-reason }}
+        RECHECK_OUTCOME: ${{ steps.recheck.outcome }}
+        RUNJOB_OUTCOME: ${{ steps.runjob.outcome }}
+        CACHE_KEY_IN: ${{ inputs.cache-key }}
+        CACHE_HIT_IN: ${{ steps.cache.outputs.cache-hit }}
+        TIMEOUT_IN: ${{ inputs.timeout-minutes-declared }}
+        JOB_ID_IN: ${{ inputs.job-id }}
+        SCOPE_IN: ${{ inputs.scope-dir }}
+      run: |
+        python3 - <<'PYEOF'
+        import datetime, hashlib, json, os, pathlib
+
+        job_id = os.environ["JOB_ID_IN"]
+        scope = pathlib.Path(os.environ["SCOPE_IN"])
+        resdir = pathlib.Path("lane-results") / job_id
+        resdir.mkdir(parents=True, exist_ok=True)
+
+        def read(p, default=""):
+            try:
+                return pathlib.Path(p).read_text().strip()
+            except OSError:
+                return default
+
+        gate_in = os.environ.get("GATE_IN", "")
+        recheck = os.environ.get("RECHECK_OUTCOME", "")
+        if gate_in != "pass":
+            gate_effective, gate_reason = "fail", os.environ.get("GATE_REASON_IN", "")
+        elif recheck != "success":
+            gate_effective, gate_reason = "fail", "leg manifest re-verification did not pass"
+        else:
+            gate_effective, gate_reason = "pass", ""
+
+        manifest_sha = ""
+        try:
+            manifest_sha = hashlib.sha256((scope / "MANIFEST.sha256").read_bytes()).hexdigest()
+        except OSError:
+            pass
+
+        cache_key = os.environ.get("CACHE_KEY_IN", "")
+        if not cache_key:
+            cache_status = "not-declared"
+        elif os.environ.get("CACHE_HIT_IN", "") == "true":
+            cache_status = "hit"
+        else:
+            cache_status = "miss"
+        timeout = int(os.environ.get("TIMEOUT_IN", "30"))
+
+        # Pre-upload digest self-check material: SHA-256 of every file
+        # that will enter the artifact (the executed scope tree plus all
+        # of lane-results/), excluding this receipt and the self-check
+        # record itself. payload_digest_sha256 is the SHA-256 of that
+        # canonical digest list.
+        payload = []
+        for base in [scope, pathlib.Path("lane-results")]:
+            if base.exists():
+                for p in sorted(base.rglob("*")):
+                    if p.is_file():
+                        payload.append(p)
+        lines = []
+        for p in payload:
+            rel = p.as_posix()
+            if rel in (f"lane-results/{job_id}/receipt.json",
+                       f"lane-results/{job_id}/digest-self-check.txt"):
+                continue
+            lines.append(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {rel}")
+        lines.sort()
+        payload_digest = hashlib.sha256(("\n".join(lines) + "\n").encode()).hexdigest()
+        with open(resdir / "payload-digests.txt", "w") as f:
+            f.write("\n".join(lines) + "\n")
+
+        exit_code = read(resdir / "exit-code.txt")
+        receipt = {
+            "harness": "chatgpt-exec",
+            "harness_revision": 2,
+            "workflow": os.environ.get("GITHUB_WORKFLOW", ""),
+            "commit": os.environ.get("GITHUB_SHA", ""),
+            "ref": os.environ.get("GITHUB_REF", ""),
+            "run_id": os.environ.get("GITHUB_RUN_ID", ""),
+            "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT", ""),
+            "job_id": job_id,
+            "scope": os.environ.get("SCOPE_IN", ""),
+            "harness_started_utc": read(resdir / "started-utc.txt"),
+            "manifest_sha256_of_manifest_file": manifest_sha,
+            "manifest_gate_outcome": gate_effective,
+            "manifest_gate_reason": gate_reason,
+            "entry_point": read(resdir / "entry-point.txt", "unknown"),
+            "job_step_outcome": os.environ.get("RUNJOB_OUTCOME", ""),
+            "job_exit_code": int(exit_code) if exit_code.lstrip("-").isdigit() else None,
+            "duration_declared": "long" if timeout == 120 else "short",
+            "timeout_minutes": timeout,
+            "cache_status": cache_status,
+            "cache_key": cache_key,
+            "cache_hit_exact": (cache_status == "hit"),
+            "payload_digest_sha256": payload_digest,
+            "payload_file_count": len(lines),
+            "receipt_written_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        }
+        with open(resdir / "receipt.json", "w") as f:
+            json.dump(receipt, f, indent=2, sort_keys=True)
+            f.write("\n")
+        print(json.dumps(receipt, indent=2, sort_keys=True))
+        PYEOF
+
+    - name: Verify pre-upload payload digest (self-check)
+      if: always()
+      shell: bash
+      run: |
+        python3 - <<'PYEOF'
+        import hashlib, json, pathlib, sys
+        # Locate this leg's receipt.
+        receipts = sorted(pathlib.Path("lane-results").glob("*/receipt.json"))
+        target = None
+        for r in receipts:
+            data = json.loads(r.read_text())
+            if data.get("job_id") == "${{ inputs.job-id }}":
+                target = (r, data)
+                break
+        if target is None:
+            print("FAIL: no receipt found for this leg.")
+            sys.exit(1)
+        rpath, data = target
+        resdir = rpath.parent
+        scope = pathlib.Path(data["scope"])
+        lines = []
+        for base in [scope, pathlib.Path("lane-results")]:
+            if base.exists():
+                for p in sorted(base.rglob("*")):
+                    if p.is_file():
+                        rel = p.as_posix()
+                        if rel in (f"{resdir.as_posix()}/receipt.json",
+                                   f"{resdir.as_posix()}/digest-self-check.txt"):
+                            continue
+                        lines.append(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {rel}")
+        lines.sort()
+        digest = hashlib.sha256(("\n".join(lines) + "\n").encode()).hexdigest()
+        ok = (digest == data["payload_digest_sha256"]) and (len(lines) == data["payload_file_count"])
+        with open(resdir / "digest-self-check.txt", "w") as f:
+            f.write(f"payload_digest_sha256 recorded: {data['payload_digest_sha256']}\n")
+            f.write(f"payload_digest_sha256 recomputed: {digest}\n")
+            f.write(f"payload_file_count recorded: {data['payload_file_count']}\n")
+            f.write(f"payload_file_count recomputed: {len(lines)}\n")
+            f.write(f"self_check: {'PASS' if ok else 'FAIL'}\n")
+        print("Digest self-check:", "PASS" if ok else "FAIL")
+        sys.exit(0 if ok else 1)
+        PYEOF
+
+    - name: Upload entry artifact (executed tree + logs + receipt)
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ${{ inputs.artifact-name }}
+        path: |
+          ${{ inputs.scope-dir }}
+          lane-results
+        include-hidden-files: true
+        retention-days: 30
+        if-no-files-found: error
+
+    - name: Fail the leg if the gate failed (after evidence upload)
+      if: always() && inputs.gate != 'pass'
+      shell: bash
+      run: |
+        echo "FAIL: manifest gate rejected this entry at the prepare stage: ${{ inputs.gate-reason }}" >&2
+        exit 1
+
+    - name: Fail the leg if leg re-verification failed (after evidence upload)
+      if: always() && inputs.gate == 'pass' && steps.recheck.outcome == 'failure'
+      shell: bash
+      run: |
+        echo "FAIL: manifest gate re-verification failed in this leg; nothing was executed." >&2
+        exit 1

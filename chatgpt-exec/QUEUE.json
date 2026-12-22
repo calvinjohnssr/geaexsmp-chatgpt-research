@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "jobs": [
+    {"id": "smoke-a"},
+    {"id": "smoke-b", "after": ["smoke-a"]},
+    {"id": "smoke-cache"},
+    {"id": "smoke-long"}
+  ]
+}

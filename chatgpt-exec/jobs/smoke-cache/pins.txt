@@ -1,0 +1,1 @@
+smoke-pin-material-v1 (fixed publisher smoke pin material; not a real dependency)
