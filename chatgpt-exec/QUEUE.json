@@ -32,6 +32,18 @@
         "v26-g",
         "v26-h"
       ]
+    },
+    {
+      "id": "v26-c-third",
+      "after": []
+    },
+    {
+      "id": "v34-fixtures",
+      "after": []
+    },
+    {
+      "id": "v34-sabotage",
+      "after": []
     }
   ]
 }
