@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "jobs": [
+    {
+      "id": "v26-b-m",
+      "after": []
+    },
+    {
+      "id": "v26-n",
+      "after": []
+    },
+    {
+      "id": "v26-x-r",
+      "after": []
+    },
+    {
+      "id": "v26-g",
+      "after": [
+        "v26-b-m",
+        "v26-n"
+      ]
+    },
+    {
+      "id": "v26-h",
+      "after": [
+        "v26-x-r"
+      ]
+    },
+    {
+      "id": "v26-c-repeat",
+      "after": [
+        "v26-g",
+        "v26-h"
+      ]
+    }
+  ]
+}
