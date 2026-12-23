@@ -1,0 +1,20 @@
+[setup] groups selected: B,M,N,C,X,R,G,H,I,J
+[setup] v1 script extracted: 55 lines, sha256 39cc6ea1e830d59f907a836c31ad894af9d1abf3be69bf889ed58b9ea69327c3
+
+==================================================================
+SETUP — shared source fixtures (always runs; not a suite)
+==================================================================
+[setup] calvin.git ready: A=15e0adf6baa77f8b49f2e69494cc3b8f036951d8 B=5983732bb0b3446339649ada500f0dbdaeffd11b B2=948babfc1e2878660389427f06061a64e2382e26; src-d13=d30be44a8a6382b2362880fff772fd5ef28af8c9
+
+==================================================================
+BASELINE — v1's 13 assertions, re-run against v2.7
+==================================================================
+--- (a) first sync ---
+PASS: [B-A1] baseline(a1) run exits 0
+PASS: [B-A2] baseline(a2) public/ byte-identical to source tree (sha256 manifest)
+PASS: [B-A3] baseline(a3) stale preview-only file removed by wholesale replace
+--- (b) upstream change + deletion propagate ---
+PASS: [B-B1] baseline(b1) run exits 0
+PASS: [B-B2] baseline(b2) public/ byte-identical to updated source tree
+PASS: [B-B4] baseline(b4) upstream addition (brand-new.txt) propagated
+PASS: [B-B5] baseline(b5) upstream edit present in index.html
