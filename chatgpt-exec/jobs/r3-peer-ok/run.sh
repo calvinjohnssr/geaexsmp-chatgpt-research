@@ -1,3 +1,3 @@
 #!/bin/sh
-# canary v2
+# canary v3
 echo fixture-r3-peer-ok

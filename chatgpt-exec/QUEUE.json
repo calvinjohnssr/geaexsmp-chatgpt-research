@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 1,
   "jobs": [
     {
       "id": "v26-b-m",
@@ -57,6 +57,10 @@
     },
     {
       "id": "r3-peer-ok",
+      "after": []
+    },
+    {
+      "id": "R3 Bad Id",
       "after": []
     }
   ]
