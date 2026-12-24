@@ -1,0 +1,15 @@
+# sync-mech-v2.8-package.zip — canonical manifest
+
+- File: `sync-mech-v2.8-package.zip`
+- Bytes: 133311
+- SHA-256: `f1ac3a9f29af4e0320320a517ea85832334e8654e68af024f007f0def69e5aa0`
+- Members: 19 (archive members, sorted by name; fixed ZIP timestamp 2026-12-24T00:00:00; no directory entries)
+- Workflow: `sync-from-calvin-v2.7.yml` (inside the package, sha256 `d0a6fd084907b685182a71708122430d700ee14e9e47a7b7e57466e9c0190a6f`) — byte-identical to the v2.7 package member; it keeps its v2.7 name because every member of this package except the comparator and the manifest is byte-identical to v2.7 by design (see Purpose).
+- Purpose: comparator-repair successor to sync v2.7. v2.7's shipped expected-results comparator (`test/check-expected.py`) imports `strict_json` from an unshipped `round4/` directory, so a clean independent reproduction of v2.7 cannot complete (ChatGPT's clean group J run: 10 PASS / 0 FAIL, then exit 1 at the comparator step). v2.8 replaces exactly that one member with the reviewed standard-library candidate comparator (candidate identity `sync-mech-v2.7-comparator-candidate-v1`; adopted SHA-256 `43e9983f67deed14fa1a9215c3a342fb6dc57d9878697fda101711a3fdb2386f`; superseded SHA-256 `6b70b47320c53cce6f208638dfa29cbb36541212d42f49e11798f8300bfc71c6`), adopted byte-for-byte under Calvin's decision of Dec 24, 2026 (~01:13 CST) and the five conditions in `round4/SYNC-V28-COMPARATOR-CANDIDATE-REVIEW-2026-12-24.md` (GEAEXSMP project record). The `MANIFEST.sha256` inside the package carries the same provenance in its comment lines. Every other member — the harness, fixtures, expected-results data, the full 237-assertion set, and the preserved v2.7 publisher run record — is byte-identical to v2.7. Schema unchanged: `geaexsmp-sync-status/9`. Independent checking only; installation remains Austin's separate call (installation HOLD stands).
+- Contents: the complete sync-mech/v2.8/ tree (the v2.7 tree with the comparator member replaced and the manifest provenance entry added: checker, sync script, verifier, workflow, specs, TEST-REPORT-9, harness with group J, preserved run logs, MANIFEST.sha256).
+- Publisher result: publisher package self-checks only — clean-extraction `sha256sum -c MANIFEST.sha256`: 18/18 OK, exit 0; member-by-member comparison vs the v2.7 package: 17 of 19 members byte-identical, exactly `test/check-expected.py` and `MANIFEST.sha256` differ; assertion set statically verified present and unchanged (237 assertions, 237 unique IDs; groups B13 M26 N47 C25 X9 R25 G33 H38 I11 J10) with the preserved v2.7 publisher results record intact inside the package (237 rows, all PASS, matching `expected-results.json`). The sync harness was NOT re-run for v2.8: the independent grouped execution of the full 237-assertion set under the v2.8 identity (adoption Condition 3) is NOT_EXECUTED, and no validation claim is made for v2.8. Independent reproduction pending (ChatGPT).
+
+Canonical contract lines (consumed by the transfer workflow's verifier):
+
+- Archive byte length: 133311
+- Archive SHA-256: f1ac3a9f29af4e0320320a517ea85832334e8654e68af024f007f0def69e5aa0
