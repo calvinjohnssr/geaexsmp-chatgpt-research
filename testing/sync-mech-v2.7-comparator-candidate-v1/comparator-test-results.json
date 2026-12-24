@@ -1,0 +1,286 @@
+{
+  "cases": [
+    {
+      "case": "selected exact match",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "pass": true,
+      "stdout": "expected-results comparison OK: 2 assertions, all as expected",
+      "stderr": ""
+    },
+    {
+      "case": "row order does not matter",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "pass": true,
+      "stdout": "expected-results comparison OK: 2 assertions, all as expected",
+      "stderr": ""
+    },
+    {
+      "case": "full map exact match",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "pass": true,
+      "stdout": "expected-results comparison OK: 3 assertions, all as expected",
+      "stderr": ""
+    },
+    {
+      "case": "multiple groups",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "pass": true,
+      "stdout": "expected-results comparison OK: 3 assertions, all as expected",
+      "stderr": ""
+    },
+    {
+      "case": "explicit matching FAIL expectation",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "pass": true,
+      "stdout": "expected-results comparison OK: 1 assertions, all as expected",
+      "stderr": ""
+    },
+    {
+      "case": "blank rows and final no newline",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "pass": true,
+      "stdout": "expected-results comparison OK: 2 assertions, all as expected",
+      "stderr": ""
+    },
+    {
+      "case": "missing assertion",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "pass": true,
+      "stdout": "expected-results comparison FAILED:\n  MISSING  J-02: expected PASS, not run",
+      "stderr": ""
+    },
+    {
+      "case": "duplicate actual ID same status",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "pass": true,
+      "stdout": "expected-results comparison FAILED: duplicate actual assertion ID: J-01",
+      "stderr": ""
+    },
+    {
+      "case": "duplicate actual ID different status",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "pass": true,
+      "stdout": "expected-results comparison FAILED: duplicate actual assertion ID: J-01",
+      "stderr": ""
+    },
+    {
+      "case": "extra assertion",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "pass": true,
+      "stdout": "expected-results comparison FAILED:\n  UNKNOWN  J-03: ran but not in expected-results.json",
+      "stderr": ""
+    },
+    {
+      "case": "unselected assertion is extra",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "pass": true,
+      "stdout": "expected-results comparison FAILED:\n  UNKNOWN  I-01: ran but not in expected-results.json",
+      "stderr": ""
+    },
+    {
+      "case": "FAIL against PASS expectation",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "pass": true,
+      "stdout": "expected-results comparison FAILED:\n  MISMATCH J-02: expected PASS, got FAIL",
+      "stderr": ""
+    },
+    {
+      "case": "PASS against FAIL expectation",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "pass": true,
+      "stdout": "expected-results comparison FAILED:\n  MISMATCH J-01: expected FAIL, got PASS",
+      "stderr": ""
+    },
+    {
+      "case": "invalid actual status",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "pass": true,
+      "stdout": "expected-results comparison FAILED: invalid actual status for J-02: 'SKIP'",
+      "stderr": ""
+    },
+    {
+      "case": "invalid expected status",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "pass": true,
+      "stdout": "expected-results comparison FAILED: invalid expected status for J-01: 'SKIP'",
+      "stderr": ""
+    },
+    {
+      "case": "boolean expected status",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "pass": true,
+      "stdout": "expected-results comparison FAILED: invalid expected status for J-01: True",
+      "stderr": ""
+    },
+    {
+      "case": "duplicate expected ID",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "pass": true,
+      "stdout": "expected-results comparison FAILED: duplicate expected assertion ID: J-01",
+      "stderr": ""
+    },
+    {
+      "case": "duplicate expected outside selected group",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "pass": true,
+      "stdout": "expected-results comparison FAILED: duplicate expected assertion ID: I-01",
+      "stderr": ""
+    },
+    {
+      "case": "malformed JSON",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "pass": true,
+      "stdout": "expected-results comparison FAILED: Expecting value: line 1 column 17 (char 16)",
+      "stderr": ""
+    },
+    {
+      "case": "duplicate top-level JSON key",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "pass": true,
+      "stdout": "expected-results comparison FAILED: duplicate JSON key: 'assertions'",
+      "stderr": ""
+    },
+    {
+      "case": "duplicate nested JSON key",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "pass": true,
+      "stdout": "expected-results comparison FAILED: duplicate JSON key: 'expected'",
+      "stderr": ""
+    },
+    {
+      "case": "NaN metadata",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "pass": true,
+      "stdout": "expected-results comparison FAILED: nonfinite JSON constant: NaN",
+      "stderr": ""
+    },
+    {
+      "case": "Infinity metadata",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "pass": true,
+      "stdout": "expected-results comparison FAILED: nonfinite JSON constant: Infinity",
+      "stderr": ""
+    },
+    {
+      "case": "negative Infinity metadata",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "pass": true,
+      "stdout": "expected-results comparison FAILED: nonfinite JSON constant: -Infinity",
+      "stderr": ""
+    },
+    {
+      "case": "numeric overflow metadata",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "pass": true,
+      "stdout": "expected-results comparison FAILED: JSON number exceeds finite float range: 1e999",
+      "stderr": ""
+    },
+    {
+      "case": "missing TSV delimiter",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "pass": true,
+      "stdout": "expected-results comparison FAILED: result line 2 must contain exactly two TSV fields",
+      "stderr": ""
+    },
+    {
+      "case": "extra TSV field",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "pass": true,
+      "stdout": "expected-results comparison FAILED: result line 2 must contain exactly two TSV fields",
+      "stderr": ""
+    },
+    {
+      "case": "empty results",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "pass": true,
+      "stdout": "expected-results comparison FAILED:\n  MISSING  J-01: expected PASS, not run\n  MISSING  J-02: expected PASS, not run",
+      "stderr": ""
+    },
+    {
+      "case": "empty expected assertions",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "pass": true,
+      "stdout": "expected-results comparison FAILED: expected assertions must not be empty",
+      "stderr": ""
+    },
+    {
+      "case": "wrong top-level JSON type",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "pass": true,
+      "stdout": "expected-results comparison FAILED: expected JSON must be an object with an assertions array",
+      "stderr": ""
+    },
+    {
+      "case": "missing expected field",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "pass": true,
+      "stdout": "expected-results comparison FAILED: each expected assertion requires id and expected fields",
+      "stderr": ""
+    },
+    {
+      "case": "empty group",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "pass": true,
+      "stdout": "expected-results comparison FAILED: group selection contains an empty group",
+      "stderr": ""
+    },
+    {
+      "case": "unknown group",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "pass": true,
+      "stdout": "expected-results comparison FAILED: unknown assertion groups: Z",
+      "stderr": ""
+    },
+    {
+      "case": "empty group component",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "pass": true,
+      "stdout": "expected-results comparison FAILED: group selection contains an empty group",
+      "stderr": ""
+    },
+    {
+      "case": "non-string assertion ID",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "pass": true,
+      "stdout": "expected-results comparison FAILED: assertion ID must be a nonempty string without TSV delimiters",
+      "stderr": ""
+    }
+  ],
+  "passed": 35,
+  "failed": 0
+}
