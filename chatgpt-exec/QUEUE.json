@@ -56,9 +56,57 @@
       ]
     },
     {
-      "id": "r3-peer-ok",
+      "id": "r3-par-a",
+      "after": []
+    },
+    {
+      "id": "r3-par-b",
+      "after": []
+    },
+    {
+      "id": "r3-par-c",
+      "after": [
+        "r3-par-a",
+        "r3-par-b"
+      ]
+    },
+    {
+      "id": "r3-ord-a",
+      "after": []
+    },
+    {
+      "id": "r3-ord-b",
+      "after": [
+        "r3-ord-a"
+      ]
+    },
+    {
+      "id": "r3-ord-c",
+      "after": [
+        "r3-ord-b"
+      ]
+    },
+    {
+      "id": "r3-gate-mismatch",
+      "after": []
+    },
+    {
+      "id": "r3-gate-unlisted",
+      "after": []
+    },
+    {
+      "id": "r3-exit1-pred",
+      "after": []
+    },
+    {
+      "id": "r3-exit1-succ",
+      "after": [
+        "r3-exit1-pred"
+      ]
+    },
+    {
+      "id": "r3-cache-hit",
       "after": []
     }
-  ],
-  "comment": "x"
+  ]
 }
