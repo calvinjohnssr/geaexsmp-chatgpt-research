@@ -54,6 +54,10 @@
       "after": [
         "design-served"
       ]
+    },
+    {
+      "id": "v28-grouped-independent",
+      "after": []
     }
   ]
 }
