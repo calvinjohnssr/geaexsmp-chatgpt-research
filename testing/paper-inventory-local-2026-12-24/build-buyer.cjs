@@ -1,0 +1,13 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('node:child_process');
+const root=path.resolve(__dirname,'../../work/paper');
+const jars=dir=>fs.readdirSync(dir,{recursive:true}).filter(n=>n.endsWith('.jar')).map(n=>path.join(dir,n));
+const plugins=path.join(root,'plugins');
+const deps=jars(path.join(root,'libraries')).concat(fs.readdirSync(plugins).filter(n=>/^(EssentialsX|VaultUnlocked|geaex-inventory-sync).*\.jar$/i.test(n)).map(n=>path.join(plugins,n)));
+const out=fs.mkdtempSync(path.join(root,'buyer-build-'));
+const args=path.join(out,'classpath.txt');
+fs.writeFileSync(args,'-cp "'+deps.join(path.delimiter).replaceAll('\\','/')+'"');
+execFileSync('javac',['-proc:none','@'+args,'-d',out,path.join(__dirname,'LabBuyer.java')],{stdio:'inherit'});
+const dest=path.join(plugins,'LabBuyer.jar');
+if(fs.existsSync(dest))throw Error('LabBuyer.jar already exists');
+execFileSync('jar',['cf',dest,'-C',out,'LabBuyer.class','-C',__dirname,'plugin.yml'],{stdio:'inherit'});

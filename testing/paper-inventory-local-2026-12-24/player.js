@@ -23,7 +23,8 @@ function grid(id,indices,map,zone){
   b.dataset.slot=s;b.dataset.zone=zone;b.className=item?'slot full':'slot';b.title=desc;b.setAttribute('aria-label',desc);b.setAttribute('aria-pressed','false');b.dataset.key=item?(item.id+' '+item.name).toLowerCase():'';
   b.textContent=item?item.id.replace(/^minecraft:/,'').split('_').map(w=>w[0]).join('').slice(0,2).toUpperCase():'·';
   if(item&&item.count>1){let badge=document.createElement('span');badge.textContent=item.count;b.append(badge)}
-  b.onclick=()=>{document.querySelectorAll('.slot[aria-pressed=true]').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');$('detail').textContent=desc+(item?' · '+item.id:'')};
+  if(['storage','bar','gear'].includes(id))wireSlot(b,item);
+  else b.onclick=()=>{cancelPick();$('detail').textContent=desc+' · View only'};
   root.append(b);
  }
 }
@@ -41,10 +42,10 @@ function resetBoxes(){
 let lastState='';
 function cancelPick(){
  if(selected) $('moveMsg').textContent='Inventory updated. Choose the stack again.';
- selected=null;$('pick').textContent='Move selected stack';
+ release();
 }
 function clearView(){
- lastState='';cancelPick();
+ lastState='';cancelPick();$('stock').replaceChildren();
  $('pack').hidden=true;resetBoxes();$('player').textContent='';$('search').value='';$('stamp').textContent='';$('detail').textContent='';$('count').textContent='';
  for(const id of ['bar','storage','gear','craft','result'])$(id).replaceChildren()
 }
@@ -59,10 +60,13 @@ function display(data,username,source){
   return
  }
  lastState=signature;cancelPick();
+ $('pack').classList.toggle('online',data.online);
+ $('stock').replaceChildren(new Option('Choose a stack',''));
+ if(data.online)for(const [s,item] of inv)if(s<36)$('stock').add(new Option(item.name+' × '+item.count+' · slot '+(s+1),s));
  resetBoxes();grid('storage',range(9,27),inv,'Inventory slot');grid('bar',range(0,9),inv,'Hotbar');
  grid('gear',[36,37,38,39,40],inv,'Equipment');grid('craft',range(0,4),craft,'Crafting');grid('result',[0],result,'Result');
  $('player').textContent=username;$('stamp').textContent='Received '+new Date().toLocaleTimeString();
- $('detail').textContent='Select a slot for its item name and quantity.';
+ $('detail').textContent='Choose a stack, then its destination. Or drag it directly.';
  $('status').textContent=source+' · '+(data.online?'Player online':'Player offline · saved snapshot');
  $('pack').hidden=false;filter();
 }

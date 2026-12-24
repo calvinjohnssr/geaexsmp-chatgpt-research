@@ -26,3 +26,24 @@ PASS game swap hands; website displayed 5 diamonds in offhand wire slot 40
 PASS website wire slot 40 -> 0; game and website confirmed original stacks
 NOT TESTED monetary transactions, kit claims, real shulker contents, Bedrock, restart recovery
 See README.md for earlier failures, corrections and scope.
+
+## Economy and inventory retest · 24 December 2026
+
+The following run supersedes the earlier no-economy baseline. All currency is local game currency. One authenticated Minecraft Java player sold to a local EssentialsX NPC. Both accounts used the real inventory plugin and Vault economy.
+
+| Test | Observed result |
+| --- | --- |
+| Setup | Paper 26.3 build 277, GeaexInventorySync 1.0.0, VaultUnlocked 2.21.1 and EssentialsX 2.22.1. The plugin detected the economy and 5% fee. |
+| Inventory | Five diamonds in hotbar 1, twelve disposable emeralds in hotbar 2 and 32 cooked beef in storage slot 10. Two clicks moved the emeralds to hotbar 9. |
+| Drag | Initial HTML drag failed in the embedded browser. Pointer capture fixed it. Dragging from 9 to 2 returned all twelve. |
+| List and reject | One emerald for 100 over 12 hours. Stack fell to 11. Seller purchase returned HTTP 403. No money moved. |
+| Cancel and claim | Cancellation restored all 12, marked the return DELIVERED and closed the listing. Claiming an empty queue left 12. |
+| Website purchase | Relisted one for 100. The browser's test buyer button completed the payment. Minecraft displayed a marketplace message. Seller 0 → 95, buyer 500 → 400. Fee 5. |
+| Reconciliation | Both histories contain one matching PAID transaction. The return and sale appear as CANCELLED and SOLD. No active listing remains. |
+| Already sold | A fresh purchase request for the closed listing returned HTTP 409. The ledger still shows a single payment. Same-request replay and concurrent races remain untested. |
+| Final artwork pass | Two clicks moved 11 emeralds from slot 2 to 9. Drag returned 11 to slot 2. Both positions appeared in Minecraft. The other stacks retained their counts. The receipt shows the fee, net and pending delivery. |
+| Automated verification | Linked, online, 3 occupied slots, economy available, 0 active auctions, 0 shops, 2 seller listing records, 1 sale, 1 seller return, 1 kit, 0 boxes. Summary and shop endpoints responded. Event stream matched the snapshot. |
+
+**Delivery limit** The offline buyer has one pending emerald. No second authenticated player collected it. A paid sale and successful physical delivery are distinct states. Before release, test claiming on a second client with space, full inventory, reconnection and restart recovery. Test concurrent purchases and inventory revisions before allowing real player balances.
+
+

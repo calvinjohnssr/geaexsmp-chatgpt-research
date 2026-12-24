@@ -1,0 +1,5 @@
+name: LabBuyer
+version: 1.0.0
+main: LabBuyer
+api-version: '26.3'
+depend: [Essentials, Vault, GeaexInventorySync]

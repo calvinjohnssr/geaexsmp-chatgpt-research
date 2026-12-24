@@ -2,15 +2,19 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Player hub · GEAEXSMP</title><link rel="stylesheet" href="player.css"><script defer src="player.js"></script><script defer src="paper.js"></script></head>
-<body><header><a class="logo" href="/">GEAEX<b>SMP</b></a><nav><a href="#pack">Inventory</a><a href="#trade">Trade</a><a href="#link">Link</a></nav></header>
+<body><header><a class="logo" href="/">GEAEX<b>SMP</b></a><nav aria-label="Main"><a href="/">Home</a>
+<details><summary>Play</summary><div><button disabled>Game Modes</button><button disabled>How to Join</button><button disabled>Rules</button><button disabled>Bedrock Addons</button></div></details>
+<a href="#pack">Inventory</a>
+<details><summary>Marketplace</summary><div><button data-tab="Auction House">Auction House</button><button data-tab="Shops">Player Shops</button><button data-tab="Deliveries">Deliveries</button><button data-tab="Kits">Kits</button></div></details>
+<details><summary>Community</summary><div><button disabled>Announcements</button><button disabled>Owners</button><button disabled>Discord</button></div></details>
+</nav><nav aria-label="Account"><a href="#pack">Account</a><button disabled>Shop</button><button disabled>Map</button></nav></header>
 <main><div class="top"><div><small>LOCAL PAPER 26.3 &nbsp; / &nbsp; PLAYER HUB</small><h1>Your inventory</h1></div><button id="refresh">Refresh</button></div>
 <div id="status" role="status">Loading inventory…</div>
 <p id="help"></p><section id="link" hidden><h2>Link this local world</h2><p>Join <b>127.0.0.1:25585</b> in Minecraft Java 26.3. Run <b>/mclink</b> here only. Use the local code below.</p><input id="code" type="password" autocomplete="off" aria-label="Local Minecraft code" placeholder="Local code"><button id="redeem">Link local player</button><p id="resultLink" role="status"></p></section>
 <section id="pack" hidden><div class="top"><h2 id="player"></h2><span id="stamp"></span></div>
 <div class="tools"><input type="search" aria-label="Find an item" placeholder="Find an item" id="search"><span id="count"></span></div>
-<div class="split"><div><h3>Storage</h3><div class="grid" id="storage"></div><h3>Hotbar</h3><div class="grid" id="bar"></div></div>
+<p id="detail" aria-live="polite"></p><span id="moveMsg" role="status"></span><div class="split"><div><h3>Storage</h3><div class="grid" id="storage"></div><h3>Hotbar</h3><div class="grid" id="bar"></div></div>
 <div><h3>Armor &amp; offhand</h3><div class="gear grid" id="gear"></div><h3>Crafting &amp; result</h3><div class="craft"><div class="grid two" id="craft"></div><span>→</span><div id="result"></div></div></div></div>
-<p id="detail" aria-live="polite">Select a slot to see the full item name and quantity.</p>
-<button id="pick">Move selected stack</button> <span id="moveMsg" role="status"></span><details id="boxes"><summary>Shulker boxes</summary><div id="list"></div><div id="contents" class="grid"></div></details>
+<details id="boxes"><summary>Shulker boxes</summary><div id="list"></div><div id="contents" class="grid"></div></details>
 </section>
-<section id="trade"><small>LOCAL SERVER ONLY</small><h2>Marketplace &amp; kits</h2><p id="economy"></p><nav id="choices"></nav><div id="feed" aria-live="polite"></div></section><p class="fine">Private lab · Local items only. Trades, claims and deletion are disabled here.</p></main></body></html>
+<section id="trade"><small>LOCAL SERVER ONLY</small><h2>Marketplace &amp; kits</h2><p id="economy"></p><p id="wallet"></p><nav id="choices"></nav><div class="sale" id="sale" hidden><label>Sell a stack<select id="stock"></select></label><label>Quantity<input id="qty" type="number" min="1" max="64" value="1"></label><label>Price ($)<input id="price" type="number" min="1" max="10000" value="100"></label><button id="sell">List for 12h</button></div><button id="claim" hidden>Claim deliveries</button><p id="receipt" role="status"></p><div id="feed" aria-live="polite"></div></section><p class="fine">Private lab · Public links disabled · Local items only. Test buyer uses a local NPC balance.</p></main></body></html>
