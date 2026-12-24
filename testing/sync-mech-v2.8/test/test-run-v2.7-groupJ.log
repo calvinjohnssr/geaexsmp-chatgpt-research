@@ -1,0 +1,35 @@
+[setup] groups selected: J
+[setup] v1 script extracted: 55 lines, sha256 39cc6ea1e830d59f907a836c31ad894af9d1abf3be69bf889ed58b9ea69327c3
+
+==================================================================
+SETUP — shared source fixtures (always runs; not a suite)
+==================================================================
+[setup] calvin.git ready: A=6e8194e8a58ceccabd5938fc3a9791f5c720cf9b B=ced0d941507c805570d686a21622e1bef330a95f B2=0b656ad192dc7c2f8577b1bc263f36be85ad11f1; src-d13=52da007bd512310b547f5372f4dad972924a7081
+
+==================================================================
+V27 — regressions for F-D38 (normalize_host path case)
+(ChatGPT's MSG-2026-0056 section 8 lead; publisher investigation:
+round4/NORMALIZE-HOST-CASE-INVESTIGATION.md; ChatGPT disposition
+MSG-2026-0066; publisher fix record: TEST-REPORT-9)
+==================================================================
+--- J-01/J-02 (F-D38): the path-case collapse, both directions ---
+PASS: [J-01] J-01 v2.7 checker ALARMS (exit 1) on a record attesting the trusted path ALL-LOWERCASE (/geaex.github.io) against the mixed-case trusted entry (/Geaex.github.io) (fix: path bytes are preserved in the F-D20 binding, F-D38)
+PASS: [J-01A] J-01A v2.6 exhibits the defect: a record attesting the trusted path ALL-LOWERCASE (/geaex.github.io) against the mixed-case trusted entry (/Geaex.github.io) ACCEPTED (exit 0) — the whole-string fold collapsed the case-distinct path into the trusted identity (defect proof)
+PASS: [J-02] J-02 v2.7 checker ALARMS (exit 1) on a record attesting the trusted path MIXED-CASE (/Geaex.github.io) against an all-lowercase trusted entry (/geaex.github.io) — the symmetric collapse (fix: path bytes are preserved in the F-D20 binding, F-D38)
+PASS: [J-02A] J-02A v2.6 exhibits the defect: a record attesting the trusted path MIXED-CASE (/Geaex.github.io) against an all-lowercase trusted entry (/geaex.github.io) — the symmetric collapse ACCEPTED (exit 0) — the whole-string fold collapsed the case-distinct path into the trusted identity (defect proof)
+--- J-07 (F-D38): the case and trailing-slash folds compose ---
+PASS: [J-07] J-07 v2.7 checker ALARMS (exit 1) on a record attesting the trusted path ALL-UPPERCASE with a trailing slash (/GEAEX.GITHUB.IO/) against the mixed-case trusted entry (fix: path bytes are preserved in the F-D20 binding, F-D38)
+PASS: [J-07A] J-07A v2.6 exhibits the defect: a record attesting the trusted path ALL-UPPERCASE with a trailing slash (/GEAEX.GITHUB.IO/) against the mixed-case trusted entry ACCEPTED (exit 0) — the whole-string fold collapsed the case-distinct path into the trusted identity (defect proof)
+--- J-03 (control): the exact-case pair still passes ---
+PASS: [J-03] J-03 v2.7 accepts a record attesting EXACTLY the trusted pair (mixed-case path byte-identical) (control: the F-D38 repair did not over-tighten — legitimate path-bearing identities still bind)
+--- J-04/J-05 (fail-closed pair): both case variants named ---
+PASS: [J-04] J-04 v2.7 checker ALARMS (exit 1): the record attests BOTH case variants of the path against a config naming one — under v2.7 the variants no longer collapse into a duplicate, so the binding fails closed by SET INEQUALITY instead (F-D38/F-D20)
+PASS: [J-05] J-05 v2.7 checker ALARMS (exit 1): the trusted config names BOTH case variants of the path and the record attests one — the trusted set is larger than the attested set, so the binding fails closed by SET INEQUALITY (F-D38/F-D20/F-D27)
+--- J-06 (control): authority case still folds ---
+PASS: [J-06] J-06 v2.7 accepts a record attesting the trusted pair with UPPERCASE AUTHORITIES and byte-exact paths (control: scheme/host case folding — the RFC 3986 case-insensitive components — still works under F-D38)
+
+==================================================================
+RESULTS: 10 passed, 0 failed
+Machine-readable comparison against expected-results.json (groups: J):
+expected-results comparison OK: 10 assertions, all as expected
+EXPECTED-RESULTS: MATCH
