@@ -1,0 +1,4 @@
+name: LabAtlas
+main: LabAtlas
+api-version: '26.3'
+version: '1.0.1'
