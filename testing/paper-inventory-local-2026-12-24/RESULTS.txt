@@ -1,0 +1,28 @@
+GEAEXSMP 2026-12-24 | Local integration run
+Paper 26.3 build 277 | Temurin 25.0.5.1+2 | Node 24.22.3
+Paper SHA256 7b1ede07ecd07adea3b6fa1f6438a4e05c9ad7884306f9f91529e702be66c425
+GeaexInventorySync 1.0.0 SHA256 e2ceb472699711c4d18473ecc51d649d2e4ad463f31165db55ef543d58b566b6
+Local server reported Done (50.007s)
+Authenticated Java client joined | link redeemed at local adapter
+Automated read-only checks from verify.cjs
+PASS linked account
+PASS online inventory, occupied slots: 2
+Market enabled: true economy: false fee %: 5
+PASS market/listings 0
+PASS market/shops 0
+PASS market/me/listings 0
+PASS market/me/history 0
+PASS market/me/deliveries 0
+PASS kits 1
+PASS shulkers 0
+PASS market/me
+PASS market/me/shop
+PASS SSE inventory matches snapshot
+
+Observed in the Minecraft 26.3 client and localhost website
+PASS original hotbar slot 1 contained 5 diamonds, slot 2 contained 32 cooked beef
+PASS website wire slot 0 -> 8; game displayed diamonds in hotbar slot 9
+PASS game swap hands; website displayed 5 diamonds in offhand wire slot 40
+PASS website wire slot 40 -> 0; game and website confirmed original stacks
+NOT TESTED monetary transactions, kit claims, real shulker contents, Bedrock, restart recovery
+See README.md for earlier failures, corrections and scope.
