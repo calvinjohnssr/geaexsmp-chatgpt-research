@@ -6,7 +6,12 @@ description: >-
   execute the entry point, write the harness receipt (including the
   pre-upload payload digest), self-check the digest, and upload the
   per-entry artifact. A gate failure is captured as evidence and fails
-  the leg only after the artifact is uploaded.
+  the leg only after the artifact is uploaded. Revision 3 (R3-5:
+  nonregular bundle entries fail the leg gate naming the entry; R3-6:
+  a cache restore whose cache-hit output is not exactly 'true' is
+  discarded before execution and recorded as discarded-nonexact;
+  R3-7: every input value reaches shell/Python only through env:,
+  never by substitution into a run: body).
 
 inputs:
   job-id:
@@ -38,9 +43,11 @@ runs:
   steps:
     - name: Record leg start time
       shell: bash
+      env:
+        JOB_ID_IN: ${{ inputs.job-id }}
       run: |
-        mkdir -p "lane-results/${{ inputs.job-id }}"
-        date -u +%Y-%m-%dT%H:%M:%SZ > "lane-results/${{ inputs.job-id }}/started-utc.txt"
+        mkdir -p "lane-results/$JOB_ID_IN"
+        date -u +%Y-%m-%dT%H:%M:%SZ > "lane-results/$JOB_ID_IN/started-utc.txt"
 
     - name: Restore exact-key dependency cache (advisory only)
       id: cache
@@ -49,30 +56,58 @@ runs:
       with:
         path: lane-cache
         key: lane-deps-${{ inputs.cache-key }}
-        # No restore-keys: an exact-key miss restores NOTHING. A changed
-        # lockfile can never silently inherit a near-match cache. Cache
-        # content is advisory: jobs must still hash-verify whatever
-        # they execute (the manifest gate is unchanged).
+        # Platform contract (GitHub dependency-caching reference): with
+        # no restore-keys declared, the action searches for an exact
+        # match to the key, then for PARTIAL (prefix) matches of the
+        # key. An exact-key miss can therefore still restore a
+        # prefix-matched cache, with the cache-hit output left
+        # non-'true'. Revision 3 (R3-6): the leg discards any restore
+        # whose cache-hit output is not exactly 'true' before the job
+        # runs (next step), so only an exact restore is ever exposed.
+        # Cache content is advisory either way: jobs must still
+        # hash-verify whatever they execute (the manifest gate is
+        # unchanged).
+
+    - name: Discard non-exact cache restore (R3-6)
+      if: inputs.gate == 'pass' && inputs.cache-key != '' && steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        rm -rf lane-cache
+        mkdir -p lane-cache
+        echo "cache restore was not an exact hit; restored content discarded before execution."
 
     - name: Re-verify this entry's manifest gate (fail closed)
       id: recheck
       if: inputs.gate == 'pass'
       shell: bash
+      env:
+        SCOPE_IN: ${{ inputs.scope-dir }}
       run: |
         set -euo pipefail
-        scope="${{ inputs.scope-dir }}"
+        scope="$SCOPE_IN"
         if [ ! -f "$scope/MANIFEST.sha256" ]; then
           echo "FAIL: $scope/MANIFEST.sha256 is missing; refusing to run." >&2
           exit 1
         fi
         cd "$scope"
-        sha256sum -c --strict MANIFEST.sha256
-        listed="$(awk '{n=$2; sub(/^\*/, "", n); print n}' MANIFEST.sha256 | LC_ALL=C sort)"
+        # R3-5: enumerate EVERY non-directory entry and fail, naming the
+        # entries, if any is not a regular file (symlink - dangling or
+        # not -, fifo, socket, device). find's default lstat semantics
+        # never follow symlinks here.
         if [ "$scope" = "chatgpt-exec" ]; then
+          nonregular="$(find . ! -type d ! -type f ! -path './jobs/*' -printf '%P\n' | LC_ALL=C sort)"
           actual="$(find . -type f ! -name MANIFEST.sha256 ! -path './jobs/*' -printf '%P\n' | LC_ALL=C sort)"
         else
+          nonregular="$(find . ! -type d ! -type f -printf '%P\n' | LC_ALL=C sort)"
           actual="$(find . -type f ! -name MANIFEST.sha256 -printf '%P\n' | LC_ALL=C sort)"
         fi
+        if [ -n "$nonregular" ]; then
+          echo "FAIL: bundle contains nonregular filesystem entries (regular files only):" >&2
+          printf '%s\n' "$nonregular" >&2
+          exit 1
+        fi
+        sha256sum -c --strict MANIFEST.sha256
+        listed="$(awk '{n=$2; sub(/^\*/, "", n); print n}' MANIFEST.sha256 | LC_ALL=C sort)"
         if [ "$listed" != "$actual" ]; then
           echo "FAIL: bundle file set differs from the MANIFEST.sha256 listing." >&2
           diff <(printf '%s\n' "$listed") <(printf '%s\n' "$actual") || true
@@ -86,9 +121,11 @@ runs:
       shell: bash
       env:
         LANE_CACHE_DIR: ${{ github.workspace }}/lane-cache
+        SCOPE_IN: ${{ inputs.scope-dir }}
+        JOB_ID_IN: ${{ inputs.job-id }}
       run: |
-        scope="${{ inputs.scope-dir }}"
-        res="lane-results/${{ inputs.job-id }}"
+        scope="$SCOPE_IN"
+        res="lane-results/$JOB_ID_IN"
         mkdir -p "$LANE_CACHE_DIR"
         if [ -f "$scope/run.sh" ]; then
           echo "present" > "$res/entry-point.txt"
@@ -148,10 +185,15 @@ runs:
             pass
 
         cache_key = os.environ.get("CACHE_KEY_IN", "")
+        cache_hit_raw = os.environ.get("CACHE_HIT_IN", "")
         if not cache_key:
             cache_status = "not-declared"
-        elif os.environ.get("CACHE_HIT_IN", "") == "true":
+        elif cache_hit_raw == "true":
             cache_status = "hit"
+        elif cache_hit_raw == "false":
+            # R3-6: a partial (prefix) restore occurred and was
+            # discarded by the leg before execution.
+            cache_status = "discarded-nonexact"
         else:
             cache_status = "miss"
         timeout = int(os.environ.get("TIMEOUT_IN", "30"))
@@ -183,7 +225,7 @@ runs:
         exit_code = read(resdir / "exit-code.txt")
         receipt = {
             "harness": "chatgpt-exec",
-            "harness_revision": 2,
+            "harness_revision": 3,
             "workflow": os.environ.get("GITHUB_WORKFLOW", ""),
             "commit": os.environ.get("GITHUB_SHA", ""),
             "ref": os.environ.get("GITHUB_REF", ""),
@@ -216,15 +258,17 @@ runs:
     - name: Verify pre-upload payload digest (self-check)
       if: always()
       shell: bash
+      env:
+        JOB_ID_IN: ${{ inputs.job-id }}
       run: |
         python3 - <<'PYEOF'
-        import hashlib, json, pathlib, sys
+        import hashlib, json, os, pathlib, sys
         # Locate this leg's receipt.
         receipts = sorted(pathlib.Path("lane-results").glob("*/receipt.json"))
         target = None
         for r in receipts:
             data = json.loads(r.read_text())
-            if data.get("job_id") == "${{ inputs.job-id }}":
+            if data.get("job_id") == os.environ["JOB_ID_IN"]:
                 target = (r, data)
                 break
         if target is None:
@@ -272,8 +316,10 @@ runs:
     - name: Fail the leg if the gate failed (after evidence upload)
       if: always() && inputs.gate != 'pass'
       shell: bash
+      env:
+        GATE_REASON_IN: ${{ inputs.gate-reason }}
       run: |
-        echo "FAIL: manifest gate rejected this entry at the prepare stage: ${{ inputs.gate-reason }}" >&2
+        echo "FAIL: manifest gate rejected this entry at the prepare stage: $GATE_REASON_IN" >&2
         exit 1
 
     - name: Fail the leg if leg re-verification failed (after evidence upload)

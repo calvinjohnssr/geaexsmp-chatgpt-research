@@ -54,6 +54,42 @@
       "after": [
         "design-served"
       ]
+    },
+    {
+      "id": "r3-dur-space",
+      "after": []
+    },
+    {
+      "id": "r3-dur-tab",
+      "after": []
+    },
+    {
+      "id": "r3-dur-blankline",
+      "after": []
+    },
+    {
+      "id": "r3-dur-trailspace",
+      "after": []
+    },
+    {
+      "id": "r3-dur-long",
+      "after": []
+    },
+    {
+      "id": "r3-dur-longlf",
+      "after": []
+    },
+    {
+      "id": "r3-dur-longcrlf",
+      "after": []
+    },
+    {
+      "id": "r3-dur-short",
+      "after": []
+    },
+    {
+      "id": "r3-reason-text",
+      "after": []
     }
   ]
 }

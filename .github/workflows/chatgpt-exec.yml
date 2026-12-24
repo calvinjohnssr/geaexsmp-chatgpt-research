@@ -12,6 +12,23 @@ name: ChatGPT execution lane
 # ChatGPT-authored QUEUE.json, per-job artifacts, wave-ordered matrix
 # execution). The legacy single-job path (chatgpt-exec/run.sh at the
 # root, artifact chatgpt-exec-<run_id>) keeps working unchanged.
+# Revision 3 (hardening, approved by Calvin Dec 24, 2026; plan:
+# REV3-HARDENING-PLAN.md in the project record): canonical byte-exact
+# DURATION grammar (R3-1); strict QUEUE.json schema gate - version
+# exactly 1, job-id grammar, unique ids, typed 'after', unknown keys
+# rejected (R3-2); controlled prepare failures - a malformed entry or
+# a missing job directory is a per-entry gate failure with evidence,
+# never a planner crash or a global exit (R3-3); queue-change
+# invalidation - an entry whose gate verdict or wave assignment
+# differs from the previous commit's queue is emitted, and the plan
+# records predecessor gate-failure skip reasons (R3-4); regular-file-
+# only bundles - any nonregular entry (symlink, fifo, socket, device)
+# gate-fails naming the entry, in prepare and in the leg alike
+# (R3-5); exact-only cache exposure lives in the leg action (R3-6);
+# no input value is interpolated into executed code - shell and
+# Python receive values only through env: (R3-7). Revision 2 sources
+# remain frozen in git history; every Rev2 run and artifact stays
+# valid evidence against revision 2.
 #
 # ChatGPT authors job bundles under chatgpt-exec/ and commits them through
 # its GitHub connector; a push touching chatgpt-exec/** IS the dispatch.
@@ -72,7 +89,7 @@ jobs:
           AFTER_SHA: ${{ github.sha }}
         run: |
           python3 - <<'PYEOF'
-          import fnmatch, hashlib, json, os, pathlib, subprocess, sys
+          import fnmatch, hashlib, json, os, pathlib, re, subprocess, sys
 
           BASE = pathlib.Path("chatgpt-exec")
           BOOKKEEPING = {"MANIFEST.sha256", "QUEUE.json", "README.md"}
@@ -92,27 +109,34 @@ jobs:
               return h.hexdigest()
 
           def scope_files(scope):
-              """All files in a scope. Root scope = chatgpt-exec/ minus the
-              jobs/ subtree and minus MANIFEST.sha256 itself. Job scope =
-              the job folder minus its own MANIFEST.sha256."""
-              out = []
-              if scope == BASE:
-                  for p in sorted(BASE.rglob("*")):
-                      if not p.is_file():
-                          continue
-                      rel = p.relative_to(BASE).as_posix()
-                      if rel == "MANIFEST.sha256" or rel.startswith("jobs/"):
-                          continue
-                      out.append(rel)
-              else:
-                  for p in sorted(scope.rglob("*")):
-                      if not p.is_file():
-                          continue
-                      rel = p.relative_to(scope).as_posix()
-                      if rel == "MANIFEST.sha256":
-                          continue
-                      out.append(rel)
-              return out
+              """(regular_files, nonregular) relpaths in a scope, enumerated
+              with lstat semantics (R3-5): symlinks are NEVER followed and
+              any nonregular entry (symlink - dangling or not -, fifo,
+              socket, device) is reported, never silently excluded. Root
+              scope = chatgpt-exec/ minus the jobs/ subtree and minus
+              MANIFEST.sha256 itself. Job scope = the job folder minus
+              its own MANIFEST.sha256."""
+              files, nonregular = [], []
+
+              def walk(directory, prefix):
+                  with os.scandir(directory) as it:
+                      entries = sorted(it, key=lambda e: e.name)
+                  for e in entries:
+                      rel = prefix + e.name
+                      if scope == BASE and rel == "jobs" and e.is_dir(follow_symlinks=False):
+                          continue  # the jobs/ subtree is not root scope
+                      if e.is_symlink():
+                          nonregular.append(rel)
+                      elif e.is_dir(follow_symlinks=False):
+                          walk(e.path, rel + "/")
+                      elif e.is_file(follow_symlinks=False):
+                          if rel != "MANIFEST.sha256":
+                              files.append(rel)
+                      else:
+                          nonregular.append(rel)
+
+              walk(scope, "")
+              return files, nonregular
 
           def verify_scope(scope):
               """Returns (ok, reason, {relpath: sha256}). Fail closed."""
@@ -132,7 +156,10 @@ jobs:
                   if rel in listed:
                       return False, f"MANIFEST.sha256 lists {rel} twice.", {}
                   listed[rel] = digest
-              actual = scope_files(scope)
+              actual, nonregular = scope_files(scope)
+              if nonregular:
+                  return False, (f"bundle contains nonregular filesystem entries "
+                                 f"(regular files only): {sorted(nonregular)}."), {}
               if set(listed) != set(actual):
                   missing = sorted(set(actual) - set(listed))
                   extra = sorted(set(listed) - set(actual))
@@ -144,16 +171,20 @@ jobs:
               return True, "", listed
 
           def duration_of(scope, listed):
-              """Returns (timeout_minutes, declared, error)."""
+              """Returns (timeout_minutes, declared, error). R3-1 canonical
+              grammar: the RAW bytes of DURATION must be exactly 'long' or
+              'short', with at most one trailing LF or CRLF. Anything else
+              (surrounding spaces/tabs, extra lines, empty file) gate-fails."""
               if "DURATION" not in listed:
                   return 30, "short", ""
-              value = (scope / "DURATION").read_text().strip()
-              if value == "long":
+              raw = (scope / "DURATION").read_bytes()
+              if raw in (b"long", b"long\n", b"long\r\n"):
                   return 120, "long", ""
-              if value == "short":
+              if raw in (b"short", b"short\n", b"short\r\n"):
                   return 30, "short", ""
               return 30, "short", (f"DURATION must contain exactly 'long' or "
-                                    f"'short'; found {value!r}.")
+                                    f"'short' (one optional trailing LF or CRLF); "
+                                    f"found {raw!r}.")
 
           def cache_key(scope, listed):
               names = set()
@@ -231,44 +262,134 @@ jobs:
           jobs_dir = BASE / "jobs"
           queue_entries = {}
           queue_error = ""
+          entry_errors = {}  # R3-2/R3-3: per-entry schema/gate failures by job id
+          ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}$")
+
+          def no_dupes(pairs):
+              obj = {}
+              for k, v in pairs:
+                  if k in obj:
+                      raise ValueError(f"duplicate key in QUEUE.json: {k}")
+                  obj[k] = v
+              return obj
+
+          def reject_constant(x):
+              raise ValueError(f"non-strict JSON constant in QUEUE.json: {x}")
+
+          def parse_queue(text):
+              """Strict parse (duplicate keys and NaN/Infinity rejected)."""
+              return json.loads(text, object_pairs_hook=no_dupes,
+                                parse_constant=reject_constant)
+
+          def validate_queue(queue):
+              """R3-2 schema gate. Returns (entries, queue_error, errors):
+              entries maps job id -> job object (first declaration wins);
+              queue_error is a single queue-level rejection reason for
+              structural defects that make per-entry attribution unsafe;
+              errors maps job id -> per-entry rejection reason."""
+              entries, errors = {}, {}
+              if not isinstance(queue, dict):
+                  return entries, "QUEUE.json top level is not an object.", errors
+              unknown_top = sorted(set(queue) - {"version", "jobs"})
+              if unknown_top:
+                  return entries, f"QUEUE.json has unknown top-level keys: {unknown_top}.", errors
+              if type(queue.get("version")) is not int or queue.get("version") != 1:
+                  return entries, "QUEUE.json 'version' must be exactly 1.", errors
+              if not isinstance(queue.get("jobs"), list):
+                  return entries, "QUEUE.json 'jobs' must be a list.", errors
+              for idx, item in enumerate(queue["jobs"]):
+                  if not isinstance(item, dict):
+                      return entries, f"QUEUE.json jobs[{idx}] is not an object.", errors
+                  jid = item.get("id")
+                  if not isinstance(jid, str) or not ID_RE.match(jid):
+                      return entries, (f"QUEUE.json jobs[{idx}] has an invalid id {jid!r}; "
+                                       f"ids must match ^[a-z0-9][a-z0-9-]{{0,62}}$."), errors
+                  if jid in entries:
+                      errors[jid] = f"QUEUE.json declares job id {jid!r} more than once."
+                      continue
+                  entries[jid] = item
+                  unknown = sorted(set(item) - {"id", "after"})
+                  if unknown:
+                      errors[jid] = f"QUEUE.json job {jid!r} has unknown keys: {unknown}."
+                      continue
+                  if "after" in item:
+                      after = item["after"]
+                      if not isinstance(after, list) or any(not isinstance(a, str) for a in after):
+                          errors[jid] = (f"QUEUE.json job {jid!r}: 'after' must be a "
+                                         f"list of job id strings.")
+              for jid, item in entries.items():
+                  if jid in errors:
+                      continue
+                  for pred in item.get("after", []):
+                      if pred not in entries:
+                          errors[jid] = (f"QUEUE.json job {jid!r}: 'after' names "
+                                         f"undeclared job {pred!r}.")
+                          break
+              return entries, "", errors
+
+          def make_level(entries):
+              memo = {}
+              def level(jid, seen):
+                  if jid in memo:
+                      return memo[jid]
+                  if jid in seen:
+                      return MAX_WAVE + 1  # cycle
+                  item = entries.get(jid, {})
+                  preds = item.get("after", []) if isinstance(item, dict) else []
+                  if not isinstance(preds, list):
+                      preds = []
+                  lv = 0
+                  for pred in preds:
+                      if pred not in entries:
+                          lv = MAX_WAVE + 1
+                      else:
+                          lv = max(lv, level(pred, seen | {jid}) + 1)
+                  memo[jid] = lv
+                  return lv
+              return level
+
           if jobs_dir.is_dir():
               qpath = BASE / "QUEUE.json"
               if not qpath.is_file():
                   queue_error = "QUEUE.json is missing while chatgpt-exec/jobs/ exists."
               else:
-                  def no_dupes(pairs):
-                      obj = {}
-                      for k, v in pairs:
-                          if k in obj:
-                              raise ValueError(f"duplicate key in QUEUE.json: {k}")
-                          obj[k] = v
-                      return obj
                   try:
-                      queue = json.loads(qpath.read_text(), object_pairs_hook=no_dupes)
-                      for item in queue.get("jobs", []):
-                          queue_entries[item["id"]] = item
+                      queue = parse_queue(qpath.read_text())
                   except Exception as e:  # malformed queue: every job fails its gate
                       queue_error = f"QUEUE.json is not valid strict JSON: {e}"
-              for jid in queue_entries:
-                  if not (jobs_dir / jid).is_dir():
-                      print(f"::error::QUEUE.json lists job {jid!r} but chatgpt-exec/jobs/{jid}/ does not exist.")
-                      sys.exit(1)
-              levels = {}
-              def level(jid, seen):
-                  if jid in levels:
-                      return levels[jid]
-                  if jid in seen:
-                      return MAX_WAVE + 1  # cycle
-                  item = queue_entries.get(jid, {})
-                  preds = item.get("after", []) if isinstance(item, dict) else []
-                  lv = 0
-                  for pred in preds:
-                      if pred not in queue_entries:
-                          lv = MAX_WAVE + 1
-                      else:
-                          lv = max(lv, level(pred, seen | {jid}) + 1)
-                  levels[jid] = lv
-                  return lv
+                  else:
+                      queue_entries, queue_error, entry_errors = validate_queue(queue)
+              level = make_level(queue_entries)
+
+              # R3-4: queue-change invalidation. An entry is AFFECTED when
+              # its queue-side gate verdict (schema-clean and within the
+              # wave limit) or its wave assignment differs from the
+              # previous commit's queue. QUEUE.json is not bookkeeping
+              # for selection purposes: an affected entry that now fails
+              # is emitted for a rejection-evidence leg even when its own
+              # files did not change, and an affected passing entry's new
+              # wave is recorded in the plan even when it does not run.
+              affected = set()
+              if before and set(before) != {"0"}:
+                  r = subprocess.run(["git", "show", f"{before}:chatgpt-exec/QUEUE.json"],
+                                     capture_output=True, text=True)
+                  if r.returncode == 0:
+                      try:
+                          prev_entries, prev_qerr, prev_errors = validate_queue(parse_queue(r.stdout))
+                      except Exception:
+                          prev_entries, prev_qerr, prev_errors = {}, "unparseable", {}
+                      prev_level = make_level(prev_entries)
+                      for jid in set(prev_entries) | set(queue_entries):
+                          def side(entries, errors, qerr, lvl, jid):
+                              if jid not in entries or qerr:
+                                  return (False, 0)
+                              return (jid not in errors and lvl(jid, set()) <= MAX_WAVE,
+                                      min(lvl(jid, set()), MAX_WAVE))
+                          if side(prev_entries, prev_errors, prev_qerr, prev_level, jid) != \
+                             side(queue_entries, entry_errors, queue_error, level, jid):
+                              affected.add(jid)
+
+              computed = {}  # jid -> (ok, reason, timeout, declared, ckey, wave)
               job_ids = sorted(p.name for p in jobs_dir.iterdir() if p.is_dir())
               for jid in job_ids:
                   scope = jobs_dir / jid
@@ -281,6 +402,8 @@ jobs:
                       ok, reason = False, cerr
                   if queue_error:
                       ok, reason = False, queue_error
+                  elif jid in entry_errors:
+                      ok, reason = False, entry_errors[jid]
                   elif jid not in queue_entries:
                       ok, reason = False, "job is not listed in QUEUE.json."
                   else:
@@ -290,12 +413,50 @@ jobs:
                                                "4-wave limit or contains a cycle/unknown predecessor.")
                   if not (scope / "run.sh").is_file() and ok:
                       ok, reason = False, "job has no run.sh entry point."
+                  wave = min(level(jid, set()) if jid in queue_entries else 0, MAX_WAVE)
+                  computed[jid] = (ok, reason, timeout, declared, ckey, wave)
+              # R3-3(b): a queue-listed job whose directory is missing is a
+              # per-entry gate failure with an evidence leg - never a
+              # global prepare exit. Valid peers plan and execute normally.
+              for jid in sorted(set(queue_entries) - set(job_ids)):
+                  if jid in entry_errors:
+                      reason = entry_errors[jid]
+                  elif queue_error:
+                      reason = queue_error
+                  else:
+                      reason = (f"QUEUE.json lists job {jid!r} but "
+                                f"chatgpt-exec/jobs/{jid}/ does not exist.")
+                  wave = min(level(jid, set()), MAX_WAVE)
+                  computed[jid] = (False, reason, 30, "short", "", wave)
+              for jid in sorted(computed):
+                  ok, reason, timeout, declared, ckey, wave = computed[jid]
                   prefix = f"chatgpt-exec/jobs/{jid}/"
-                  if (ok and selected(prefix, "job")) or (not ok and any_change(prefix, "job")):
+                  is_affected = jid in affected
+                  if (ok and selected(prefix, "job")) or \
+                     (not ok and (any_change(prefix, "job") or is_affected)):
                       entry = {"job_id": jid, "timeout": timeout,
                                "cache_key": ckey, "gate": "pass" if ok else "fail",
                                "gate_reason": reason, "duration": declared}
-                      waves[min(level(jid, set()) if jid in queue_entries else 0, MAX_WAVE)].append(entry)
+                      # R3-4(b): record the skip reason when a predecessor
+                      # gate-fails - 'after' is ordering + predecessor
+                      # gate-pass; a predecessor's non-zero run.sh exit
+                      # does NOT block successors (it is data).
+                      item = queue_entries.get(jid, {})
+                      preds = item.get("after", []) if isinstance(item, dict) else []
+                      if not isinstance(preds, list):
+                          preds = []
+                      failed_preds = [p for p in preds
+                                      if p in computed and not computed[p][0]]
+                      if failed_preds:
+                          entry["predecessor_gate_failures"] = failed_preds
+                          print(f"plan note: job {jid}: predecessor(s) {failed_preds} "
+                                f"gate-failed; this entry is skipped if its wave runs "
+                                f"(ordering + predecessor gate-pass contract).")
+                      waves[wave].append(entry)
+                  elif ok and is_affected:
+                      print(f"plan note: job {jid}: queue change altered its gate "
+                            f"verdict or wave assignment (now wave {wave}); no "
+                            f"execution-relevant files changed, so it is not executed.")
           for n in range(MAX_WAVE + 1):
               out[f"wave{n}"] = json.dumps(waves[n])
               out[f"wave{n}_nonempty"] = "true" if waves[n] else "false"
