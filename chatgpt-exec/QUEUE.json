@@ -58,10 +58,7 @@
     {
       "id": "r3-peer-ok",
       "after": []
-    },
-    {
-      "id": "R3 Bad Id",
-      "after": []
     }
-  ]
+  ],
+  "comment": "x"
 }
