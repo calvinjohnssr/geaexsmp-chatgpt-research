@@ -90,6 +90,18 @@
     {
       "id": "r3-reason-text",
       "after": []
+    },
+    {
+      "id": "r3-after-null",
+      "after": null
+    },
+    {
+      "id": "r3-ghost",
+      "after": []
+    },
+    {
+      "id": "r3-peer-ok",
+      "after": []
     }
   ]
 }
