@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": NaN,
   "jobs": [
     {
       "id": "v26-b-m",
@@ -56,66 +56,8 @@
       ]
     },
     {
-      "id": "r3-dur-space",
-      "after": []
-    },
-    {
-      "id": "r3-dur-tab",
-      "after": []
-    },
-    {
-      "id": "r3-dur-blankline",
-      "after": []
-    },
-    {
-      "id": "r3-dur-trailspace",
-      "after": []
-    },
-    {
-      "id": "r3-dur-long",
-      "after": []
-    },
-    {
-      "id": "r3-dur-longlf",
-      "after": []
-    },
-    {
-      "id": "r3-dur-longcrlf",
-      "after": []
-    },
-    {
-      "id": "r3-dur-short",
-      "after": []
-    },
-    {
-      "id": "r3-reason-text",
-      "after": []
-    },
-    {
-      "id": "r3-after-null",
-      "after": null
-    },
-    {
-      "id": "r3-ghost",
-      "after": []
-    },
-    {
       "id": "r3-peer-ok",
       "after": []
-    },
-    {
-      "id": "r3-link-dangling",
-      "after": []
-    },
-    {
-      "id": "r3-link-listed",
-      "after": []
-    },
-    {
-      "id": "r3-undeclared-pred",
-      "after": [
-        "no-such-job"
-      ]
     }
   ]
 }
