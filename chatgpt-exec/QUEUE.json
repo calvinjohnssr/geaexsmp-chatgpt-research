@@ -87,14 +87,6 @@
       ]
     },
     {
-      "id": "r3-gate-mismatch",
-      "after": []
-    },
-    {
-      "id": "r3-gate-unlisted",
-      "after": []
-    },
-    {
       "id": "r3-exit1-pred",
       "after": []
     },
