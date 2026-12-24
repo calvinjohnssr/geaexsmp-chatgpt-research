@@ -22,13 +22,13 @@ Times are the server's reported startup durations, not hosting benchmarks. Both 
 
 ## Map checks
 
-The private map collects an 80 × 80 view from loaded Paper chunks, emits edition labels without account IDs, and expires stale frames after 12 seconds. The flat world produced 6,400 colored cells, a single grass color and a Bedrock marker in successive fresh frames. The server had no terrain loaded before a player arrived. The browser was not authorized for a visual check of this new map. Fourteen Node assertions passed against the coordinate and frame validation functions.
+The private map collects an 80 × 80 view from loaded Paper chunks, emits edition labels without account IDs, and expires stale frames after 12 seconds. The flat world produced 6,400 colored cells, a single grass color and a Bedrock marker in successive fresh frames. The server had no terrain loaded before a player arrived. The subsequent browser test verified the player and spawn markers, pin, grid, zoom and reset. Fourteen Node assertions passed against the coordinate and frame validation functions.
 
 The separate source-only terrain sampler in this folder intentionally publishes no player positions. On a restored survival copy, the first read captured 256 cells and logged a transient Windows file-lock warning. A revised asynchronous write retries brief sharing conflicts. A second run temporarily loaded 25 chunks in a disposable world, recorded all 6,400 cells with seven colors, removed the load requests, saved and stopped. That run logged no recurrence. No load requests were added to the active crossplay server. A retry-enabled private build is staged for the next restart. The running private server still uses the previous writer.
 
 ## Marketplace delivery
 
-We used the real inventory plugin API on the private crossplay server with a Java player and a separate authenticated Windows Bedrock buyer. Only one game client ran at a time. The new browser tab and direct control of Minecraft for Windows were unavailable, so the human joined each game. The trade ran through the plugin interface. The new website's click and drag interactions still need a browser retest on this build.
+We used the real inventory plugin API on the private crossplay server with a Java player and a separate authenticated Windows Bedrock buyer. Only one game client ran at a time. The tester joined each game. The completed purchase ran through the plugin API. We subsequently used the browser for live inventory moves, a separate listing and cancellation, and verification of both sides of the purchase. We did not charge the buyer a second time.
 
 | Step | What the server recorded |
 | --- | --- |
@@ -41,6 +41,21 @@ We used the real inventory plugin API on the private crossplay server with a Jav
 | Final receipt | The same transaction advanced from PAID to COMPLETED. One delivery record changed from PENDING to DELIVERED with zero remaining. A later claim delivered zero items and left inventory and balances unchanged. The world saved successfully. |
 
 Run `node receipt-test.cjs` for the two synthetic examples and seven negative cases. The same checks were applied to the private queued and delivered receipts. No real money was used.
+
+## Browser retest on the crossplay website
+
+| Check | Observed result |
+| --- | --- |
+| Player changes | The live map showed Bedrock, then zero players during the switch, then Java and the spawn marker. Fresh frames covered 6,400 terrain cells. |
+| Map controls | A click placed a temporary pin with block and chunk coordinates. The grid toggled both ways. Zoom reached 2× and 4× and returned to 2×. Reset restored 1× and cleared the pin. |
+| Navigation | Fixed a layout shift that could move the deep link away from the map while Java inventory loaded. A fresh load kept the map heading below the navigation bar. |
+| Seller availability | An empty selection produced a validation message. The revised form disables selling while Java is offline and until an online seller selects a stack. Both states were checked. |
+| Java inventory | The browser moved two emeralds from hotbar 1 to 9 by click and back to 1 by drag. The stack selector reflected the restored slot. |
+| Auction | Posted one emerald for 100 test credits from the browser. The auction showed one active listing and the seller had one item left. Canceling returned one item. Both the sync snapshot and Paper entity inventory confirmed two in slot 1. The auction returned to zero. |
+| Accounting | Java remained at 95 credits, Bedrock at 100. There was one completed paid sale per history, one delivered buyer item, one returned seller item and no pending deliveries. The empty buyer claim action was disabled. |
+| Other tabs | Checked all seven marketplace tabs. The shops were empty, the starter kit appeared, and the historical sale showed 100 gross, 5 fee and 95 net. No kit was claimed. |
+
+No browser errors or warnings were reported during the listing and cancellation test. The active map writer logged intermittent Windows file-sharing warnings. Frames kept advancing. The retry build is queued for a later private restart and still needs a check on that server.
 
 ## Remaining limits
 
