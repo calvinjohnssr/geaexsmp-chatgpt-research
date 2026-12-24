@@ -57,13 +57,13 @@
     },
     {
       "id": "r3-par-a",
-      "after": [
-        "no-such-pred"
-      ]
+      "after": []
     },
     {
       "id": "r3-par-b",
-      "after": []
+      "after": [
+        "r3-par-a"
+      ]
     },
     {
       "id": "r3-par-c",
