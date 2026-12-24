@@ -57,7 +57,9 @@
     },
     {
       "id": "r3-par-a",
-      "after": []
+      "after": [
+        "no-such-pred"
+      ]
     },
     {
       "id": "r3-par-b",
@@ -85,6 +87,14 @@
       "after": [
         "r3-ord-b"
       ]
+    },
+    {
+      "id": "r3-gate-mismatch",
+      "after": []
+    },
+    {
+      "id": "r3-gate-unlisted",
+      "after": []
     },
     {
       "id": "r3-exit1-pred",
