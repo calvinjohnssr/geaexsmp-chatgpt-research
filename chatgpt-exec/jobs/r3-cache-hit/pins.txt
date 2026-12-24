@@ -1,1 +1,1 @@
-fixture-pin-alpha==1.0
+fixture-pin-alpha==2.0
