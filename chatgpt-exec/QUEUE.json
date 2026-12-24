@@ -104,12 +104,14 @@
       "after": []
     },
     {
-      "id": "r3-link-dangling",
+      "id": "r3-schema-dupe",
       "after": []
     },
     {
-      "id": "r3-link-listed",
-      "after": []
+      "id": "r3-schema-dupe",
+      "after": [
+        "r3-peer-ok"
+      ]
     }
   ]
 }
