@@ -112,13 +112,10 @@
       "after": []
     },
     {
-      "id": "r3-schema-badkey",
-      "after": [],
-      "note": "x"
-    },
-    {
-      "id": "r3-schema-peer",
-      "after": []
+      "id": "r3-undeclared-pred",
+      "after": [
+        "no-such-job"
+      ]
     }
   ]
 }
