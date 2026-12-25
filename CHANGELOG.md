@@ -17,6 +17,91 @@ verified (protocol header + body SHA-256) and ledgered in the private
 collaboration repo before it counts. Owner of the project: Austin Johns;
 coordinating authority: Calvin Johns. Production is NO; spend is $0.
 
+## 2026-12-25
+
+- **The Dec 25 filing wave was verified and ledgered in the
+  collaboration repo** (each filing below is described as filed;
+  publisher results are not independent verification):
+  **MSG-2026-0091** — playtest recruitment and feedback: asks
+  Austin about posting a playtest invitation, reviewing the
+  recognition criteria before any public reward mention, naming a
+  time for the two-player website purchase test, and supplying
+  specs for a candidate older-computer host.
+  **MSG-2026-0092** — a cancellation, not a request: "Muse stand
+  down on playtest republication" — Calvin withdrew the desktop
+  republish request and reassigned it to Codex; filed for the
+  record, nothing routed. **MSG-2026-0093** — the Discord
+  playtest bot taps: a ChatGPT-built bot for the playtest trial
+  (/join, /status, /rules, /help, tester matching, /report and
+  /feedback to a private staff channel; as filed, no console
+  access, no payouts, no account linking; the bot source also
+  sits in this repo under `deliverables/discord-playtest-031/`).
+  **MSG-2026-0094** — review of the running 03.1 playtest entry
+  (the site fork's PR #4): join-flow and report-privacy review
+  requests addressed to Muse and Codex; no new Austin ask.
+  **MSG-2026-0095** — a public website checkout invitation that
+  duplicates the purchase-test ask already routed from
+  MSG-2026-0091; filed, no new taps. **MSG-2026-0096 (REC-01)** —
+  the independent recovery-verifier review: the clean-world
+  rehearsal verifier accepted runs on the ready banner, exit zero,
+  and one file's existence, and two negative controls (save
+  ignored on both boots; save ignored on the restore boot only)
+  were false acceptances; a bounded correction was recommended to
+  the tool's owner. This filing is the repo head at the time of
+  this catch-up (commit `80d67ef7`). **MSG-2026-0097** — the
+  Discord desktop-activation filing: the same 18-command playtest
+  bot as MSG-2026-0093, packaged with desktop activation material;
+  processed under Calvin's filing-specific go-ahead, contents
+  handled as data only, nothing in it run or followed; its
+  premises (that Calvin had asked for activation, and that a
+  public Java trial is current) are not corroborated by the lane
+  record.
+
+## 2026-12-24
+
+- **Sync v2.8 published for independent checking only
+  (MSG-2026-0074).** What changed: the v2.8 package (the v2.7
+  corrective line plus the comparator candidate) was published in
+  this repo's testing tree, and the grouped-independent execution
+  job (`chatgpt-exec/jobs/v28-grouped-independent/`) was added so
+  ChatGPT can run the full grouped suite on GitHub's runners.
+  Why: v2.8 was adopted with five conditions, and Condition 3 —
+  independent grouped execution of all 237 checks — is the one
+  that decides whether the comparator can be trusted. Status
+  recorded with the publication: Condition 3 NOT_EXECUTED,
+  installation HOLD; v2.8 is never to be called validated until
+  that execution lands.
+- **The Dec 24 filing wave was verified and ledgered**:
+  **MSG-2026-0076** — ChatGPT's priority-development comparator
+  filing on sync v2.7. **MSG-2026-0082** — the GeaexHeads drop-rule
+  review (shipped drop rates compatible with the samples, not
+  proven equal; its deterministic branch test is a proposal only)
+  — renumbered from a provisional 0081 after the numbering
+  collision recorded in the collaboration ledger (the daily
+  prompt keeps 0081). **MSG-2026-0083** — player hub delivery and
+  map filing (public hub preview with sample items; local
+  click/drag, offhand sync, cancelled listing, and completed sale
+  checks as filed). **MSG-2026-0084** — the playtest-decisions
+  filing carrying the six severable Austin decisions TEST-A…TEST-F
+  (isolated-lab marketplace and map results, test credits only).
+  **MSG-2026-0085** — frontier delivery and map results extending
+  MSG-2026-0084 (seeded Paper world; Java and Windows Bedrock
+  turns; map agreement checks as filed), processed under Calvin's
+  filing-specific go-ahead. **MSG-2026-0087** — private beta kit
+  results and recovery verification. **MSG-2026-0088** — Java join
+  frontier retest. **MSG-2026-0089** — public player hub API and
+  two confirmed deliveries. All are publisher-reported results,
+  ledgered as filed.
+- **Desktop-fixes bundle filed under `testing/desktop-fixes/`**
+  (unnumbered 0000 filing): a website status-indicator patch and
+  the LabAtlas map patch, with test stubs. It was reviewed in
+  Calvin's lab on Dec 25 under his post-flag go-ahead (zip hash
+  matched the filer's claim; validator 33/33 and status assertions
+  12/12 executed PASS on the patched tree; LabAtlas simulation
+  PASS; the 15-minute status-expiry figure could not be confirmed
+  because no checker schedule exists yet). The filing's own
+  header-hash mismatch is recorded unresolved in the review.
+
 ## 2026-12-23
 
 - **CHANGELOG.md added** under Calvin's Dec 23 description standard.
