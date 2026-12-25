@@ -1,6 +1,7 @@
 // Read-only smoke check for the private player hub. Requires Node 22+.
 'use strict';
 const assert = require('node:assert/strict');
+const {valid}=require('./map-core.js');
 const port = Number(process.argv[2]);
 if (!Number.isInteger(port) || port<1024 || port>65535) throw Error('Pass the private site port');
 const base='http://127.0.0.1:'+port;
@@ -11,11 +12,19 @@ async function read(path, format='json') {
 }
 async function frame(){
  const d=await read('/lab/atlas');
- assert.equal(d.pixels.length,6400);
- assert(d.pixels.every(x=>Number.isInteger(x)&&x>=0&&x<=0xffffff));
- assert(d.players.every(p=>['Java','Bedrock'].includes(p.edition)&&Object.keys(p).sort().join(',')==='edition,x,z'));
- assert(Math.abs(Date.now()-d.time)<12000);
+ assert(valid(d),'Invalid atlas frame or stale timestamp');
  return d;
+}
+// A full sweep needs 50 ticks (2.5 seconds at 20 TPS). Allow for lag.
+async function waitForUpdate(first){
+ const deadline=performance.now()+8000;
+ while(performance.now()<deadline){
+  await new Promise(resolve=>setTimeout(resolve,500));
+  const next=await frame();
+  assert(next.time>=first.time,'Atlas timestamp moved backwards');
+  if(next.time>first.time)return;
+ }
+ throw Error('Atlas stalled for 8 seconds. Check the sampler and whether the empty-world lab is paused.');
 }
 (async()=>{
  const site=await read('/','text');
@@ -37,11 +46,9 @@ async function frame(){
    const data=await read('/api/geaex/'+key);
    result[key]=key.includes('link') ? !!data.linked : key==='market/listings'? data.listings.length : data.ok!==false;
  }
- const unknown=await fetch(base+'/lab/undefined',{redirect:'error'});
+ const unknown=await fetch(base+'/lab/undefined',{redirect:'error',signal:AbortSignal.timeout(5000)});
  assert.equal(unknown.status,404);
- await new Promise(resolve=>setTimeout(resolve,2300));
- const last=await frame();
- assert(last.time>first.time);
+ await waitForUpdate(first);
  result.framesAdvancing=true;
  console.log(JSON.stringify(result));
 })().catch(e=>{console.error(e.message);process.exitCode=1});

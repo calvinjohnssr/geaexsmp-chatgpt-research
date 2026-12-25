@@ -17,12 +17,15 @@ public final class LabAtlas extends JavaPlugin {
   Bukkit.getScheduler().runTaskTimer(this,this::scan,40,2);
  }
  private void scan(){
-  if(!safe() || !Bukkit.getOnlinePlayers().isEmpty())return;
+  if(!safe() || !Bukkit.getOnlinePlayers().isEmpty()){cursor=0;return;}
   World world=Bukkit.getWorlds().getFirst();
-  if(cursor==0){
-   Location centre=world.getSpawnLocation();
-   int x=(centre.getBlockX()>>4)-2,z=(centre.getBlockZ()>>4)-2;
-   if(x!=cx||z!=cz){Arrays.fill(pixels,0);cx=x;cz=z;}
+  // Keep the frame origin and spawn marker in the same chunk grid.
+  Location sp=world.getSpawnLocation();
+  int originX=(sp.getBlockX()>>4)-2,originZ=(sp.getBlockZ()>>4)-2;
+  if(originX!=cx||originZ!=cz){
+   cursor=0;
+   cx=originX;
+   cz=originZ;
   }
   int x=cx+cursor%5,z=cz+cursor/5;
   if(world.isChunkLoaded(x,z)){
@@ -40,8 +43,8 @@ public final class LabAtlas extends JavaPlugin {
    }
   }
   cursor=(cursor+1)%25;
-  if(cursor%5!=0||!writing.compareAndSet(false,true))return;
-  Location sp=world.getSpawnLocation();
+  // Publish only after all 25 chunks have been visited in one uninterrupted sweep.
+  if(cursor!=0||!writing.compareAndSet(false,true))return;
   String start="{\"time\":"+System.currentTimeMillis()+",\"x\":"+cx*16+",\"z\":"+cz*16+",\"spawn\":["+sp.getBlockX()+","+sp.getBlockZ()+"],\"players\":[],\"pixels\":";
   int[] data=pixels.clone();
   Bukkit.getScheduler().runTaskAsynchronously(this,()->{
