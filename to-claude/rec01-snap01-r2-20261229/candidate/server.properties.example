@@ -1,0 +1,24 @@
+# GEAEX local rehearsal. Copy only this template into an empty Paper directory.
+server-ip=127.0.0.1
+server-port=25587
+motd=GEAEX private rehearsal | Java survival
+online-mode=true
+white-list=true
+enforce-whitelist=true
+enforce-secure-profile=true
+enable-rcon=false
+enable-query=false
+management-server-enabled=false
+enable-jmx-monitoring=false
+accepts-transfers=false
+max-players=2
+gamemode=survival
+difficulty=normal
+level-name=trial
+level-type=minecraft:normal
+spawn-protection=16
+view-distance=4
+simulation-distance=3
+hide-online-players=true
+log-ips=false
+pause-when-empty-seconds=60

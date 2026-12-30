@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "status": "EXACT_LOCKED_JAR_SUPPLIED_FROM_OFFICIAL_UPSTREAM",
+  "artifact": {
+    "file": "VaultUnlocked-2.21.1.jar",
+    "size_bytes": 216887,
+    "sha256": "df0c0199554bdc93d76aa957ae037f62c0f57584db205f81f0050b6f7b15961d",
+    "matches_original_runtime_lock": true,
+    "jar_crc_pass": true,
+    "jar_member_count": 165,
+    "plugin_name": "Vault",
+    "plugin_version": "2.21.1",
+    "plugin_main": "net.milkbowl.vault.Vault",
+    "maven_coordinates": "net.milkbowl.vault:VaultUnlocked:2.21.1"
+  },
+  "upstream": {
+    "repository": "TheNewEconomy/VaultUnlocked",
+    "release_id": 490724199,
+    "release_url": "https://github.com/TheNewEconomy/VaultUnlocked/releases/tag/2.21.1",
+    "release_published_at": "2026-12-21T04:59:26Z",
+    "tag": "2.21.1",
+    "tag_commit": "41ae4ddbb34f05012aa769d35c9426bedea1fc8c",
+    "asset_id": 914078974,
+    "asset_url": "https://github.com/TheNewEconomy/VaultUnlocked/releases/download/2.21.1/VaultUnlocked-2.21.1.jar",
+    "asset_created_at": "2026-12-21T04:59:23Z",
+    "asset_updated_at": "2026-12-21T04:59:24Z",
+    "asset_digest": "sha256:df0c0199554bdc93d76aa957ae037f62c0f57584db205f81f0050b6f7b15961d"
+  },
+  "acquisition": {
+    "method": "urllib HTTPS GET with default certificate validation; no authentication supplied",
+    "bytes_recomputed_locally": true,
+    "executed": false,
+    "repackaged": false
+  },
+  "source": {
+    "file": "VaultUnlocked-2.21.1-source.zip",
+    "bytes": 36726,
+    "sha256": "c0b81a22472c71a584f317668edc0728b7051786389d61e6a5b7bdc1b222780d",
+    "url": "https://api.github.com/repos/TheNewEconomy/VaultUnlocked/zipball/41ae4ddbb34f05012aa769d35c9426bedea1fc8c",
+    "browse_url": "https://github.com/TheNewEconomy/VaultUnlocked/tree/41ae4ddbb34f05012aa769d35c9426bedea1fc8c",
+    "zip_crc_pass": true,
+    "member_count": 31,
+    "build_executed": false,
+    "notes": "Immutable upstream source snapshot, with Maven dependency declarations preserved. No claim of reproduced binary build."
+  },
+  "license": {
+    "id": "LGPL-3.0-or-later",
+    "file": "VaultUnlocked-2.21.1-LICENSE.txt",
+    "bytes": 7814,
+    "sha256": "2cf34ac038aee5ac06f933ddd1da9826e0bb9383c13d8e0b088fced0b4a95b5b",
+    "url": "https://github.com/TheNewEconomy/VaultUnlocked/blob/41ae4ddbb34f05012aa769d35c9426bedea1fc8c/license.txt",
+    "readme_copyright": "Copyright (C) 2024 Daniel \"creatorfromhell\" Vidmar"
+  },
+  "provenance_distinction": "The original delivered kit omitted binaries and did not record an upstream download URL. This artifact was separately acquired from the official upstream release and its exact bytes match the existing kit lock. It is not a new dependency or replacement.",
+  "runtime_lock": {
+    "changed": false,
+    "bytes": 1181,
+    "sha256": "77fc75df0c006b573375e8565235509a49e63090afdd64984e3109d7999c0707"
+  },
+  "native_result": "NOT_EXECUTED; Muse still reruns prepare, smoke and full rehearse."
+}

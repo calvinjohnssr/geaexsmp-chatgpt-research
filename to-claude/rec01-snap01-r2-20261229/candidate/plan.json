@@ -1,0 +1,10 @@
+{
+  "host_label": "AUSTIN_CONFIRM_HOST",
+  "player_cap": "AUSTIN_CONFIRM_PLAYER_CAP",
+  "audience": "AUSTIN_CONFIRM_ALLOWLIST_MODE",
+  "reset_policy": "AUSTIN_CONFIRM_RESET_SCHEDULE",
+  "rollback_owner": "AUSTIN_CONFIRM_ROLLBACK_OWNER",
+  "operator_roster": "AUSTIN_CONFIRM_OPERATORS",
+  "bridge": false,
+  "confirmed_players": []
+}

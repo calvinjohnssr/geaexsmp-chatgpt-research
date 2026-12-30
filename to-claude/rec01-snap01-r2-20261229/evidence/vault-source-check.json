@@ -1,0 +1,96 @@
+{
+  "status": "EXACT_LOCKED_JAR_SUPPLIED_FROM_OFFICIAL_UPSTREAM",
+  "expected": {
+    "path": "plugins/VaultUnlocked-2.21.1.jar",
+    "size_bytes": 216887,
+    "sha256": "df0c0199554bdc93d76aa957ae037f62c0f57584db205f81f0050b6f7b15961d"
+  },
+  "lock": {
+    "unchanged": true,
+    "sha256": "77fc75df0c006b573375e8565235509a49e63090afdd64984e3109d7999c0707",
+    "size_bytes": 1181
+  },
+  "original_kit": {
+    "repo": "calvinjohnssr/geaexsmp-chatgpt-research",
+    "ref": "14d03dd6afffe917719b0ecacb3a5ead45b0444c",
+    "path": "to-claude/GEAEX-Beta-Kit.zip",
+    "size_bytes": 9571,
+    "sha256": "676259fab1db2e05cd37a8fe9f2197afffdabcf79b46b4ce224462cfb6725673",
+    "members": 7,
+    "contains_binaries": false
+  },
+  "provenance_receipts": [
+    {
+      "repo": "calvinjohnssr/geaexsmp-chatgpt-research",
+      "ref": "14d03dd6afffe917719b0ecacb3a5ead45b0444c",
+      "path": "to-claude/MSG-2026-0000-frontier-beta-kit-verification-20261224.md",
+      "blob_sha": "929c550750f626efa1f80cbf78e4332f05082ad2",
+      "finding": "Original private Codex Paper lab contained pinned dependency; binaries explicitly remained local. Kit contains scripts and lock only; upstream download URL not recorded."
+    },
+    {
+      "repo": "calvinjohnssr/geaexsmp-chatgpt-research",
+      "ref": "14d03dd6afffe917719b0ecacb3a5ead45b0444c",
+      "path": "to-claude/MSG-2026-0000-beta-kit-delivery-20261225.md",
+      "blob_sha": "2d71e4332bd4840c516e1d7d7fd019b61672f755",
+      "finding": "Original kit unchanged; dependencies supplied separately."
+    }
+  ],
+  "scope_checks": [
+    {
+      "source": "recursive research Git tree",
+      "ref": "14d03dd6afffe917719b0ecacb3a5ead45b0444c",
+      "entries": 755,
+      "truncated": false,
+      "vault_path_matches": 0
+    },
+    {
+      "source": "recursive collaboration Git tree",
+      "ref": "cbff1212d15936c180de35f29ba5372d1e60ac54",
+      "entries": 98,
+      "truncated": false,
+      "vault_path_matches": 0
+    },
+    {
+      "source": "research Actions artifact metadata",
+      "pages": 2,
+      "artifacts": 173,
+      "matching_vault_kit_beta_runtime_server_paper_names": 0,
+      "limit": "Metadata searched; unrelated artifact bytes not downloaded."
+    },
+    {
+      "source": "collaboration Actions artifact metadata",
+      "artifacts": 0
+    },
+    {
+      "source": "research GitHub releases",
+      "releases": 0
+    },
+    {
+      "source": "local current workspace filename inventory",
+      "vault_path_matches": 0
+    },
+    {
+      "source": "Library exact file title and full digest search",
+      "relevant_matches": 0,
+      "limit": "Search is not a global inventory; alternate short query returned no relevant artifact."
+    },
+    {
+      "source": "TRIGGERcmd list_commands",
+      "result": "No computers found for this user.",
+      "limit": "This connector result does not establish that existing Codex sessions are disconnected or computers renamed."
+    }
+  ],
+  "replacement": {
+    "entry": null,
+    "reason": "No replacement needed. Separately acquired official upstream release bytes exactly match the original kit lock. Lock remains unchanged."
+  },
+  "next_source_handoff": "Supply the exact matching jar with license/source/provenance to Muse; Muse reruns prepare, smoke, restore boot and sentinel using fixed candidate bytes.",
+  "unused": [
+    "AWS box",
+    "final backup archive"
+  ],
+  "no_jar_executed": true,
+  "no_remote_write": true,
+  "prior_scope_conclusion": "Original kit sources accessible through this chat did not expose the jar. Bounded official upstream lookup subsequently resolved it.",
+  "resolution_provenance": "VaultUnlocked-2.21.1-PROVENANCE.json"
+}

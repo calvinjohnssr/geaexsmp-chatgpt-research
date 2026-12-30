@@ -1,0 +1,787 @@
+{
+  "scope": "synthetic Python subprocess/filesystem; no Java, Paper, Windows or production execution",
+  "case_count": 86,
+  "groups": {
+    "ACK": 13,
+    "REC01": 54,
+    "SNAP01": 19
+  },
+  "passed": 86,
+  "failed": 0,
+  "cases": [
+    {
+      "case": "ACK-legacy-bare",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0009,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "ACK-legacy-log",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "ACK-paper-verbatim",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "ACK-paper-info",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "ACK-saving-not-saved",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.0,
+      "error": "ValueError: Not the exact save acknowledgement",
+      "output": ""
+    },
+    {
+      "case": "ACK-suffix",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.0,
+      "error": "ValueError: Not the exact save acknowledgement",
+      "output": ""
+    },
+    {
+      "case": "ACK-quoted",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.0,
+      "error": "ValueError: Not the exact save acknowledgement",
+      "output": ""
+    },
+    {
+      "case": "ACK-player-chat",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.0,
+      "error": "ValueError: Not the exact save acknowledgement",
+      "output": ""
+    },
+    {
+      "case": "ACK-double-wrapper",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.0,
+      "error": "ValueError: Not the exact save acknowledgement",
+      "output": ""
+    },
+    {
+      "case": "ACK-missing-space",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.0,
+      "error": "ValueError: Not the exact save acknowledgement",
+      "output": ""
+    },
+    {
+      "case": "ACK-case-mismatch",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.0,
+      "error": "ValueError: Not the exact save acknowledgement",
+      "output": ""
+    },
+    {
+      "case": "ACK-embedded-line",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.0,
+      "error": "ValueError: Not the exact save acknowledgement",
+      "output": ""
+    },
+    {
+      "case": "ACK-readiness-not-save",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.0,
+      "error": "ValueError: Not the exact save acknowledgement",
+      "output": ""
+    },
+    {
+      "case": "REC01-legacy-nominal",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.1387,
+      "error": null,
+      "output": "rehearsal ready, save acknowledged, exit 0\nrestore-check ready, save acknowledged, exit 0\nPASS managed boot/save/stop, byte-exact restore and filesystem marker; gameplay state remains outside this test"
+    },
+    {
+      "case": "REC01-legacy-both-boots-line-and-receipts",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0011,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "REC01-legacy-no-running-marker-nominal",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0006,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "REC01-legacy-ignore-both",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.582,
+      "error": "TimeoutError: save completion",
+      "output": ""
+    },
+    {
+      "case": "REC01-legacy-ignore-both-save-gate-receipt",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0001,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "REC01-legacy-no-running-marker-ignore-both",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0002,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "REC01-legacy-ignore-restore",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.6605,
+      "error": "TimeoutError: save completion",
+      "output": "rehearsal ready, save acknowledged, exit 0"
+    },
+    {
+      "case": "REC01-legacy-ignore-restore-save-gate-receipt",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0013,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "REC01-legacy-no-running-marker-ignore-restore",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0024,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "REC01-legacy-no-ready",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.5088,
+      "error": "TimeoutError: readiness",
+      "output": ""
+    },
+    {
+      "case": "REC01-legacy-no-running-marker-no-ready",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0002,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "REC01-legacy-first-nonzero",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.0549,
+      "error": "ValueError: Nonzero process exit",
+      "output": ""
+    },
+    {
+      "case": "REC01-legacy-no-running-marker-first-nonzero",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0001,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "REC01-legacy-second-nonzero",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.1345,
+      "error": "ValueError: Nonzero process exit",
+      "output": "rehearsal ready, save acknowledged, exit 0"
+    },
+    {
+      "case": "REC01-legacy-no-running-marker-second-nonzero",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0002,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "REC01-legacy-stale-ack",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.5406,
+      "error": "TimeoutError: save completion",
+      "output": ""
+    },
+    {
+      "case": "REC01-legacy-stale-ack-save-gate-receipt",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0004,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "REC01-legacy-no-running-marker-stale-ack",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0009,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "REC01-legacy-stubborn",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.7141,
+      "error": "TimeoutError: readiness",
+      "output": ""
+    },
+    {
+      "case": "REC01-legacy-nonresponsive-bound-under-2s",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "REC01-legacy-no-running-marker-stubborn",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0002,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "REC01-legacy-old-log-only",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.5685,
+      "error": "TimeoutError: save completion",
+      "output": ""
+    },
+    {
+      "case": "REC01-legacy-old-log-save-gate-receipt",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0001,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "REC01-legacy-queued-stale-after-readiness",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.5452,
+      "error": "TimeoutError: save completion",
+      "output": ""
+    },
+    {
+      "case": "REC01-legacy-queued-stale-save-gate-receipt",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0001,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "REC01-legacy-near-match-from-process",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.557,
+      "error": "TimeoutError: save completion",
+      "output": ""
+    },
+    {
+      "case": "REC01-legacy-near-match-save-gate-receipt",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0001,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "REC01-paper-system-chat-nominal",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.1068,
+      "error": null,
+      "output": "rehearsal ready, save acknowledged, exit 0\nrestore-check ready, save acknowledged, exit 0\nPASS managed boot/save/stop, byte-exact restore and filesystem marker; gameplay state remains outside this test"
+    },
+    {
+      "case": "REC01-paper-system-chat-both-boots-line-and-receipts",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0003,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "REC01-paper-system-chat-no-running-marker-nominal",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0003,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "REC01-paper-system-chat-ignore-both",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.5392,
+      "error": "TimeoutError: save completion",
+      "output": ""
+    },
+    {
+      "case": "REC01-paper-system-chat-ignore-both-save-gate-receipt",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0011,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "REC01-paper-system-chat-no-running-marker-ignore-both",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0005,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "REC01-paper-system-chat-ignore-restore",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.5943,
+      "error": "TimeoutError: save completion",
+      "output": "rehearsal ready, save acknowledged, exit 0"
+    },
+    {
+      "case": "REC01-paper-system-chat-ignore-restore-save-gate-receipt",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0002,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "REC01-paper-system-chat-no-running-marker-ignore-restore",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0002,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "REC01-paper-system-chat-no-ready",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.5131,
+      "error": "TimeoutError: readiness",
+      "output": ""
+    },
+    {
+      "case": "REC01-paper-system-chat-no-running-marker-no-ready",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0002,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "REC01-paper-system-chat-first-nonzero",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.0503,
+      "error": "ValueError: Nonzero process exit",
+      "output": ""
+    },
+    {
+      "case": "REC01-paper-system-chat-no-running-marker-first-nonzero",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0003,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "REC01-paper-system-chat-second-nonzero",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.1533,
+      "error": "ValueError: Nonzero process exit",
+      "output": "rehearsal ready, save acknowledged, exit 0"
+    },
+    {
+      "case": "REC01-paper-system-chat-no-running-marker-second-nonzero",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0018,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "REC01-paper-system-chat-stale-ack",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.5537,
+      "error": "TimeoutError: save completion",
+      "output": ""
+    },
+    {
+      "case": "REC01-paper-system-chat-stale-ack-save-gate-receipt",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0001,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "REC01-paper-system-chat-no-running-marker-stale-ack",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0001,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "REC01-paper-system-chat-stubborn",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.706,
+      "error": "TimeoutError: readiness",
+      "output": ""
+    },
+    {
+      "case": "REC01-paper-system-chat-nonresponsive-bound-under-2s",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0001,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "REC01-paper-system-chat-no-running-marker-stubborn",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0003,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "REC01-paper-system-chat-old-log-only",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.5469,
+      "error": "TimeoutError: save completion",
+      "output": ""
+    },
+    {
+      "case": "REC01-paper-system-chat-old-log-save-gate-receipt",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0001,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "REC01-paper-system-chat-queued-stale-after-readiness",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.5542,
+      "error": "TimeoutError: save completion",
+      "output": ""
+    },
+    {
+      "case": "REC01-paper-system-chat-queued-stale-save-gate-receipt",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0002,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "REC01-paper-system-chat-near-match-from-process",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.5388,
+      "error": "TimeoutError: save completion",
+      "output": ""
+    },
+    {
+      "case": "REC01-paper-system-chat-near-match-save-gate-receipt",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0001,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "SNAP01-clean-snapshot",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0038,
+      "error": null,
+      "output": "Private managed snapshot verified: 4 files. Archive SHA256 e08adc17b0e38034d3564d97922283c08c8fc04365586ce32dd7ade8c8e5d37c"
+    },
+    {
+      "case": "SNAP01-clean-restore",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0037,
+      "error": null,
+      "output": "Restored and verified 4 files in a separate directory."
+    },
+    {
+      "case": "SNAP01-restored-marker-bytes",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0002,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "SNAP01-wrong-archive-hash",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.0005,
+      "error": "ValueError: Require a new target and trusted archive hash",
+      "output": ""
+    },
+    {
+      "case": "SNAP01-existing-target",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.0001,
+      "error": "ValueError: Require a new target and trusted archive hash",
+      "output": ""
+    },
+    {
+      "case": "SNAP01-reject-.running",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.0007,
+      "error": "ValueError: Managed process or stop request still present",
+      "output": ""
+    },
+    {
+      "case": "SNAP01-reject-.stop",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.0002,
+      "error": "ValueError: Managed process or stop request still present",
+      "output": ""
+    },
+    {
+      "case": "SNAP01-missing-shutdown",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.0009,
+      "error": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/geaex-synthetic-recovery-78gmg5jo/missing-shutdown/.recovery-session.json'",
+      "output": ""
+    },
+    {
+      "case": "SNAP01-stale-shutdown",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.0002,
+      "error": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/geaex-synthetic-recovery-78gmg5jo/stale-shutdown/.recovery-session.json'",
+      "output": ""
+    },
+    {
+      "case": "SNAP01-incomplete-shutdown",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.0002,
+      "error": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/geaex-synthetic-recovery-78gmg5jo/incomplete-shutdown/.recovery-session.json'",
+      "output": ""
+    },
+    {
+      "case": "SNAP01-receipt-log-mismatch",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.0003,
+      "error": "ValueError: Log changed after the clean session",
+      "output": ""
+    },
+    {
+      "case": "SNAP01-unsaved-receipt",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.0003,
+      "error": "ValueError: No successful managed save and stop",
+      "output": ""
+    },
+    {
+      "case": "SNAP01-start-backup-overlap",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.0001,
+      "error": "FileExistsError: [Errno 17] File exists: '/tmp/geaex-synthetic-recovery-78gmg5jo/clean-trial/.recovery-operation.lock'",
+      "output": ""
+    },
+    {
+      "case": "SNAP01-second-start-overlap",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.0018,
+      "error": "FileExistsError: [Errno 17] File exists: '/tmp/geaex-synthetic-recovery-78gmg5jo/clean-trial/.recovery-operation.lock'",
+      "output": ""
+    },
+    {
+      "case": "SNAP01-lock-owner-preserved",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "SNAP01-new-session-fails",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.5068,
+      "error": "TimeoutError: readiness",
+      "output": ""
+    },
+    {
+      "case": "SNAP01-old-clean-state-invalidated",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.0003,
+      "error": "ValueError: No successful managed save and stop",
+      "output": ""
+    },
+    {
+      "case": "SNAP01-symlink-rejected",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.0018,
+      "error": "ValueError: Links are not supported",
+      "output": ""
+    },
+    {
+      "case": "SNAP01-no-partial-archives",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0003,
+      "error": null,
+      "output": ""
+    }
+  ]
+}

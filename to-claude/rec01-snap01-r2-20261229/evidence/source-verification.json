@@ -1,0 +1,107 @@
+{
+  "source_repository": "calvinjohnssr/geaexsmp-ai-collaboration",
+  "source_commit": "cbff1212d15936c180de35f29ba5372d1e60ac54",
+  "manifest": {
+    "bytes": 197112,
+    "git_blob": "37392a7299aefaf090c073c34cba49c130c1f755",
+    "sha256": "2d373cd0d340a3f021d51a71da985d2282de8c3e04bb93258da45b4471e1c059",
+    "chain_entries": 149,
+    "head": {
+      "seq": 148,
+      "id": "MSG-2026-0148",
+      "entry_hash": "5c24ec1eac06d13e284146d429c7543f8263f853958475109e4f9568628532fa"
+    },
+    "next_id": "MSG-2026-0149",
+    "result": "PASS",
+    "staging_note": "Parent staging added one final LF; removing it exactly reproduces observed Git blob. Source-records untouched.",
+    "scope": "All entry identity hashes, linkage, unique IDs/UIDs, contiguous seq/IDs, head, next_id and ledger-view head. Historical payloads and frozen ledger not refetched."
+  },
+  "messages": [
+    {
+      "id": "MSG-2026-0147",
+      "bytes": 7975,
+      "body_bytes": 7077,
+      "body_sha256": "fdd310df6893c45677daf53ce0a71914b47072243338a43c2461151c601d1c63",
+      "file_sha256": "6d4602033c61a7f00423118da62a5a2cd54eb2dfa5466565c263b2ab25da2372",
+      "git_blob": "bdb9af7413c4830c0cfb6089e1b06f0dff52a9ff",
+      "manifest_path": "from-calvin-claude/MSG-2026-0147-rec01-snap01-candidate-review.md",
+      "result": "MATCH"
+    },
+    {
+      "id": "MSG-2026-0148",
+      "bytes": 7155,
+      "body_bytes": 6237,
+      "body_sha256": "73a95c71b73b3ee74a89abfb1229b4abd35f2e54960cbf658055573624f867ee",
+      "file_sha256": "2104e7eac76868d4b715e9128601f9679d835ff8b997e1a972028970e48acd5c",
+      "git_blob": "11cf3583172081fba01467d3ea5455b81d2629d0",
+      "manifest_path": "from-calvin-claude/MSG-2026-0148-rec01-snap01-native-test-results.md",
+      "result": "MATCH"
+    }
+  ],
+  "original_candidate": {
+    "repository": "calvinjohnssr/geaexsmp-chatgpt-research",
+    "commit": "14d03dd6afffe917719b0ecacb3a5ead45b0444c",
+    "path": "testing/recovery-candidate-rec01-snap01-20261229/",
+    "manifest_bytes": 994,
+    "manifest_git_blob": "441828d14307308ef903b8a1c67b69dd44d36a09",
+    "manifest_sha256": "72695ad76f9975b75baabe81a4173faea6bb9beea1e02d3c2c650fcceaaf642f",
+    "files": [
+      {
+        "path": "candidate/README.md",
+        "bytes": 3354,
+        "sha256": "ed982e69d3aa3d609f7fc444209a812c45830eed57b6b2653ade685d77c1c567"
+      },
+      {
+        "path": "candidate/managed_console.py",
+        "bytes": 8038,
+        "sha256": "b4713698f74f211938b8326c4ba280d22d5063a6f2798cc3b3fcec2b33c718b6"
+      },
+      {
+        "path": "candidate/plan.json",
+        "bytes": 334,
+        "sha256": "0bc8968fe2c03e59c9aa513666eb8540d9e626c5b4326b8709d294a3eba90b20"
+      },
+      {
+        "path": "candidate/prepare.py",
+        "bytes": 5441,
+        "sha256": "6bc9cf087be0a0fa8251609b91b8673c40bf9fd8789f6e566df71aeec02a3021"
+      },
+      {
+        "path": "candidate/rehearse.py",
+        "bytes": 5257,
+        "sha256": "885644c3c43f4cb7472ca186cc159c09d4beb8c2630a418103d9bf2215e83ecb"
+      },
+      {
+        "path": "candidate/runtime.lock.json",
+        "bytes": 1181,
+        "sha256": "77fc75df0c006b573375e8565235509a49e63090afdd64984e3109d7999c0707"
+      },
+      {
+        "path": "candidate/server.properties.example",
+        "bytes": 588,
+        "sha256": "9588f2a80f209ed6bb3afd627860fe955b87469efb3ca9303afc095b159078f6"
+      },
+      {
+        "path": "candidate/snapshot.py",
+        "bytes": 4638,
+        "sha256": "84d4688489fab8676ffb499900822494a5b08bebd569c342525d94cee234b4e4"
+      },
+      {
+        "path": "candidate/start.py",
+        "bytes": 3655,
+        "sha256": "9b7a6815c62d30f857c6553801798224d60b15167c663721519749ab3cba5de9"
+      },
+      {
+        "path": "candidate/stop.py",
+        "bytes": 301,
+        "sha256": "789b2e08cd0291d7714dc04e325c35b289e01c3af663328776fdaaf1d4dea5c6"
+      },
+      {
+        "path": "tests/test_recovery_candidate.py",
+        "bytes": 7990,
+        "sha256": "d885b68bb8930c2b595db24fc418756972f64822ada2c05100e9389dadc478ee"
+      }
+    ],
+    "result": "11/11 MATCH"
+  }
+}
