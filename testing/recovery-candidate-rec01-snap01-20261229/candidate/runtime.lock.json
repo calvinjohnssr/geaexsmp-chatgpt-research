@@ -1,0 +1,37 @@
+{
+  "paper.jar": {
+    "size": 55327850,
+    "sha256": "7b1ede07ecd07adea3b6fa1f6438a4e05c9ad7884306f9f91529e702be66c425",
+    "group": "core"
+  },
+  "cache/mojang_26.3.jar": {
+    "size": 62294556,
+    "sha256": "d052f14d7a173734fba553711e5b570162e2f2a313267ee31a21b975a679be64",
+    "group": "core"
+  },
+  "plugins/EssentialsX-2.22.1.jar": {
+    "size": 4825842,
+    "sha256": "0ca91cd8bdc0f05cdfa38f3d891bb51638f499ed02448259d5d677f566e0347f",
+    "group": "core"
+  },
+  "plugins/floodgate-spigot.jar": {
+    "size": 11561378,
+    "sha256": "139e2cf7fbe5cc58f2533c1fc560395cbf1b7cd304667c6b19537e1486c628f1",
+    "group": "bridge"
+  },
+  "plugins/geaex-inventory-sync-1.0.0.jar": {
+    "size": 304916,
+    "sha256": "e2ceb472699711c4d18473ecc51d649d2e4ad463f31165db55ef543d58b566b6",
+    "group": "core"
+  },
+  "plugins/Geyser-Spigot.jar": {
+    "size": 53872048,
+    "sha256": "8f680aa87cd4fb4e8f8369584e32709610b0351cda5d094d71ec9f05a0c77829",
+    "group": "bridge"
+  },
+  "plugins/VaultUnlocked-2.21.1.jar": {
+    "size": 216887,
+    "sha256": "df0c0199554bdc93d76aa957ae037f62c0f57584db205f81f0050b6f7b15961d",
+    "group": "core"
+  }
+}

@@ -1,0 +1,331 @@
+{
+  "scope": "synthetic Python subprocess/filesystem; no Java, Paper, Windows or production execution",
+  "passed": 36,
+  "failed": 0,
+  "cases": [
+    {
+      "case": "REC01-nominal",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.1947,
+      "error": null,
+      "output": "rehearsal ready, save acknowledged, exit 0\nrestore-check ready, save acknowledged, exit 0\nPASS managed boot/save/stop, byte-exact restore and filesystem marker; gameplay state remains outside this test"
+    },
+    {
+      "case": "no-running-marker-nominal",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0013,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "REC01-ignore-both",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.5579,
+      "error": "TimeoutError: save completion",
+      "output": ""
+    },
+    {
+      "case": "no-running-marker-ignore-both",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0001,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "REC01-ignore-restore",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.6498,
+      "error": "TimeoutError: save completion",
+      "output": "rehearsal ready, save acknowledged, exit 0"
+    },
+    {
+      "case": "no-running-marker-ignore-restore",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0002,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "REC01-no-ready",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.5142,
+      "error": "TimeoutError: readiness",
+      "output": ""
+    },
+    {
+      "case": "no-running-marker-no-ready",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0002,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "REC01-first-nonzero",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.0663,
+      "error": "ValueError: Nonzero process exit",
+      "output": ""
+    },
+    {
+      "case": "no-running-marker-first-nonzero",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0001,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "REC01-second-nonzero",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.1344,
+      "error": "ValueError: Nonzero process exit",
+      "output": "rehearsal ready, save acknowledged, exit 0"
+    },
+    {
+      "case": "no-running-marker-second-nonzero",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0002,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "REC01-stale-ack",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.5532,
+      "error": "TimeoutError: save completion",
+      "output": ""
+    },
+    {
+      "case": "no-running-marker-stale-ack",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0002,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "REC01-stubborn",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.7112,
+      "error": "TimeoutError: readiness",
+      "output": ""
+    },
+    {
+      "case": "nonresponsive-bound-under-2s",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "no-running-marker-stubborn",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0002,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "SNAP01-clean-snapshot",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0045,
+      "error": null,
+      "output": "Private managed snapshot verified: 4 files. Archive SHA256 48548f52491984df559a62a25aedb0b3c5c934648dd5c6c134d7092271b460ce"
+    },
+    {
+      "case": "SNAP01-clean-restore",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0036,
+      "error": null,
+      "output": "Restored and verified 4 files in a separate directory."
+    },
+    {
+      "case": "SNAP01-restored-marker-bytes",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0001,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "SNAP01-wrong-archive-hash",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.0001,
+      "error": "ValueError: Require a new target and trusted archive hash",
+      "output": ""
+    },
+    {
+      "case": "SNAP01-existing-target",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.0001,
+      "error": "ValueError: Require a new target and trusted archive hash",
+      "output": ""
+    },
+    {
+      "case": "SNAP01-reject-.running",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.0009,
+      "error": "ValueError: Managed process or stop request still present",
+      "output": ""
+    },
+    {
+      "case": "SNAP01-reject-.stop",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.0004,
+      "error": "ValueError: Managed process or stop request still present",
+      "output": ""
+    },
+    {
+      "case": "SNAP01-missing-shutdown",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.0003,
+      "error": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/geaex-synthetic-recovery-0uutgahc/missing-shutdown/.recovery-session.json'",
+      "output": ""
+    },
+    {
+      "case": "SNAP01-stale-shutdown",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.0003,
+      "error": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/geaex-synthetic-recovery-0uutgahc/stale-shutdown/.recovery-session.json'",
+      "output": ""
+    },
+    {
+      "case": "SNAP01-incomplete-shutdown",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.0002,
+      "error": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/geaex-synthetic-recovery-0uutgahc/incomplete-shutdown/.recovery-session.json'",
+      "output": ""
+    },
+    {
+      "case": "SNAP01-receipt-log-mismatch",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.0003,
+      "error": "ValueError: Log changed after the clean session",
+      "output": ""
+    },
+    {
+      "case": "SNAP01-unsaved-receipt",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.0002,
+      "error": "ValueError: No successful managed save and stop",
+      "output": ""
+    },
+    {
+      "case": "SNAP01-start-backup-overlap",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.0001,
+      "error": "FileExistsError: [Errno 17] File exists: '/tmp/geaex-synthetic-recovery-0uutgahc/clean-trial/.recovery-operation.lock'",
+      "output": ""
+    },
+    {
+      "case": "SNAP01-second-start-overlap",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.0007,
+      "error": "FileExistsError: [Errno 17] File exists: '/tmp/geaex-synthetic-recovery-0uutgahc/clean-trial/.recovery-operation.lock'",
+      "output": ""
+    },
+    {
+      "case": "SNAP01-lock-owner-preserved",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0,
+      "error": null,
+      "output": ""
+    },
+    {
+      "case": "SNAP01-new-session-fails",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.5098,
+      "error": "TimeoutError: readiness",
+      "output": ""
+    },
+    {
+      "case": "SNAP01-old-clean-state-invalidated",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.0003,
+      "error": "ValueError: No successful managed save and stop",
+      "output": ""
+    },
+    {
+      "case": "SNAP01-symlink-rejected",
+      "expected_accept": false,
+      "actual_accept": false,
+      "pass": true,
+      "seconds": 0.0005,
+      "error": "ValueError: Links are not supported",
+      "output": ""
+    },
+    {
+      "case": "SNAP01-no-partial-archives",
+      "expected_accept": true,
+      "actual_accept": true,
+      "pass": true,
+      "seconds": 0.0004,
+      "error": null,
+      "output": ""
+    }
+  ]
+}

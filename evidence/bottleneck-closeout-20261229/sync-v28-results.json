@@ -1,0 +1,112 @@
+[
+  {
+    "group": "B",
+    "expected": 13,
+    "exit": 0,
+    "rows": 13,
+    "pass": 13,
+    "fail": 0,
+    "match": true,
+    "seconds": 6.826,
+    "log_sha256": "db78e827dc38158cbb42f03f21e93716f37545de63221717425594d3d0179d1a"
+  },
+  {
+    "group": "M",
+    "expected": 26,
+    "exit": 0,
+    "rows": 26,
+    "pass": 26,
+    "fail": 0,
+    "match": true,
+    "seconds": 12.962,
+    "log_sha256": "ba02627e17dd851a613e46cb4b324175d061566bf082bb7cfa121f0e662b37c3"
+  },
+  {
+    "group": "N",
+    "expected": 47,
+    "exit": 0,
+    "rows": 47,
+    "pass": 47,
+    "fail": 0,
+    "match": true,
+    "seconds": 27.073,
+    "log_sha256": "0c5f2e121f1db83b34be496c75346e16f21e9680aae946ba19f97a2a69b5ab18"
+  },
+  {
+    "group": "C",
+    "expected": 25,
+    "exit": 0,
+    "rows": 25,
+    "pass": 25,
+    "fail": 0,
+    "match": true,
+    "seconds": 3.663,
+    "log_sha256": "70a2793512a099c10ccc6eafffa2d3937656a8a262989cac479e39ccadb6b058"
+  },
+  {
+    "group": "X",
+    "expected": 9,
+    "exit": 0,
+    "rows": 9,
+    "pass": 9,
+    "fail": 0,
+    "match": true,
+    "seconds": 10.335,
+    "log_sha256": "9f6ccc1a94c7bbb47d08252698106e75cdf0f3c975bb3d98f658fd5d3eb4584a"
+  },
+  {
+    "group": "R",
+    "expected": 25,
+    "exit": 0,
+    "rows": 25,
+    "pass": 25,
+    "fail": 0,
+    "match": true,
+    "seconds": 8.114,
+    "log_sha256": "396b0385e2f7cbfa5ccec291634868edde875e4b85342bcb4c1bd68a2c37665e"
+  },
+  {
+    "group": "G",
+    "expected": 33,
+    "exit": 0,
+    "rows": 33,
+    "pass": 33,
+    "fail": 0,
+    "match": true,
+    "seconds": 19.946,
+    "log_sha256": "9c9b35238b671ab511bd443f5e4be86da36025027c900e2fd48a748dd1754a6d"
+  },
+  {
+    "group": "H",
+    "expected": 38,
+    "exit": 0,
+    "rows": 38,
+    "pass": 38,
+    "fail": 0,
+    "match": true,
+    "seconds": 4.151,
+    "log_sha256": "aed9bf06080b9d0dbae499570c03aca034ff415482c8017d4056e55078895435"
+  },
+  {
+    "group": "I",
+    "expected": 11,
+    "exit": 0,
+    "rows": 11,
+    "pass": 11,
+    "fail": 0,
+    "match": true,
+    "seconds": 1.883,
+    "log_sha256": "71721861a51754c17f88ed888b25bb02065e55dbe7a7e30e17d5bf785cc99861"
+  },
+  {
+    "group": "J",
+    "expected": 10,
+    "exit": 0,
+    "rows": 10,
+    "pass": 10,
+    "fail": 0,
+    "match": true,
+    "seconds": 1.839,
+    "log_sha256": "f9fc9aca21d4608ef16dc2b17195ae57fb8fcc50dbbae6d482f2783adb820e5e"
+  }
+]
